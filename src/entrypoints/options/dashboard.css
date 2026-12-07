@@ -257,3 +257,152 @@ main:focus {
     flex-wrap: wrap;
   }
 }
+
+/* Profiles and accounts */
+.ih-profile-bar {
+  display: grid;
+  gap: var(--ih-space-1);
+  padding: var(--ih-space-3) var(--ih-space-4);
+  border: 1px solid var(--ih-border);
+  border-radius: var(--ih-radius-lg);
+  background: var(--ih-bg);
+}
+.ih-profile-bar .ih-select {
+  min-width: 200px;
+}
+
+.ih-card > h3 {
+  font-size: var(--ih-text-lg);
+  font-weight: 700;
+}
+.ih-card > h3:focus {
+  outline: none;
+}
+
+.ih-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ih-list-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ih-space-2) var(--ih-space-4);
+  padding: var(--ih-space-3) 0;
+}
+.ih-list-item + .ih-list-item {
+  border-top: 1px solid var(--ih-border);
+}
+.ih-list-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.ih-list-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ih-space-2);
+}
+.ih-list-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ih-list-detail {
+  color: var(--ih-muted);
+  font-size: var(--ih-text-sm);
+}
+.ih-list-slot {
+  grid-column: 1 / -1;
+}
+.ih-list-slot:empty {
+  display: none;
+}
+
+.ih-confirm {
+  display: grid;
+  gap: var(--ih-space-2);
+  padding: var(--ih-space-3);
+  border-radius: var(--ih-radius-md);
+  background: var(--ih-warn-bg);
+  color: var(--ih-warn-text);
+  font-size: var(--ih-text-sm);
+}
+
+.ih-inline-form {
+  display: grid;
+  gap: var(--ih-space-1);
+}
+.ih-inline-form > label {
+  font-size: var(--ih-text-sm);
+  font-weight: 600;
+}
+.ih-inline-form .ih-input {
+  flex: 1 1 200px;
+  max-width: 320px;
+}
+
+@media (max-width: 760px) {
+  .ih-list-item {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* With OLED dark, the page and panels are the same black: outline nested panels. */
+@media (prefers-color-scheme: dark) {
+  :root[data-ih-oled] .ih-preview {
+    border: 1px solid var(--ih-border);
+  }
+}
+
+/* OLED dark preview */
+.ih-oled-preview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ih-space-3);
+}
+.ih-oled-sample {
+  display: grid;
+  gap: var(--ih-space-2);
+  margin: 0;
+}
+.ih-oled-sample figcaption {
+  font-size: var(--ih-text-xs);
+  font-weight: 600;
+  color: var(--ih-muted);
+}
+.ih-oled-screen {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: var(--ih-space-3);
+  border: 1px solid var(--ih-border);
+  border-radius: var(--ih-radius-md);
+  color: #f5f5f5;
+}
+.ih-oled-line {
+  height: 8px;
+  border-radius: 4px;
+  background: #3a3a3a;
+}
+.ih-oled-line.is-short {
+  width: 55%;
+}
+.ih-oled-panel {
+  padding: 6px;
+  border-radius: 6px;
+}
+.ih-oled-menu {
+  justify-self: end;
+  width: 60%;
+  padding: 6px;
+  border: 1px solid #363636;
+  border-radius: 8px;
+}
+@media (max-width: 760px) {
+  .ih-oled-preview {
+    grid-template-columns: 1fr;
+  }
+}

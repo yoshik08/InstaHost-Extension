@@ -33,7 +33,10 @@ Upstream releases referenced (tag, page, publish date UTC):
 
 - The audit's v0 section comes from SCInsta's current README and the audit itself calls it approximate.
 - The audit collapses near-duplicates and states that the release notes run to several hundred bullets. The inventory below is a first pass over the audit summary and is **not exhaustive**.
-- Only link-related bullets (copying links, tracking removal, domain replacement, external opening) were checked against the full upstream release bodies on 2026-12-07. Every other row comes from the audit summary alone and must be checked against its release page before implementation.
+- Checked against the full upstream release pages on 2026-12-07:
+  - link-related bullets (copying links, tracking removal, domain replacement, external opening) in every release listed above;
+  - theme bullets of v1.2.2 and v1.3.0, read at https://github.com/faroukbmiled/RyukGram/releases/tag/v1.2.2 and https://github.com/faroukbmiled/RyukGram/releases/tag/v1.3.0 (quoted under `theme.oled`).
+- Every other row comes from the audit summary alone and must be checked against its release page before implementation. This includes `adv.setting-profiles`, which is implemented from the audit summary and the PRD.
 - Upstream build and distribution mechanics (sideload patch, dylib build mode) are listed under "Not product behaviors" and are not tracked as features.
 
 ## Status vocabulary
@@ -50,7 +53,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 
 - Sources: PRD "Advanced functionality: Global extension kill switch"; PRD core acceptance check 7; RyukGram v1.3.2 "a kill switch for every tweak option" (per-option switches are tracked separately as `adv.per-option-kill-switch`)
 - Feasibility: direct support
-- Behavior: one switch in the popup and the dashboard pauses InstaHost everywhere. Every running feature on every open Instagram tab is stopped. Stopping removes injected controls and styles and releases observers, listeners and timers. Popup quick actions are disabled while paused. The toolbar badge shows `OFF`. Turning the switch back on restarts the features that are enabled.
+- Behavior: one switch in the popup and the dashboard pauses InstaHost everywhere. Every running feature on every open Instagram tab is stopped. Stopping removes injected controls and styles and releases observers, listeners and timers. Account detection stops as well, so nothing observes the page while paused. Popup quick actions are disabled while paused. The toolbar badge shows `OFF`. Turning the switch back on detects the account again and restarts the features that are enabled.
 - Settings: `global.killSwitch` (stored in `local:global`, not per profile)
 - Implementation: implemented (`src/core/feature-host.ts`, `src/core/settings/store.ts`, popup, dashboard, background badge)
 - Verification:
@@ -127,6 +130,82 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Sources: RyukGram v1.6.0 "copying story links" (audit); "The story action button lists every link in a story, tracking removed, to open, copy or share"; PRD Stories "Copy story links"
 - Feasibility: unassessed
 - Implementation: not started. `src/instagram/urls.ts` does not yet parse `/stories/<user>/<id>/`.
+
+### core.account-isolation: Per-account configuration and account detection
+
+- Sources: PRD Advanced "Per-account configuration"; PRD Controls and privacy "separate local data by Instagram account"; PRD core acceptance check 4; CLAUDE.md "Keep configuration and history and protected content local and isolated by Instagram account" and "Apply the same cleanup when changing accounts"
+- Feasibility: direct support
+- Behavior:
+  - The content script reads the signed-in username from Instagram's navigation bar. It finds the bar through its Explore and Reels links (not localized), then reads the profile link that shows a profile picture. Cookies, storage and network responses are never read.
+  - Features start only once the account is known, using the settings profile linked to that account.
+  - On an account change every feature stops at once and restarts with the new account's profile.
+  - Without a navigation bar for 5 seconds (for example a story opened from a link), features start with the most recently seen account's settings and `account: null`, which forbids per-account data.
+  - Every feature receives the confirmed account. Per-account data must be stored under `accountDataKey(account, …)`.
+  - The kill switch also stops account detection.
+  - The popup shows the account of the Instagram tab it is opened over (asked from the content script), or the most recently seen account.
+  - The dashboard lists accounts with their profile and offers **Forget**: the account's link and every `acct:<account>:` key are removed and its profile is kept. An account forgotten while a tab shows it is registered again without restarting features.
+- Implementation: implemented (`src/instagram/account.ts`, `src/core/content-runtime.ts`, `src/core/accounts/`, `src/core/settings/store.ts`, popup, dashboard)
+- Verification:
+  - Fixture-tested: `tests/account-detect.test.ts`, `tests/content-runtime.test.ts` (PRD check 4 at fixture level), `tests/accounts-directory.test.ts`, `tests/settings-store.test.ts`
+  - Browser smoke-tested (`npm run smoke`, 2026-12-07) in Chrome 156.0.8078.48 and Firefox 161.0.1 on two synthetic accounts:
+    - the popup named the account, and the content script answered the popup's message;
+    - the second account started with its own defaults, and the first kept its change after switching back;
+    - re-linking an account from the popup changed the Instagram tab live.
+  - Live Chrome: pending. Live Firefox: pending.
+- Remaining manual checks (both browsers, two Instagram accounts):
+  1. With account A signed in, open the popup on an Instagram tab and confirm it shows `@A`, "On this tab".
+  2. Turn off "Show beside feed posts" for A. Switch to account B with Instagram's own account switcher and confirm the post buttons are present for B. Switch back and confirm they are gone for A.
+  3. Confirm the navigation-bar markup matches `navBar()` in `tests/fixtures/instagram.ts`: a profile link `/<username>/` with an `img`, in the same container as `/explore/` and `/reels/` links, in the wide and narrow layouts.
+  4. Open a story URL directly in a new tab and confirm the page keeps working; InstaHost falls back after 5 seconds.
+- Known limitations: see [COMPATIBILITY.md](COMPATIBILITY.md#accounts-and-settings-profiles).
+
+### adv.setting-profiles: Settings profiles linked to accounts
+
+- Sources: RyukGram v1.4.0 "Setting profiles with colors, icons and links to accounts" (audit summary; the v1.4.0 release page was not re-read); PRD Advanced "Multiple settings profiles"; PRD Controls "profile selection" in the popup; PRD Privacy "Local privacy profiles"
+- Feasibility: direct support for profiles and account links. Profile colors and icons are not implemented.
+- Behavior:
+  - A profile is a named set of settings. The `default` profile always exists, cannot be deleted and can be renamed.
+  - The first account seen adopts `default`, so settings made before account detection are kept. Every later account gets its own profile (`acct-<username>`, named `@username`) starting from defaults.
+  - The popup's **Settings profile** menu links the shown account to another profile.
+  - The dashboard's **Editing settings for** menu chooses which profile the feature cards change.
+  - **Profiles and accounts** in the dashboard creates, renames and deletes profiles and relinks accounts. Deleting a profile moves its accounts to `default`. Destructive actions ask for confirmation inline.
+- Options: none yet. Colors and icons per profile are tracked here as not started.
+- Implementation: implemented except colors and icons
+- Verification: fixture-tested (`tests/accounts-directory.test.ts`, `tests/settings-store.test.ts`). Browser smoke-tested for the popup's profile menu in Chrome 156.0.8078.48 and Firefox 161.0.1. Dashboard profile management (create, rename, delete, forget) was rendered and screenshotted in Chrome only; it has no automated browser check yet. Live: pending.
+
+### theme.oled: OLED dark
+
+- Sources, quoted from the release pages read on 2026-12-07:
+  - RyukGram v1.2.2 (2026-04-24): "Theme settings — force dark mode, Full OLED, OLED chat theme, and keyboard theme picker"
+  - RyukGram v1.3.0 (2026-05-26): "Theme picker (Off / Light / Dark / OLED) with a Force-theme toggle, replacing the separate Force-dark and Full-OLED switches"
+  - RyukGram v1.3.0 fix: "OLED keyboard reverting to translucent on focus"
+  - PRD Appearance "Light, dark and AMOLED themes"
+  - Neither release page says which surfaces the OLED theme turns black. The browser behavior below is InstaHost's own design.
+- Feasibility: partial support. Light and Dark are Instagram Web's own appearance setting. OLED is layered on top of Instagram's dark mode. Force theme, the OLED chat theme as a separate switch, and the keyboard theme are tracked separately below.
+- Behavior:
+  - While Instagram shows its dark appearance, the page and panel backgrounds become pure black. Menus and dialogs stay at `rgb(12, 12, 12)` so their edges stay visible.
+  - The feature sets Instagram's own color variables with one stylesheet. A variable is changed only if the page defines it and its current value is already dark and opaque. A light or translucent value is never changed.
+  - Switching Instagram between light and dark is followed live. Detection is a targeted observer on the class and style of `<html>` and `<body>` plus the system color-scheme query and navigation, with no polling.
+  - Turning the feature off, pausing InstaHost or changing accounts restores Instagram's colors without a reload.
+  - The dashboard preview shows dark grey next to OLED and follows the Full OLED option.
+- Options (independently configurable):
+  - `oledTheme.enabled`: master switch, off by default
+  - `oledTheme.fullBlack`: "Full OLED", which makes menus and dialogs black too (requires the master switch)
+  - `oledTheme.extensionPages`: pure black InstaHost popup and dashboard when the device uses dark mode (requires the master switch, on by default)
+- Implementation: implemented (`src/features/oled-theme/`, `THEME_VARIABLES` in `src/instagram/selectors.ts`, `src/ui/theme.ts`, `src/ui/tokens.css`)
+- Verification:
+  - Fixture-tested: `tests/oled-theme.test.ts` (color parsing, planning, real cascade in happy-dom, live light/dark switching, cleanup, kill switch, page without known variables, extension-page theme), `tests/search.test.ts`
+  - Browser smoke-tested (`npm run smoke`, 2026-12-07) in Chrome 156.0.8078.48 and Firefox 161.0.1 on a synthetic dark page with Instagram-like variables:
+    - a keyboard toggle in the dashboard turned `--ig-secondary-background` from `18, 18, 18` to `0, 0, 0` and the body black, live;
+    - elevated surfaces became `12, 12, 12`, and text and light surfaces were untouched;
+    - pausing and turning the feature off restored the original colors.
+  - Live Chrome: pending. Live Firefox: pending. The variable names come from the fixture model and have not been compared with live Instagram.
+- Remaining manual checks (both browsers, signed in, Instagram set to dark with More → Switch appearance):
+  1. In DevTools, on `<html>`, record which of the names in `THEME_VARIABLES` Instagram defines in dark mode and their formats. Update `src/instagram/selectors.ts` and `THEME_FIXTURE_CSS` together.
+  2. Turn on OLED dark. Confirm the feed, sidebar, Messages list and conversation, search panel and profile page show black backgrounds, and that menus and the post dialog stay distinguishable.
+  3. Switch Instagram to light mode without reloading and confirm InstaHost changes nothing. Switch back and confirm black returns.
+  4. With the page's DevTools console open, confirm the warning `[InstaHost] oledTheme: warning (dark page without known color variables; …)` does not appear. It means none of the variable names matched.
+- Known limitations: see [COMPATIBILITY.md](COMPATIBILITY.md#oled-dark).
 
 ## Inventory (first pass, not exhaustive)
 
@@ -435,7 +514,11 @@ Rows that merge behaviors from several releases list every source. Independently
 | nav.home-shortcut | Home shortcut button | v1.3.0 |
 | nav.hold-tab-shortcut | Hold a tab to open an extension screen | v1.4.0 |
 | nav.block-camera-swipe | Block the right swipe that opens the camera | v1.4.0 |
-| theme.modes | Dark, OLED and keyboard themes; theme picker with force option | v1.2.2, v1.3.0, PRD |
+| theme.oled | OLED dark with Full OLED (assessed above) | v1.2.2, v1.3.0, PRD |
+| theme.light-dark | Light and Dark choices of the theme picker. Browser equivalent: Instagram Web's own Switch appearance setting; InstaHost adds nothing | v1.3.0, PRD |
+| theme.force | Force the chosen theme regardless of Instagram's setting. Feasibility unassessed: needs a live check of how Instagram Web applies its dark mode | v1.2.2, v1.3.0 |
+| theme.oled-chat | OLED chat theme as its own switch. Partly covered by `theme.oled` where Messages uses the same variables (unverified live); not separately configurable | v1.2.2 |
+| theme.keyboard | Keyboard theme picker and OLED keyboard. Unavailable on Instagram Web: the device keyboard is not part of the page | v1.2.2, v1.3.0 |
 | theme.colors | Theme colors for the app, tabs and profiles; tab bar color and opacity; keyboard color | v1.6.0, PRD |
 | theme.settings-pages | Themes on Instagram's settings pages | v1.6.0 |
 | theme.fonts | Import and download fonts, custom fonts for post and reel text, emoji fonts | v1.4.0, v1.4.5, v1.5.0, v1.6.0, PRD |
@@ -498,7 +581,8 @@ Rows that merge behaviors from several releases list every source. Independently
 | core.kill-switch | Global extension kill switch (assessed above) | PRD |
 | adv.per-option-kill-switch | Kill switch for every option | v1.3.2, PRD |
 | adv.settings-backup | Settings export and import, merging backups, password-protected backups | v1.1.5.1, v1.3.2, v1.3.3, PRD |
-| adv.setting-profiles | Setting profiles with colors, icons and account links | v1.4.0, PRD |
+| adv.setting-profiles | Setting profiles with account links (assessed above); colors and icons not started | v1.4.0, PRD |
+| core.account-isolation | Per-account configuration and account detection (assessed above) | PRD |
 | adv.typo-search | Typo-tolerant settings search | v1.5.0, PRD |
 | adv.api-pacing | API pacing settings, fewer requests with rate-limit backoff, slow-down status page | v1.4.5, v1.5.0, v1.6.0, PRD |
 | adv.cache-clear | Cache clearing, auto-clear interval, clear on launch | v0, v1.2.2, v1.4.0, PRD |

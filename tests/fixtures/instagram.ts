@@ -61,16 +61,66 @@ export function reelItem(id: string, options: ReelOptions = {}): string {
   </div>`;
 }
 
+/** The account the page builders below show as signed in, unless told otherwise. */
+export const FIXTURE_ACCOUNT = 'fixture.user';
+
+/**
+ * Instagram's navigation bar: the desktop sidebar, or the bottom bar of a
+ * narrow window. The profile entry links to `/<username>/` and shows the
+ * profile picture. `account: null` renders a bar without a profile entry.
+ */
+export function navBar(account: string | null = FIXTURE_ACCOUNT, layout: 'sidebar' | 'bottom' = 'sidebar'): string {
+  const profile = account
+    ? `<div><a href="/${account}/" role="link" data-test="nav-profile"><span><img alt="${account}'s profile picture" src="data:,"></span><span>Profile</span></a></div>`
+    : '';
+  if (layout === 'bottom') {
+    return `<div class="bottom-bar" data-test="nav">
+      <div><a href="/" role="link"><svg aria-label="Home"></svg></a></div>
+      <div><a href="/explore/" role="link"><svg aria-label="Explore"></svg></a></div>
+      <div><a href="/reels/" role="link"><svg aria-label="Reels"></svg></a></div>
+      <div><div role="button"><svg aria-label="New post"></svg></div></div>
+      ${profile}
+    </div>`;
+  }
+  return `<div class="sidebar" data-test="nav"><div class="sidebar-links">
+    <div><a href="/" role="link"><svg aria-label="Home"></svg><span>Home</span></a></div>
+    <div><div role="button"><svg aria-label="Search"></svg><span>Search</span></div></div>
+    <div><a href="/explore/" role="link"><svg aria-label="Explore"></svg><span>Explore</span></a></div>
+    <div><a href="/reels/" role="link"><svg aria-label="Reels"></svg><span>Reels</span></a></div>
+    <div><a href="/direct/inbox/" role="link"><svg aria-label="Messenger"></svg><span>Messages</span></a></div>
+    <div><div role="button"><svg aria-label="Notifications"></svg><span>Notifications</span></div></div>
+    <div><div role="button"><svg aria-label="New post"></svg><span>Create</span></div></div>
+    ${profile}
+  </div><div class="sidebar-more">
+    <a href="https://www.threads.com/" role="link"><svg aria-label="Threads"></svg><span>Threads</span></a>
+    <div role="button"><svg aria-label="Settings"></svg><span>More</span></div>
+  </div></div>`;
+}
+
+export function feedPageAs(account: string | null, ...posts: string[]): string {
+  return `<div id="ig-root">${navBar(account)}<main role="main"><div class="feed">${posts.join('')}</div></main></div>`;
+}
+
 export function feedPage(...posts: string[]): string {
-  return `<div id="ig-root"><nav><a href="/">Home</a><a href="/reels/">Reels</a></nav><main role="main"><div class="feed">${posts.join('')}</div></main></div>`;
+  return feedPageAs(FIXTURE_ACCOUNT, ...posts);
 }
 
 export function reelsPage(...reels: string[]): string {
-  return `<div id="ig-root"><nav><a href="/">Home</a></nav><main role="main"><div class="scroller">${reels.join('')}</div></main></div>`;
+  return `<div id="ig-root">${navBar()}<main role="main"><div class="scroller">${reels.join('')}</div></main></div>`;
 }
 
 export function messagesPage(): string {
-  return `<div id="ig-root"><nav><a href="/">Home</a></nav><main role="main"><section class="inbox"><div role="listitem">A conversation</div></section></main></div>`;
+  return `<div id="ig-root">${navBar()}<main role="main"><section class="inbox"><div role="listitem">A conversation</div></section></main></div>`;
+}
+
+/** The full-screen story viewer: no navigation bar. */
+export function storyViewerPage(): string {
+  return `<div id="ig-root"><section class="story-viewer" role="dialog"><a href="/someone/"><img alt="someone's profile picture" src="data:,"></a><video src="data:,"></video></section></div>`;
+}
+
+/** The signed-out login page: no navigation bar. */
+export function loginPage(): string {
+  return `<div id="ig-root"><main role="main"><form><input name="username" aria-label="Phone number, username, or email"><input name="password" type="password" aria-label="Password"><button type="submit">Log in</button></form></main></div>`;
 }
 
 /** Pretend `element` occupies the vertical center of the viewport (or not). */
@@ -106,3 +156,30 @@ export function messagesThread(): string {
     </div>
   </section></main></div>`;
 }
+
+/**
+ * Instagram-like color variables: light by default, dark under
+ * `html.__fb-dark-mode`. Modeled on the variable names in
+ * src/instagram/selectors.ts (THEME_VARIABLES), not captured from live
+ * Instagram. Includes a light "background" in dark mode and a translucent one,
+ * which the OLED theme must leave alone.
+ */
+export const THEME_FIXTURE_CSS = `
+:root {
+  --ig-primary-background: 255, 255, 255;
+  --ig-secondary-background: 250, 250, 250;
+  --ig-elevated-background: 255, 255, 255;
+  --ig-primary-text: 0, 0, 0;
+  --web-wash: #f0f2f5;
+}
+:root.__fb-dark-mode {
+  --ig-primary-background: 0, 0, 0;
+  --ig-secondary-background: 18, 18, 18;
+  --ig-banner-background: 18, 18, 18;
+  --ig-elevated-background: 38, 38, 38;
+  --ig-primary-text: 245, 245, 245;
+  --web-wash: #18191a;
+  --card-background: #262626;
+  --surface-background: #e4e6eb;
+  --popover-background: rgba(38, 38, 38, 0.9);
+}`;

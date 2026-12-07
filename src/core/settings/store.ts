@@ -1,12 +1,23 @@
 /**
- * Persistent settings. See ARCHITECTURE.md ("Settings storage").
- * The kill switch is global; option values belong to a settings profile.
- * Only the `default` profile exists until account detection lands.
+ * Persistent settings. See ARCHITECTURE.md ("Settings storage" and
+ * "Accounts and settings profiles").
+ *
+ * | Key                    | Contents                                         |
+ * | ---------------------- | ------------------------------------------------ |
+ * | `global`               | `{ killSwitch }`, outside every profile          |
+ * | `directory`            | profiles, account → profile links, last account  |
+ * | `settings:<profileId>` | setting values that differ from defaults         |
+ * | `acct:<account>:<name>`| per-account data (history), see accountDataKey   |
  */
+import { browser } from 'wxt/browser';
 import { storage } from 'wxt/utils/storage';
 import { ALL_SETTINGS, SETTINGS_BY_ID } from '../../features/catalog';
+import * as dir from '../accounts/directory';
+import { DEFAULT_PROFILE_ID, type Directory } from '../accounts/directory';
 import { resolveValues } from './resolve';
 import type { ExtensionState, SettingValue } from './types';
+
+export { DEFAULT_PROFILE_ID };
 
 export interface GlobalState {
   killSwitch: boolean;
@@ -14,17 +25,39 @@ export interface GlobalState {
 
 export type StoredValues = Record<string, SettingValue>;
 
-export const DEFAULT_PROFILE_ID = 'default';
+type LocalKey = `local:${string}`;
 
 export const globalItem = storage.defineItem<GlobalState>('local:global', {
   fallback: { killSwitch: false },
   version: 1,
 });
 
-export const settingsItem = storage.defineItem<StoredValues>(
-  `local:settings:${DEFAULT_PROFILE_ID}`,
-  { fallback: {}, version: 1 },
-);
+export const directoryItem = storage.defineItem<Record<string, unknown>>('local:directory');
+
+export function settingsKey(profileId: string): LocalKey {
+  return `local:settings:${profileId}`;
+}
+
+/**
+ * Storage key for data a feature keeps for one Instagram account (history,
+ * archives). Forgetting the account removes every key with this prefix.
+ * Never store such data when the feature context's account is null.
+ */
+export function accountDataKey(account: string, name: string): LocalKey {
+  return `local:${accountDataPrefix(account)}${name}`;
+}
+
+function accountDataPrefix(account: string): string {
+  return `acct:${account}:`;
+}
+
+/** Whose settings to load: the profile linked to an account (null: not confirmed), or a profile directly. */
+export type StateTarget = { account: string | null } | { profileId: string };
+
+export interface StateSnapshot {
+  state: ExtensionState;
+  directory: Directory;
+}
 
 let writeQueue: Promise<unknown> = Promise.resolve();
 
@@ -39,12 +72,34 @@ function normalizeGlobal(value: GlobalState | null | undefined): GlobalState {
   return { killSwitch: value?.killSwitch === true };
 }
 
-export async function loadState(): Promise<ExtensionState> {
-  const [global, stored] = await Promise.all([globalItem.getValue(), settingsItem.getValue()]);
+export async function loadDirectory(): Promise<Directory> {
+  return dir.normalizeDirectory(await directoryItem.getValue());
+}
+
+export async function loadSnapshot(target: StateTarget = { account: null }): Promise<StateSnapshot> {
+  const [global, directory] = await Promise.all([globalItem.getValue(), loadDirectory()]);
+  let account: string | null = null;
+  let profileId: string;
+  if ('profileId' in target) {
+    profileId = dir.hasProfile(directory, target.profileId) ? target.profileId : DEFAULT_PROFILE_ID;
+  } else {
+    account = target.account;
+    profileId = dir.profileForAccount(directory, account);
+  }
+  const stored = await storage.getItem<Record<string, unknown>>(settingsKey(profileId));
   return {
-    killSwitch: normalizeGlobal(global).killSwitch,
-    values: resolveValues(stored, ALL_SETTINGS),
+    state: {
+      killSwitch: normalizeGlobal(global).killSwitch,
+      profileId,
+      account,
+      values: resolveValues(stored, ALL_SETTINGS),
+    },
+    directory,
   };
+}
+
+export async function loadState(target?: StateTarget): Promise<ExtensionState> {
+  return (await loadSnapshot(target)).state;
 }
 
 export function setKillSwitch(paused: boolean): Promise<void> {
@@ -54,42 +109,131 @@ export function setKillSwitch(paused: boolean): Promise<void> {
   });
 }
 
-export function setSetting(id: string, value: SettingValue): Promise<void> {
+export function setSetting(profileId: string, id: string, value: SettingValue): Promise<void> {
   const def = SETTINGS_BY_ID.get(id);
   if (!def) return Promise.reject(new Error(`Unknown setting: ${id}`));
   if (typeof value !== typeof def.default) {
     return Promise.reject(new Error(`Wrong value type for ${id}`));
   }
   return enqueue(async () => {
-    const stored = { ...(await settingsItem.getValue()) };
+    if (!dir.hasProfile(await loadDirectory(), profileId)) throw new Error('Unknown profile');
+    const key = settingsKey(profileId);
+    const stored = { ...(await storage.getItem<StoredValues>(key)) };
     stored[id] = value;
-    await settingsItem.setValue(stored);
+    await storage.setItem(key, stored);
   });
 }
 
+/** Apply a directory change and write it if anything changed. */
+function updateDirectory(change: (directory: Directory) => dir.DirectoryChange): Promise<Directory> {
+  return enqueue(async () => {
+    const result = change(await loadDirectory());
+    if (result.changed) await directoryItem.setValue(toStored(result.directory));
+    return result.directory;
+  });
+}
+
+function toStored(directory: Directory): Record<string, unknown> {
+  return { profiles: directory.profiles, accounts: directory.accounts, lastAccount: directory.lastAccount };
+}
+
+/** Called by the content script when it detects the signed-in account. Writes only when something changed. */
+export function recordAccountSeen(username: string, now = Date.now()): Promise<Directory> {
+  return updateDirectory((d) => dir.registerAccount(d, username, now));
+}
+
+export function linkAccount(username: string, profileId: string): Promise<Directory> {
+  return updateDirectory((d) => dir.linkAccount(d, username, profileId, Date.now()));
+}
+
+export async function createProfile(name: string): Promise<string> {
+  const clean = dir.cleanProfileName(name);
+  if (!clean) throw new Error('A profile needs a name');
+  let id = '';
+  await updateDirectory((d) => {
+    do id = `p-${randomId()}`;
+    while (dir.hasProfile(d, id));
+    return dir.addProfile(d, id, clean);
+  });
+  return id;
+}
+
+export function renameProfile(id: string, name: string): Promise<Directory> {
+  return updateDirectory((d) => dir.renameProfile(d, id, name));
+}
+
+/** Delete a profile and its settings. Accounts that used it move to the default profile. */
+export function deleteProfile(id: string): Promise<void> {
+  if (id === DEFAULT_PROFILE_ID) return Promise.reject(new Error('The default profile cannot be deleted'));
+  return updateDirectory((d) => dir.removeProfile(d, id)).then(() =>
+    enqueue(() => storage.removeItem(settingsKey(id))),
+  );
+}
+
+/** Forget an account: its link and every key under accountDataKey(account, …). Its profile is kept. */
+export function forgetAccount(account: string): Promise<void> {
+  return updateDirectory((d) => dir.removeAccount(d, account)).then(() =>
+    enqueue(async () => {
+      const prefix = accountDataPrefix(account);
+      const all = await browser.storage.local.get(null);
+      const keys = Object.keys(all).filter((key) => key.startsWith(prefix));
+      if (keys.length > 0) await browser.storage.local.remove(keys);
+    }),
+  );
+}
+
+function randomId(): string {
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 10);
+}
+
+function isStateKey(key: string): boolean {
+  return key === 'global' || key === 'directory' || key.startsWith('settings:');
+}
+
+export interface StateWatch {
+  /** Load again now, for example after the target changed. */
+  refresh(): void;
+  stop(): void;
+}
+
 /**
- * Call `callback` with the full state whenever the kill switch or any setting
- * changes, in this page or another extension page. With `immediate`, it is
- * also called once with the current state. A stale load never overwrites a
- * newer one. Returns an unsubscribe.
+ * Call `callback` with the state and directory whenever the kill switch, the
+ * directory or any profile's settings change, in this page or another
+ * extension page. `target` is read on every load, so a caller can switch
+ * accounts or profiles and call refresh(). A stale load never overwrites a
+ * newer one, and nothing is delivered after stop().
  */
 export function watchState(
-  callback: (state: ExtensionState) => void,
-  options: { immediate?: boolean } = {},
-): () => void {
+  callback: (snapshot: StateSnapshot) => void,
+  options: { immediate?: boolean; target?: () => StateTarget; onError?: (error: unknown) => void } = {},
+): StateWatch {
   let version = 0;
+  let stopped = false;
   const reload = () => {
+    if (stopped) return;
     const mine = ++version;
-    void loadState().then((state) => {
-      if (mine === version) callback(state);
-    });
+    loadSnapshot(options.target?.()).then(
+      (snapshot) => {
+        if (mine === version && !stopped) callback(snapshot);
+      },
+      (error: unknown) => {
+        if (mine === version && !stopped) options.onError?.(error);
+      },
+    );
   };
-  const unwatchGlobal = globalItem.watch(reload);
-  const unwatchSettings = settingsItem.watch(reload);
+  const onChanged = (changes: Record<string, unknown>, area: string) => {
+    if (area === 'local' && Object.keys(changes).some(isStateKey)) reload();
+  };
+  browser.storage.onChanged.addListener(onChanged);
   if (options.immediate) reload();
-  return () => {
-    version++;
-    unwatchGlobal();
-    unwatchSettings();
+  return {
+    refresh: reload,
+    stop() {
+      stopped = true;
+      version++;
+      browser.storage.onChanged.removeListener(onChanged);
+    },
   };
 }

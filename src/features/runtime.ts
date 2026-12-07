@@ -3,5 +3,6 @@
  */
 import type { FeatureModule } from '../core/feature';
 import { copyCleanLinkModule } from './copy-clean-link';
+import { oledThemeModule } from './oled-theme';
 
-export const FEATURE_MODULES: readonly FeatureModule[] = [copyCleanLinkModule];
+export const FEATURE_MODULES: readonly FeatureModule[] = [copyCleanLinkModule, oledThemeModule];

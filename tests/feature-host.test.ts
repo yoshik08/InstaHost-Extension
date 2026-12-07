@@ -43,8 +43,10 @@ const CATALOG: FeatureMeta[] = [
 ];
 
 const ALL = CATALOG.flatMap((f) => f.settings);
-const state = (overrides: Record<string, boolean> = {}, killSwitch = false): ExtensionState => ({
+const state = (overrides: Record<string, boolean> = {}, killSwitch = false, account: string | null = null): ExtensionState => ({
   killSwitch,
+  profileId: 'default',
+  account,
   values: resolveValues(overrides, ALL),
 });
 

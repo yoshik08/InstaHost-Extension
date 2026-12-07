@@ -14,6 +14,14 @@ describe('searchSettings', () => {
     expect(ids('reals')).toContain('copyCleanLink.inReels');
   });
 
+  it('finds OLED dark by its name, synonyms and typos', () => {
+    expect(ids('oled')[0]).toBe('oledTheme.enabled');
+    expect(ids('amoled')).toContain('oledTheme.enabled');
+    expect(ids('black menus')[0]).toBe('oledTheme.fullBlack');
+    expect(ids('olde')).toContain('oledTheme.enabled');
+    expect(ids('dark mode')).toContain('oledTheme.enabled');
+  });
+
   it('matches prefixes while typing', () => {
     expect(ids('cop')).toContain('copyCleanLink.enabled');
   });

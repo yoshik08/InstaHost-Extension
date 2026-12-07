@@ -13,6 +13,13 @@ export interface FeatureContext extends FeatureEnv {
   scope: Scope;
   /** Effective values of this feature's settings (dependencies already applied). */
   values: SettingValues;
+  /**
+   * The confirmed Instagram account (lower-case username), or null when the
+   * page has not shown which account is signed in. Store per-account data only
+   * under accountDataKey(account, …), and none while this is null. The feature
+   * is restarted when the account changes.
+   */
+  account: string | null;
   dom: DomWatcher;
   nav: NavigationWatcher;
   /** Record a content-free warning in diagnostics. */

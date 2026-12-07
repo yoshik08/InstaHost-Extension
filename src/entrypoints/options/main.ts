@@ -2,19 +2,24 @@ import { browser } from 'wxt/browser';
 import '../../ui/tokens.css';
 import '../../ui/base.css';
 import './dashboard.css';
+import type { Directory } from '../../core/accounts/directory';
 import { searchSettings } from '../../core/search';
-import { setKillSwitch, setSetting, watchState } from '../../core/settings/store';
+import { setKillSwitch, watchState, type StateTarget } from '../../core/settings/store';
 import type {
   ExtensionState,
   FeasibilityClass,
   FeatureMeta,
   VerificationLevel,
 } from '../../core/settings/types';
-import { CATEGORIES, COPY_CLEAN_LINK, FEATURES } from '../../features/catalog';
+import { CATEGORIES, COPY_CLEAN_LINK, FEATURES, OLED_THEME, SETTINGS_BY_ID } from '../../features/catalog';
+import { isSettingActive } from '../../core/settings/resolve';
+import { ELEVATED_LIFT } from '../../features/oled-theme/plan';
 import { cleanInstagramLink } from '../../instagram/urls';
-import { createKillSwitch, createSettingRow, createSwitch, type RowHandle } from '../../ui/components';
+import { createKillSwitch, createSettingRow, createSwitch, saveSetting, type RowHandle } from '../../ui/components';
 import { h, uniqueId } from '../../ui/dom';
 import { createIcon } from '../../ui/icons';
+import { applyPageTheme } from '../../ui/theme';
+import { createProfileBar, createProfilesSection } from './profiles';
 
 const FEASIBILITY_TEXT: Record<FeasibilityClass, { label: string; detail: string }> = {
   'direct support': { label: 'Fully supported', detail: 'Works on Instagram Web as described.' },
@@ -40,6 +45,9 @@ const VERIFICATION_TEXT: Record<VerificationLevel, string> = {
 };
 
 let state: ExtensionState | null = null;
+let directory: Directory | null = null;
+/** Profile being edited. Until the first load: the most recently seen account's profile. */
+let editingProfileId: string | null = null;
 const handles: RowHandle[] = [];
 let searchHandles: RowHandle[] = [];
 
@@ -55,13 +63,65 @@ function track(handle: RowHandle): HTMLElement {
 }
 
 function updateAll(): void {
-  if (!state) return;
+  if (!state || !directory) return;
+  applyPageTheme(document, state);
   for (const handle of handles) handle.update(state);
   for (const handle of searchHandles) handle.update(state);
+  const view = { directory, editingProfileId: state.profileId };
+  profileBar.update(view);
+  profilesSection.update(view);
+}
+
+/** A miniature Instagram screen in the given colors. */
+function oledScreen(): HTMLElement {
+  return h(
+    'div',
+    { class: 'ih-oled-screen', attrs: { 'aria-hidden': 'true' } },
+    h('div', { class: 'ih-oled-line is-short' }),
+    h('div', { class: 'ih-oled-panel' }, h('div', { class: 'ih-oled-line' })),
+    h('div', { class: 'ih-oled-menu' }, h('div', { class: 'ih-oled-line is-short' })),
+    h('div', { class: 'ih-oled-line' }),
+  );
+}
+
+function paintScreen(screen: HTMLElement, page: string, panel: string, menu: string): void {
+  screen.style.background = page;
+  (screen.querySelector('.ih-oled-panel') as HTMLElement).style.background = panel;
+  (screen.querySelector('.ih-oled-menu') as HTMLElement).style.background = menu;
 }
 
 /* Live previews keyed by feature id. */
 const PREVIEWS: Record<string, () => HTMLElement> = {
+  [OLED_THEME.id]: () => {
+    // Before: typical dark grey surfaces. After: what this feature sets, following "Full OLED".
+    const before = oledScreen();
+    paintScreen(before, '#121212', '#262626', '#262626');
+    const after = oledScreen();
+    const status = h('p', { class: 'ih-preview-output', attrs: { 'aria-live': 'polite' } });
+    handles.push({
+      element: after,
+      update(next) {
+        const full = isSettingActive(OLED_THEME.fullBlack, next.values, SETTINGS_BY_ID);
+        const lift = `rgb(${ELEVATED_LIFT}, ${ELEVATED_LIFT}, ${ELEVATED_LIFT})`;
+        paintScreen(after, '#000', '#000', full ? '#000' : lift);
+        status.textContent = full
+          ? 'Page, panels, menus and dialogs: pure black.'
+          : 'Page and panels: pure black. Menus and dialogs: a shade lighter so their edges stay visible.';
+      },
+    });
+    return h(
+      'div',
+      { class: 'ih-preview' },
+      h('p', { class: 'ih-preview-label', text: 'Preview' }),
+      h(
+        'div',
+        { class: 'ih-oled-preview' },
+        h('figure', { class: 'ih-oled-sample' }, before, h('figcaption', { text: 'Dark grey (typical dark mode)' })),
+        h('figure', { class: 'ih-oled-sample' }, after, h('figcaption', { text: 'OLED dark' })),
+      ),
+      status,
+    );
+  },
   [COPY_CLEAN_LINK.id]: () => {
     const inputId = uniqueId('preview-input');
     const output = h('output', { class: 'ih-preview-output', attrs: { for: inputId, 'aria-live': 'polite' } });
@@ -105,7 +165,7 @@ function featureCard(feature: FeatureMeta): HTMLElement {
     labelledBy: titleId,
     describedBy: summaryId,
     onToggle(next) {
-      setSetting(feature.masterSetting, next).catch(() => showError("Couldn't save that change."));
+      saveSetting(state?.profileId ?? null, feature.masterSetting, next, showError);
     },
   });
   handles.push({
@@ -238,6 +298,24 @@ document.addEventListener('keydown', (event) => {
   searchInput.select();
 });
 
+/* Profiles */
+let watch: ReturnType<typeof watchState> | null = null;
+
+function editProfile(profileId: string): void {
+  editingProfileId = profileId;
+  watch?.refresh();
+}
+
+const profileBar = createProfileBar(editProfile);
+const profilesSection = createProfilesSection({
+  onError: showError,
+  onEdit(profileId) {
+    editProfile(profileId);
+    profileBar.select.scrollIntoView({ block: 'center' });
+    profileBar.select.focus({ preventScroll: true });
+  },
+});
+
 /* Kill switch banner */
 const banner = h(
   'div',
@@ -277,12 +355,14 @@ function aboutSection(): HTMLElement {
         text: 'InstaHost runs only in this browser. It has no account, backend, subscription, analytics, ads or remote code, and it never asks for your Instagram password or reads your session cookies.',
       }),
       h('p', {
-        text: 'Settings are stored in this browser profile. Every Instagram account you use in this profile currently shares the same settings.',
+        text: 'Settings are stored in this browser profile. Each Instagram account you use here gets its own settings profile; see Profiles and accounts. This separates InstaHost settings only. It does not change what other people can see on Instagram.',
       }),
       h(
         'ul',
         { class: 'ih-about-list' },
-        h('li', { text: 'Storage permission: keeps your settings and the pause switch.' }),
+        h('li', {
+          text: 'Storage permission: keeps your settings, your settings profiles, the pause switch, and the usernames of the Instagram accounts you used here.',
+        }),
         h('li', {
           text: 'Access to www.instagram.com: adds InstaHost controls there and lets the popup read the address of an Instagram tab for quick actions.',
         }),
@@ -299,6 +379,7 @@ function navigation(): HTMLElement {
       label: c.name,
       count: FEATURES.filter((f) => f.category === c.id).length,
     })),
+    { href: '#profiles', label: 'Profiles and accounts', count: undefined },
     { href: '#about', label: 'About and privacy', count: undefined },
   ];
   return h(
@@ -344,6 +425,7 @@ if (app) {
     const section = categorySection(category.id, category.name);
     if (section) browseSections.push(section);
   }
+  browseSections.push(profilesSection.element);
   const about = aboutSection();
   browseSections.push(about);
 
@@ -378,15 +460,37 @@ if (app) {
       'div',
       { class: 'ih-layout' },
       navigation(),
-      h('main', { attrs: { id: 'main', tabindex: '-1' } }, searchSection, ...browseSections),
+      h('main', { attrs: { id: 'main', tabindex: '-1' } }, profileBar.element, searchSection, ...browseSections),
     ),
   );
 }
 
-watchState(
-  (next) => {
-    state = next;
+let initialHashHandled = false;
+
+watch = watchState(
+  (snapshot) => {
+    state = snapshot.state;
+    directory = snapshot.directory;
+    // A deleted profile falls back to the default one; follow it.
+    editingProfileId = snapshot.state.profileId;
     updateAll();
+    if (!initialHashHandled) {
+      initialHashHandled = true;
+      focusHashTarget();
+    }
   },
-  { immediate: true },
+  {
+    immediate: true,
+    target: (): StateTarget => (editingProfileId ? { profileId: editingProfileId } : { account: null }),
+    onError: () => showError("Couldn't load your settings."),
+  },
 );
+
+/** Opened as options.html#profiles from the popup: show that section. */
+function focusHashTarget(): void {
+  const id = location.hash.slice(1);
+  if (!/^[a-z-]+$/.test(id)) return;
+  const heading = document.querySelector<HTMLElement>(`#${id} h2`);
+  heading?.scrollIntoView({ block: 'start' });
+  heading?.focus({ preventScroll: true });
+}

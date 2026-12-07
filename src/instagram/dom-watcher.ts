@@ -112,6 +112,8 @@ export class DomWatcher {
     this.#overflow = false;
     if (roots.length === 0) return;
     for (const listener of Array.from(this.#listeners)) {
+      // An earlier listener may have stopped a feature during this flush; its listener must not run.
+      if (!this.#listeners.has(listener)) continue;
       try {
         listener(roots);
       } catch (error) {

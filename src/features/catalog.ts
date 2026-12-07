@@ -5,13 +5,23 @@
  */
 import type { CategoryMeta, FeatureMeta, SettingDefinition } from '../core/settings/types';
 
-export const CATEGORIES: readonly CategoryMeta[] = [{ id: 'links', name: 'Links and sharing' }];
+export const CATEGORIES: readonly CategoryMeta[] = [
+  { id: 'links', name: 'Links and sharing' },
+  { id: 'appearance', name: 'Appearance' },
+];
 
 export const COPY_CLEAN_LINK = {
   id: 'copyCleanLink',
   enabled: 'copyCleanLink.enabled',
   inPosts: 'copyCleanLink.inPosts',
   inReels: 'copyCleanLink.inReels',
+} as const;
+
+export const OLED_THEME = {
+  id: 'oledTheme',
+  enabled: 'oledTheme.enabled',
+  fullBlack: 'oledTheme.fullBlack',
+  extensionPages: 'oledTheme.extensionPages',
 } as const;
 
 export const FEATURES: readonly FeatureMeta[] = [
@@ -57,6 +67,51 @@ export const FEATURES: readonly FeatureMeta[] = [
         description: 'Place the button in the action column of reels in the Reels viewer.',
         requires: COPY_CLEAN_LINK.enabled,
         keywords: ['reels', 'video', 'button'],
+      },
+    ],
+  },
+  {
+    id: OLED_THEME.id,
+    name: 'OLED dark',
+    category: 'appearance',
+    summary:
+      'Turns the dark grey of Instagram’s dark mode into pure black, which looks deeper on OLED screens and can use less power there.',
+    feasibility: 'partial support',
+    verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
+    compatibilityNote:
+      'Works on top of Instagram’s own dark mode, so turn that on first in Instagram’s More menu (Switch appearance). InstaHost cannot force dark mode or change your device keyboard.',
+    masterSetting: OLED_THEME.enabled,
+    keywords: ['amoled', 'black', 'dark mode', 'night', 'theme', 'appearance', 'battery', 'colors'],
+    settings: [
+      {
+        id: OLED_THEME.enabled,
+        featureId: OLED_THEME.id,
+        type: 'toggle',
+        default: false,
+        label: 'OLED dark',
+        description: 'While Instagram is in dark mode, replace its dark grey backgrounds with pure black.',
+        keywords: ['amoled', 'black', 'dark mode', 'theme'],
+      },
+      {
+        id: OLED_THEME.fullBlack,
+        featureId: OLED_THEME.id,
+        type: 'toggle',
+        default: false,
+        label: 'Full OLED: black menus and dialogs',
+        description:
+          'Menus and dialogs normally stay a shade lighter than the page so their edges remain visible. Turn this on to make them black too.',
+        requires: OLED_THEME.enabled,
+        keywords: ['amoled', 'menu', 'dialog', 'popup', 'pure black'],
+      },
+      {
+        id: OLED_THEME.extensionPages,
+        featureId: OLED_THEME.id,
+        type: 'toggle',
+        default: true,
+        label: 'Use it in InstaHost too',
+        description: 'Show the InstaHost popup and dashboard in pure black when your device is set to dark mode.',
+        requires: OLED_THEME.enabled,
+        keywords: ['popup', 'dashboard', 'settings page', 'extension'],
       },
     ],
   },

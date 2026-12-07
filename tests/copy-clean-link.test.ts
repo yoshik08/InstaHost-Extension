@@ -19,8 +19,10 @@ import { isReelsRoute } from '../src/instagram/media';
 
 const CONTROL = '[data-instahost-control="copy-clean-link"]';
 
-const state = (overrides: Record<string, boolean> = {}, killSwitch = false): ExtensionState => ({
+const state = (overrides: Record<string, boolean> = {}, killSwitch = false, account: string | null = null): ExtensionState => ({
   killSwitch,
+  profileId: 'default',
+  account,
   values: resolveValues(overrides, ALL_SETTINGS),
 });
 

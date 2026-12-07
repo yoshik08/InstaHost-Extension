@@ -82,7 +82,34 @@ describe('DomWatcher', () => {
   });
 });
 
+describe('DomWatcher: listeners removed during a flush', () => {
+  it('does not call a listener that an earlier listener unsubscribed in the same flush', async () => {
+    const late = vi.fn();
+    let unsubscribeLate: () => void = () => undefined;
+    // The first subscriber stops the second, as an account change stops every feature.
+    const unsubscribeFirst = watcher.subscribe(() => unsubscribeLate());
+    unsubscribeLate = watcher.subscribe(late);
+    document.getElementById('root')!.append(document.createElement('section'));
+    await tick();
+    watcher.flushNow();
+    expect(late).not.toHaveBeenCalled();
+    unsubscribeFirst();
+  });
+});
+
 describe('NavigationWatcher', () => {
+  it('does not call a listener that an earlier listener unsubscribed for the same navigation', () => {
+    const nav = new NavigationWatcher(window, watcher);
+    const late = vi.fn();
+    let unsubscribeLate: () => void = () => undefined;
+    const unsubscribeFirst = nav.subscribe(() => unsubscribeLate());
+    unsubscribeLate = nav.subscribe(late);
+    history.pushState(null, '', '/explore/');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    expect(late).not.toHaveBeenCalled();
+    unsubscribeFirst();
+  });
+
   it('detects client-side navigation on the next DOM flush, without timers', async () => {
     const nav = new NavigationWatcher(window, watcher);
     const seen: string[] = [];

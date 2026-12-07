@@ -10,17 +10,24 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
-import { feedPage, feedPost } from '../tests/fixtures/instagram.ts';
+import { feedPageAs, feedPost, THEME_FIXTURE_CSS } from '../tests/fixtures/instagram.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const FIREFOX = process.env.FIREFOX_PATH ?? 'C:/Program Files/Mozilla Firefox/firefox.exe';
 const FIREFOX_ID = 'instahost@instahost';
 const FIREFOX_UUID = '6f1b1d2e-7c43-4f0e-9b6a-2a3c9e0d5b11';
-const FIXTURE = `<!doctype html><html><head><title>Instagram fixture</title></head><body>${feedPage(
-  feedPost('SMOKE111', { href: '/someone/p/SMOKE111/?utm_source=ig_web_copy_link&igsh=abc' }),
-  feedPost('SMOKE222'),
-)}</body></html>`;
+// Two synthetic accounts. The page served for instagram.com shows `fixtureAccount` as signed in.
+const ALICE = 'smoke.alice';
+const BOB = 'smoke.bob';
+let fixtureAccount = ALICE;
+// Dark appearance with Instagram-like color variables, for the OLED dark checks.
+const fixture = () =>
+  `<!doctype html><html class="__fb-dark-mode"><head><title>Instagram fixture</title><style>${THEME_FIXTURE_CSS}</style></head><body>${feedPageAs(
+    fixtureAccount,
+    feedPost('SMOKE111', { href: '/someone/p/SMOKE111/?utm_source=ig_web_copy_link&igsh=abc' }),
+    feedPost('SMOKE222'),
+  )}</body></html>`;
 const CONTROL = '[data-instahost-control="copy-clean-link"]';
 
 const results = [];
@@ -33,7 +40,7 @@ async function serveFixture(page) {
   await page.setRequestInterception(true);
   page.on('request', (request) => {
     if (request.url().startsWith('https://www.instagram.com/')) {
-      void request.respond({ status: 200, contentType: 'text/html; charset=utf-8', body: FIXTURE });
+      void request.respond({ status: 200, contentType: 'text/html; charset=utf-8', body: fixture() });
     } else if (request.url().startsWith('data:')) {
       void request.continue();
     } else {
@@ -108,8 +115,25 @@ async function toggleKillSwitchInNewPopup(browser, base, errors, expectedChecked
   return popup;
 }
 
+/** Open a new popup page and wait until it names `account` (the most recently seen account). */
+async function popupShowing(browser, base, errors, account) {
+  const popup = await browser.newPage();
+  collectErrors(popup, errors);
+  await openExtensionPage(popup, `${base}/popup.html`, KILL_SWITCH);
+  const shown = await popup
+    .waitForFunction(
+      (name) => document.querySelector('.ih-account-name')?.textContent === name,
+      { timeout: 5000 },
+      `@${account}`,
+    )
+    .then(() => true)
+    .catch(() => false);
+  return { popup, shown };
+}
+
 async function exercise(browserName, browser, base, { restart }) {
   const errors = [];
+  fixtureAccount = ALICE;
 
   // 1. Popup and dashboard open without errors; kill switch by keyboard.
   const popup = await browser.newPage();
@@ -199,6 +223,131 @@ async function exercise(browserName, browser, base, { restart }) {
   const postsSwitch = '#feature-copyCleanLink [data-setting="copyCleanLink.inPosts"] .ih-switch';
   await pressSwitch(dashboard, postsSwitch);
   check(browserName, 'keyboard setting change: post buttons removed live', await waitForControls(instagram, 0));
+
+  // 3. PRD check 4 on the synthetic page: settings stay with the account they were made for.
+  step = 'accounts: popup names the account';
+  {
+    const { popup: accountPopup, shown } = await popupShowing(browser, base, errors, ALICE);
+    check(browserName, `popup names the signed-in account (@${ALICE})`, shown);
+    // The real popup asks the Instagram tab under it. Send the same message from an extension page.
+    const answer = await accountPopup.evaluate(async () => {
+      const api = globalThis.browser ?? globalThis.chrome;
+      const [tab] = await api.tabs.query({ url: 'https://www.instagram.com/*' });
+      if (!tab?.id) return 'no instagram tab';
+      return api.tabs.sendMessage(tab.id, { type: 'instahost:account' });
+    }).catch((error) => `error: ${error instanceof Error ? error.message : String(error)}`);
+    check(
+      browserName,
+      'content script answers the popup with the tab’s account',
+      answer?.account === ALICE,
+      JSON.stringify(answer),
+    );
+    await accountPopup.close();
+  }
+
+  step = 'accounts: switch to the second account';
+  fixtureAccount = BOB;
+  await instagram.reload();
+  check(
+    browserName,
+    'account switch: second account starts with its own defaults (2 buttons)',
+    await waitForControls(instagram, 2),
+  );
+  const listed = await dashboard
+    .waitForFunction(
+      (a, b) => document.querySelector(`#profiles [data-account="${a}"]`) && document.querySelector(`#profiles [data-account="${b}"]`),
+      { timeout: 5000 },
+      ALICE,
+      BOB,
+    )
+    .then(() => true)
+    .catch(() => false);
+  check(browserName, 'dashboard lists both accounts under Profiles and accounts', listed);
+
+  step = 'accounts: back to the first account';
+  fixtureAccount = ALICE;
+  await instagram.reload();
+  {
+    // The popup naming Alice again proves the content script ran on the reloaded page.
+    const { popup: backPopup, shown } = await popupShowing(browser, base, errors, ALICE);
+    await new Promise((resolve) => setTimeout(resolve, 750));
+    const count = await countControls(instagram);
+    check(
+      browserName,
+      'account switch back: first account keeps its change (0 buttons)',
+      shown && count === 0,
+      `popup named ${ALICE}: ${shown}; buttons: ${count}`,
+    );
+
+    step = 'accounts: switch profile from the popup';
+    await backPopup.select('#profile-select', `acct-${BOB}`);
+    check(
+      browserName,
+      "popup profile switch: Alice on Bob's profile shows buttons live (2)",
+      await waitForControls(instagram, 2),
+    );
+    await backPopup.select('#profile-select', 'default');
+    check(browserName, 'popup profile switch back: buttons removed live (0)', await waitForControls(instagram, 0));
+    await backPopup.close();
+  }
+
+  // 4. OLED dark: real cascade of the !important variable overrides, kill switch, and turning it off.
+  step = 'oled: turn on with the keyboard';
+  const OLED_SWITCH = '#feature-oledTheme .ih-card-head .ih-switch';
+  const themeState = () =>
+    instagram.evaluate(() => {
+      const style = getComputedStyle(document.body);
+      return {
+        attr: document.documentElement.hasAttribute('data-instahost-oled'),
+        secondary: style.getPropertyValue('--ig-secondary-background').trim(),
+        elevated: style.getPropertyValue('--ig-elevated-background').trim(),
+        text: style.getPropertyValue('--ig-primary-text').trim(),
+        light: style.getPropertyValue('--surface-background').trim(),
+        body: style.backgroundColor,
+      };
+    });
+  const waitForOled = (on) =>
+    instagram
+      .waitForFunction((value) => document.documentElement.hasAttribute('data-instahost-oled') === value, {
+        timeout: 5000,
+        polling: 'mutation',
+      }, on)
+      .then(() => true)
+      .catch(() => false);
+  const before = await themeState();
+  await front(dashboard);
+  await pressSwitch(dashboard, OLED_SWITCH);
+  const applied = await waitForOled(true);
+  const on = await themeState();
+  check(
+    browserName,
+    'OLED dark: keyboard toggle turns dark grey surfaces black live',
+    applied && before.secondary === '18, 18, 18' && on.secondary === '0, 0, 0' && on.body === 'rgb(0, 0, 0)',
+    `before ${before.secondary}; after ${on.secondary}, body ${on.body}`,
+  );
+  check(
+    browserName,
+    'OLED dark: menus a shade lighter; text and light surfaces untouched',
+    on.elevated === '12, 12, 12' && on.text === '245, 245, 245' && on.light === '#e4e6eb',
+    `elevated ${on.elevated}; text ${on.text}; light ${on.light}`,
+  );
+  const dashboardOled = await dashboard.evaluate(() => document.documentElement.hasAttribute('data-ih-oled'));
+  check(browserName, 'OLED dark: dashboard switches to its pure-black theme', dashboardOled);
+
+  step = 'oled: kill switch';
+  const pausedAgain = await toggleKillSwitchInNewPopup(browser, base, errors, false);
+  const restoredByPause = (await waitForOled(false)) && (await themeState()).secondary === '18, 18, 18';
+  check(browserName, "OLED dark: kill switch restores Instagram's colors live", restoredByPause);
+  await pausedAgain.close();
+  const resumedAgain = await toggleKillSwitchInNewPopup(browser, base, errors, true);
+  check(browserName, 'OLED dark: resume applies it again', await waitForOled(true));
+  await resumedAgain.close();
+
+  step = 'oled: turn off with the keyboard';
+  await front(dashboard);
+  await pressSwitch(dashboard, OLED_SWITCH);
+  const removed = (await waitForOled(false)) && (await themeState()).secondary === '18, 18, 18';
+  check(browserName, "OLED dark: turning it off restores Instagram's colors live", removed);
 
   // Prove the error capture works on extension pages before trusting "no errors".
   await dashboard.evaluate(() => console.error('instahost-smoke-probe'));

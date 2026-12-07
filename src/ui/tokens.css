@@ -62,6 +62,19 @@
   }
 }
 
+/* OLED dark for InstaHost's own pages (src/ui/theme.ts): pure black, dark mode only. */
+@media (prefers-color-scheme: dark) {
+  :root[data-ih-oled] {
+    --ih-bg: #000000;
+    --ih-surface: #000000;
+    --ih-surface-raised: #0c0c0f;
+    --ih-border: #2a2a33;
+    --ih-accent-soft: #1b1940;
+    --ih-warn-bg: #1f1709;
+    --ih-switch-off: #3d3e49;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --ih-duration: 0ms;

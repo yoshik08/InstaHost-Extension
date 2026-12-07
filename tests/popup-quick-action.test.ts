@@ -4,7 +4,12 @@ import type { ExtensionState } from '../src/core/settings/types';
 import { ALL_SETTINGS, COPY_CLEAN_LINK } from '../src/features/catalog';
 import { quickActionState } from '../src/features/copy-clean-link/quick-action';
 
-const active: ExtensionState = { killSwitch: false, values: resolveValues({}, ALL_SETTINGS) };
+const active: ExtensionState = {
+  killSwitch: false,
+  profileId: 'default',
+  account: null,
+  values: resolveValues({}, ALL_SETTINGS),
+};
 
 describe('popup quick action: Copy clean link', () => {
   it('offers the clean link of the active post or reel tab', () => {
@@ -28,7 +33,7 @@ describe('popup quick action: Copy clean link', () => {
   });
 
   it('follows the feature master switch', () => {
-    const off = { killSwitch: false, values: resolveValues({ [COPY_CLEAN_LINK.enabled]: false }, ALL_SETTINGS) };
+    const off = { ...active, values: resolveValues({ [COPY_CLEAN_LINK.enabled]: false }, ALL_SETTINGS) };
     expect(quickActionState({ tabUrl: 'https://www.instagram.com/p/ABC/', hasHostAccess: true, state: off }).kind).toBe(
       'disabled',
     );

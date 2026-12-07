@@ -48,6 +48,17 @@ export function createSwitch(options: {
   };
 }
 
+/** Save a setting to the profile a control is showing. Before the first state arrives there is none. */
+export function saveSetting(
+  profileId: string | null,
+  id: string,
+  value: boolean,
+  onError?: (message: string) => void,
+): void {
+  if (profileId === null) return;
+  setSetting(profileId, id, value).catch(() => onError?.("Couldn't save that change."));
+}
+
 export interface RowHandle {
   element: HTMLElement;
   update(state: ExtensionState): void;
@@ -62,11 +73,13 @@ export function createSettingRow(
   const descId = uniqueId('desc');
   const depId = uniqueId('dep');
   const dep = h('p', { class: 'ih-row-dep', attrs: { id: depId, hidden: '' } });
+  // The profile shown by the last update; changes are saved to it.
+  let profileId: string | null = null;
   const control = createSwitch({
     labelledBy: labelId,
     describedBy: `${descId} ${depId}`,
     onToggle(next) {
-      setSetting(setting.id, next).catch(() => options.onError?.("Couldn't save that change."));
+      saveSetting(profileId, setting.id, next, options.onError);
     },
   });
   const element = h(
@@ -87,6 +100,7 @@ export function createSettingRow(
   return {
     element,
     update(state) {
+      profileId = state.profileId;
       const blocker = blockingDependency(setting.id, state.values, SETTINGS_BY_ID);
       control.set(state.values[setting.id] === true, blocker !== undefined);
       if (blocker) {

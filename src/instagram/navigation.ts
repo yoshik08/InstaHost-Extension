@@ -50,7 +50,10 @@ export class NavigationWatcher {
     const previous = new URL(this.#href);
     this.#href = href;
     const current = new URL(href);
-    for (const listener of Array.from(this.#listeners)) listener(current, previous);
+    for (const listener of Array.from(this.#listeners)) {
+      // Skip listeners removed by an earlier listener of the same notification.
+      if (this.#listeners.has(listener)) listener(current, previous);
+    }
   }
 
   #attach(): void {

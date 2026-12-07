@@ -27,11 +27,47 @@ In Firefox the smoke test installs InstaHost as a temporary add-on, which Firefo
 
 ## Instagram Web
 
-### Account isolation (all features)
+### Accounts and settings profiles
 
-InstaHost does not detect the signed-in Instagram account yet. All accounts in a browser profile share the `default` settings profile.
-Per-account settings and the cleanup on account change are planned (see PROGRESS.md). Copy clean link stores no history, so no per-account data exists today.
-The dashboard states this under "About and privacy".
+Account detection and per-account settings: **direct support**, verified on synthetic pages only.
+
+- **How the account is found.**
+  - InstaHost reads the username from the profile link in Instagram's navigation bar: the desktop sidebar, or the bottom bar of a narrow window. It never reads cookies, tokens or network responses.
+  - The bar is recognized by its Explore (`/explore/`) and Reels (`/reels/`) links, which are not localized, so detection works in every interface language.
+  - If the bar links to more than one profile, or what looks like a bar contains page content, InstaHost treats the account as unknown rather than guessing.
+- **Pages without a navigation bar.**
+  - The login page and the full-screen story viewer opened directly from a link have no bar.
+  - InstaHost waits 5 seconds, then uses the settings of the most recently seen account.
+  - In that state features are told no account is confirmed and must not store per-account data.
+  - Once the bar appears, features restart for the confirmed account.
+- **Detection is sticky within a page.** Once a page has shown an account, losing the bar (for example when opening a story) keeps that account. Only a different username changes it.
+- **Usernames are the key.**
+  - Renaming your Instagram account makes InstaHost see a new account with its own default profile.
+  - To keep your settings, link the new username to the old profile in the dashboard (**Profiles and accounts**), then **Forget** the old username.
+- **What isolation means.**
+  - Isolation separates InstaHost's settings and stored data between accounts in this browser profile. It does not change what other people can see on Instagram.
+  - Usernames are stored locally in `storage.local`, so the popup and dashboard can show them. They are never logged in diagnostics.
+- **Popup on a tab opened before installation.** The popup asks the Instagram tab's content script which account it shows. A tab opened before InstaHost was installed or updated has no content script, so the popup shows the most recently seen account until the tab is reloaded.
+- **Live verification is pending** in both browsers. The navigation-bar fixture (`navBar()` in `tests/fixtures/instagram.ts`) has not been compared with live markup.
+
+### OLED dark
+
+OLED dark (RyukGram's theme picker): **partial support**.
+
+- **Requires Instagram's own dark mode.**
+  - InstaHost darkens Instagram's dark appearance further. It changes nothing while Instagram is light.
+  - Turn on dark mode in Instagram with More → Switch appearance.
+  - RyukGram's Light and Dark choices correspond to that Instagram setting.
+- **No force option.**
+  - RyukGram can force a theme regardless of Instagram's setting. InstaHost cannot yet: forcing would mean imitating Instagram's own dark-mode switch, which has not been examined on live Instagram. This is tracked as `theme.force`.
+- **No keyboard theme.** The on-screen keyboard belongs to the device, not to the web page (`theme.keyboard`).
+- **No separate chat switch.** Messages turn black only where they use the same color variables as the rest of Instagram. This is unverified live (`theme.oled-chat`).
+- **Color variables are unverified.**
+  - The variable names in `THEME_VARIABLES` (`src/instagram/selectors.ts`) come from a model of Instagram Web's stylesheet, not from live Instagram.
+  - InstaHost changes only variables the page defines and whose value is already dark and opaque. A wrong guess therefore leaves a surface unchanged rather than breaking it.
+  - If none match on a dark page, only the page background turns black, and the console shows one InstaHost warning.
+- **Media is unaffected.** Photos, videos and profile pictures are never recolored.
+- **InstaHost's own pages.** With "Use it in InstaHost too", the popup and dashboard turn pure black only when the device uses dark mode, regardless of Instagram's setting. They follow the profile they show: the popup follows the shown account's profile, and the dashboard follows the profile being edited.
 
 ### links-copy-clean-link
 

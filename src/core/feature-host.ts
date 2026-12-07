@@ -75,11 +75,12 @@ export class FeatureHost {
         if (this.status(module.id) !== 'unsupported') this.#status.set(module.id, 'stopped');
         continue;
       }
-      const snapshot = JSON.stringify(values);
+      // The account is part of the snapshot: a feature restarts when the account changes.
+      const snapshot = JSON.stringify({ values, account: state.account });
       if (running?.snapshot === snapshot) continue;
       if (!running && this.#failedWith.get(module.id) === snapshot) continue;
       if (running) this.#stop(module.id);
-      this.#start(module, values, snapshot);
+      this.#start(module, values, state.account, snapshot);
     }
   }
 
@@ -98,7 +99,7 @@ export class FeatureHost {
     return effective;
   }
 
-  #start(module: FeatureModule, values: SettingValues, snapshot: string): void {
+  #start(module: FeatureModule, values: SettingValues, account: string | null, snapshot: string): void {
     const { doc, win } = this.#env;
     const scope = new Scope();
     try {
@@ -120,6 +121,7 @@ export class FeatureHost {
         win,
         scope,
         values,
+        account,
         dom: this.dom,
         nav: this.nav,
         warn: (detail) => this.diagnostics.record(module.id, 'warning', detail),

@@ -25,7 +25,7 @@ export type FeasibilityClass =
 
 export type VerificationLevel = 'none' | 'fixture-tested' | 'live-verified';
 
-export type CategoryId = 'links';
+export type CategoryId = 'links' | 'appearance';
 
 export interface CategoryMeta {
   id: CategoryId;
@@ -49,5 +49,13 @@ export interface FeatureMeta {
 
 export interface ExtensionState {
   killSwitch: boolean;
+  /** Settings profile the values come from. */
+  profileId: string;
   values: SettingValues;
+  /**
+   * Instagram account (lower-case username) the values were resolved for.
+   * In the content script, null means no account is confirmed on the page;
+   * features must not store per-account data then.
+   */
+  account: string | null;
 }

@@ -1,28 +1,42 @@
 # InstaHost progress
 
-## Last verified state (2026-12-07, version 0.1.0)
+## Last verified state (2026-12-07, version 0.1.0 working tree on top of `f7eef2e`)
 
 - Type check: pass
-- Unit and fixture tests: 98/98 pass
+- Unit and fixture tests: 173/173 pass in 11 files. Vitest sometimes fails to start; see TESTING.md, Known issues.
 - Chrome and Firefox MV3 builds and packages: built
 - `web-ext lint`: 0 errors
-- Installed-browser smoke test on a synthetic page: Chrome 156.0.8078.48 19/19 pass; Firefox 161.0.1 16 pass, 1 not verifiable
+- Installed-browser smoke test on synthetic pages:
+  - Chrome 156.0.8078.48: 32/32 pass
+  - Firefox 161.0.1: 29 pass, 1 not verifiable
 
-Details are in [TESTING.md](TESTING.md). Nothing has been verified on live instagram.com yet.
+Details are in [TESTING.md](TESTING.md). Nothing has been verified on live instagram.com yet. The changes below are not committed.
 
 ## Completed
 
 - Tracking files: FEATURES.md (audit path, upstream release references, first-pass inventory), ARCHITECTURE.md, PROGRESS.md, COMPATIBILITY.md, TESTING.md, README.md
 - Toolchain: WXT 0.21.5, TypeScript 5.9 (strict), Vitest 5 with happy-dom, separate Chrome and Firefox MV3 builds and zips
 - Extension shell:
-  - Feature host with per-feature scopes, capability detection, failure isolation and restart on settings change
-  - Settings store with dependency resolution
-  - Shared batched DOM watcher and poll-free navigation watcher
+  - Feature host with per-feature scopes, capability detection, failure isolation and restart on settings or account change
+  - Settings store with dependency resolution, per-profile keys and a watcher with a changeable target
+  - Shared batched DOM watcher and poll-free navigation watcher. Both now skip listeners removed during a delivery, which fixed a stale-control bug found by the account-switch tests.
   - Centralized selectors and media discovery
   - Background badge
-- Global kill switch wired through popup, dashboard, content script and badge
+- Global kill switch wired through popup, dashboard, content script and badge. It also stops account detection.
+- **Account isolation (`core.account-isolation`), new:**
+  - Signed-in account detected from Instagram's navigation bar, never from cookies
+  - Features wait for the account, stop at once on an account change and restart with that account's profile
+  - Fallback after 5 seconds without a navigation bar, with `account: null`
+  - `ctx.account` and `accountDataKey()` for per-account data
+  - Forget an account, which removes its data
+  - PRD check 4 passes on synthetic pages in both browsers
+- **Settings profiles (`adv.setting-profiles`), new:**
+  - The first account keeps the existing `default` settings; later accounts get their own profile
+  - Popup shows the account and switches its profile
+  - Dashboard has "Editing settings for" and a "Profiles and accounts" section (create, rename, delete, relink, forget)
 - Popup:
   - Kill switch
+  - Account and settings profile
   - "Copy clean link" quick action with a preview of the clean URL
   - Host-permission prompt for Firefox
   - Typo-tolerant settings search with inline toggles
@@ -30,35 +44,42 @@ Details are in [TESTING.md](TESTING.md). Nothing has been verified on live insta
 - Dashboard:
   - Category navigation and `/` to search, Escape to clear
   - Typo-tolerant search
-  - Feature card with plain-language compatibility and verification badges
+  - Profile picker
+  - Feature cards with plain-language compatibility and verification badges
   - Options with dependency indicators
-  - Live "Try a link" preview
+  - Live previews
+  - Profiles and accounts
   - Pause banner
   - About and privacy section
-- First feature `links.copy-clean-link`: buttons beside feed posts, post pages and reels; copies `https://www.instagram.com/p|reel|tv/<code>/` with every parameter removed
-- Browser smoke test (`npm run smoke`) against the installed Chrome and Firefox
+- Features:
+  - `links.copy-clean-link`: buttons beside feed posts, post pages and reels
+  - **`theme.oled` OLED dark, new:**
+    - True black on top of Instagram's dark mode, with Full OLED for menus and dialogs
+    - Pure-black InstaHost popup and dashboard
+    - Changes only Instagram color variables that are already dark
+    - Upstream v1.2.2 and v1.3.0 theme bullets checked and quoted in FEATURES.md
+- Browser smoke test (`npm run smoke`) against the installed Chrome and Firefox, now including accounts and OLED dark
 
 ## Blockers
 
-- No authenticated Instagram session is available to this environment. Live verification on instagram.com is pending for every feature, and the fixture markup is unconfirmed against live Instagram.
+- No authenticated Instagram session is available to this environment. Live verification on instagram.com is pending for every feature. The fixture markup (posts, reels, navigation bar, color variables) is unconfirmed against live Instagram.
 - Firefox settings persistence across a restart needs a signed build or Developer Edition.
 
 ## Not started (shell items required by CLAUDE.md and PRD)
 
-- Instagram account detection, per-account settings and cleanup on account change (PRD check 4 fails until this exists)
-- Settings profiles and profile switching in the popup
 - Dashboard favorites, recently changed settings and presets
+- Profile colors and icons (`adv.setting-profiles`)
 - Diagnostics view (entries are recorded in memory only)
 - Localized accessible labels for placement in non-English Instagram
+- Force theme (`theme.force`): needs a live look at how Instagram Web applies dark mode
 
 ## Next actionable task
 
-Implement Instagram account detection and per-account settings isolation:
+Implement a feed filter, for example `filter.ads` (sponsored posts) or `feed.hide-suggested-posts`. That makes PRD check 6 testable, and it is the next PRD core check fully within InstaHost's control.
 
-- Detect the signed-in account from the page, never from cookies.
-- Map accounts to the settings profile, migrating `settings:default`.
-- Stop and restart features on account change.
-- Show the account in the popup.
+- Check the matching RyukGram release bullets against their release pages first, and quote them in FEATURES.md.
+- Use `ctx.account` if the filter keeps any per-account state.
+- Hide content reversibly, so turning the filter off restores it without a reload.
+- Add the filter to the smoke test.
 
-This is the only failing PRD core check that is fully within InstaHost's control. Every later feature that stores history depends on it.
-After that, pick the next unblocked feature from FEATURES.md. A feed filter (for example `filter.ads` or `feed.hide-suggested-posts`) would make PRD check 6 testable.
+Whoever has a signed-in session should first run the live checks listed in TESTING.md, "Outstanding live checks". The navigation-bar and color-variable comparisons decide whether account detection and OLED dark work on instagram.com.

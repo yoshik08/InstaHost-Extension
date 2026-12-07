@@ -241,3 +241,79 @@ p {
     background: #f4f4f8;
   }
 }
+
+/* Danger buttons: solid for the confirming action, quiet for the one that asks */
+.ih-btn-danger {
+  border-color: var(--ih-danger);
+  background: var(--ih-danger);
+  color: var(--ih-bg);
+}
+.ih-btn-danger:hover {
+  border-color: var(--ih-danger);
+  filter: brightness(1.08);
+}
+.ih-btn-quiet-danger {
+  color: var(--ih-danger);
+}
+.ih-btn-quiet-danger:hover {
+  border-color: var(--ih-danger);
+}
+
+/* A button that reads as a link */
+.ih-link-btn {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ih-accent);
+  font: 600 var(--ih-text-sm) / var(--ih-leading) var(--ih-font);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* Text inputs and selects */
+.ih-input,
+.ih-select {
+  min-height: 36px;
+  padding: 0 var(--ih-space-3);
+  border: 1px solid var(--ih-border);
+  border-radius: var(--ih-radius-sm);
+  background: var(--ih-surface-raised);
+  color: var(--ih-text);
+  font: var(--ih-text-sm) / 1.2 var(--ih-font);
+}
+.ih-input:hover,
+.ih-select:hover {
+  border-color: var(--ih-muted);
+}
+.ih-select {
+  padding-right: var(--ih-space-2);
+  cursor: pointer;
+}
+
+.ih-field {
+  display: grid;
+  gap: var(--ih-space-1);
+}
+.ih-field > label {
+  font-size: var(--ih-text-sm);
+  font-weight: 600;
+}
+.ih-field-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ih-space-3);
+}
+
+.ih-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ih-space-2);
+}
+
+.ih-small {
+  font-size: var(--ih-text-xs);
+}

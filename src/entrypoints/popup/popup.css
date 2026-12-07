@@ -77,3 +77,34 @@ body {
 .ih-footer-btn {
   width: 100%;
 }
+
+.ih-account-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ih-space-2);
+}
+.ih-account-name {
+  font-size: var(--ih-text-lg);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.ih-account-source {
+  color: var(--ih-muted);
+  font-size: var(--ih-text-xs);
+}
+.ih-account-hint {
+  color: var(--ih-muted);
+  font-size: var(--ih-text-sm);
+}
+.ih-account .ih-select {
+  width: 100%;
+}
+.ih-account-status {
+  color: var(--ih-success);
+  font-size: var(--ih-text-xs);
+  font-weight: 600;
+}
+.ih-account-status:empty {
+  display: none;
+}

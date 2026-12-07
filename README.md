@@ -4,14 +4,16 @@ InstaHost is an open source browser extension that customizes Instagram Web in y
 It has no account, backend, subscription, analytics, ads or remote code. It never asks for your Instagram password or reads your cookies.
 Settings stay in your browser profile.
 
-Status: early development (0.1.0). The first feature, **Copy clean link**, works in Chrome and Firefox on test pages but has not yet been verified on live instagram.com. See [TESTING.md](TESTING.md).
+Status: early development (0.1.0). Every feature below works in Chrome and Firefox on test pages but has not yet been verified on live instagram.com. See [TESTING.md](TESTING.md).
 
 ## Features
 
 | Feature | What it does |
 | --- | --- |
 | Global pause switch | Turns InstaHost off everywhere at once. Every InstaHost control disappears from open Instagram tabs immediately, and the toolbar icon shows `OFF`. |
+| Settings per Instagram account | Each Instagram account you use in this browser gets its own settings profile, so a change made for one account does not affect another. Several accounts can share a profile. InstaHost reads the signed-in username from Instagram's navigation bar, never from your cookies. |
 | Copy clean link | Adds a link button after the Share icon of posts and reels. It copies `https://www.instagram.com/p/<code>/` or `/reel/<code>/` with tracking such as `igsh` and `utm_source` removed. Also available from the popup for the current tab. |
+| OLED dark | Off by default. Turns Instagram's dark mode true black, with an option to make menus and dialogs black too, and an option (on by default) to show InstaHost's own popup and dashboard in black. Turn on Instagram's dark mode first (More → Switch appearance). |
 
 The full feature inventory and the status of each feature are in [FEATURES.md](FEATURES.md). Known limitations are in [COMPATIBILITY.md](COMPATIBILITY.md).
 
@@ -69,13 +71,16 @@ Firefox release builds only install signed add-ons permanently. Either:
   - Screen readers hear "Clean link copied".
 - **Toolbar popup**:
   - **Run InstaHost on Instagram** pauses or resumes everything.
+  - **Instagram account** shows the account of the Instagram tab you are on, or the account seen most recently. **Settings profile** chooses which profile that account uses.
   - **Copy clean link** copies the current tab's post or reel link, and shows the link first.
   - **Find a setting** searches all settings and tolerates typos.
   - **Open dashboard** opens the settings dashboard.
 - **Dashboard** (also via the extension's Options):
   - Press `/` to search, and Escape to clear.
   - Each feature shows what it does, how well it is supported in each browser, and its options. Options that depend on another setting say so.
-  - Under Copy clean link, **Try a link** shows the clean version of any link you paste.
+  - Under Copy clean link, **Try a link** shows the clean version of any link you paste. Under OLED dark, a preview shows the difference and follows its options.
+  - **Editing settings for** at the top chooses which settings profile the switches change.
+  - **Profiles and accounts** lists the Instagram accounts InstaHost has seen and the profile each uses. It also creates, renames and deletes profiles. **Forget** removes an account and anything InstaHost kept for it.
 
 ## Develop
 
@@ -95,4 +100,6 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) before adding a feature. [PROGRESS.md](P
 - Permissions: `storage`, plus access to `https://www.instagram.com/*` only.
 - No network requests are made by InstaHost.
 - No telemetry.
+- Stored in this browser profile only: your settings, settings profiles, and the usernames of the Instagram accounts you used here, with when each was last seen. Nothing else is kept today.
+- Per-account settings only separate InstaHost's own settings. They do not change what other people can see on Instagram.
 - The Firefox manifest declares that no data is collected.
