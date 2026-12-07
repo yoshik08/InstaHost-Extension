@@ -1,0 +1,37 @@
+{
+  "name": "instahost",
+  "description": "Open source browser extension for customizing Instagram Web in your existing session",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "postinstall": "wxt prepare",
+    "dev": "wxt -b chrome",
+    "dev:firefox": "wxt -b firefox --mv3",
+    "build": "npm run build:chrome && npm run build:firefox",
+    "build:chrome": "wxt build -b chrome",
+    "build:firefox": "wxt build -b firefox --mv3",
+    "package": "npm run package:chrome && npm run package:firefox",
+    "package:chrome": "wxt zip -b chrome",
+    "package:firefox": "wxt zip -b firefox --mv3",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/vitest.mjs run",
+    "test:watch": "node scripts/vitest.mjs",
+    "icons": "node scripts/generate-icons.mjs",
+    "check": "npm run typecheck && npm run test && npm run package",
+    "lint:firefox": "web-ext lint --source-dir .output/firefox-mv3",
+    "smoke": "node scripts/smoke-browsers.mjs"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4",
+    "puppeteer-core": "^26.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "web-ext": "^10.9.0",
+    "wxt": "^0.21.5"
+  },
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  }
+}
