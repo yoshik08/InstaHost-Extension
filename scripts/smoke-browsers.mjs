@@ -36,10 +36,15 @@ function check(browserName, name, pass, detail = '') {
   results.push({ browser: browserName, check: name, result: pass ? 'pass' : 'FAIL', detail });
 }
 
+/** Every request the synthetic Instagram page sent to www.instagram.com, for the ghost mode checks. */
+let instagramRequests = [];
+
 async function serveFixture(page) {
   await page.setRequestInterception(true);
   page.on('request', (request) => {
     if (request.url().startsWith('https://www.instagram.com/')) {
+      // Only the URL: Firefox's WebDriver BiDi client cannot read request bodies synchronously.
+      instagramRequests.push(request.url());
       void request.respond({ status: 200, contentType: 'text/html; charset=utf-8', body: fixture() });
     } else if (request.url().startsWith('data:')) {
       void request.continue();
@@ -234,7 +239,7 @@ async function exercise(browserName, browser, base, { restart }) {
       const api = globalThis.browser ?? globalThis.chrome;
       const [tab] = await api.tabs.query({ url: 'https://www.instagram.com/*' });
       if (!tab?.id) return 'no instagram tab';
-      return api.tabs.sendMessage(tab.id, { type: 'instahost:account' });
+      return api.tabs.sendMessage(tab.id, { type: 'instahost:status' });
     }).catch((error) => `error: ${error instanceof Error ? error.message : String(error)}`);
     check(
       browserName,
@@ -348,6 +353,142 @@ async function exercise(browserName, browser, base, { restart }) {
   await pressSwitch(dashboard, OLED_SWITCH);
   const removed = (await waitForOled(false)) && (await themeState()).secondary === '18, 18, 18';
   check(browserName, "OLED dark: turning it off restores Instagram's colors live", removed);
+
+  // 5. Ghost mode: what actually leaves the browser, observed at the network layer.
+  step = 'ghost: signals with ghost mode off';
+  const GHOST_SWITCH = '.ih-qa-ghost .ih-switch';
+  const sendSignals = async () => {
+    instagramRequests = [];
+    const page = await instagram.evaluate(async () => {
+      const story = await fetch('/api/graphql?smoke=story', {
+        method: 'POST',
+        body: 'fb_api_req_friendly_name=PolarisStoriesV3SeenMutation&variables=%7B%7D',
+      }).then((r) => r.status, (e) => `error ${e.message}`);
+      const read = await new Promise((resolve) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/graphql?smoke=read');
+        xhr.setRequestHeader('X-FB-Friendly-Name', 'useIGDMarkThreadAsReadMutation');
+        xhr.onload = () => resolve(xhr.status);
+        xhr.onerror = () => resolve('error');
+        xhr.send('variables=%7B%7D');
+      });
+      // A forwarded frame reaches the native send, which rejects this stand-in socket.
+      let typing;
+      try {
+        WebSocket.prototype.send.call({ url: 'wss://edge-chat.instagram.com/chat' }, '{"payload":"{\\"is_typing\\":1}"}');
+        typing = 'held back';
+      } catch {
+        typing = 'sent';
+      }
+      const other = await fetch('/api/graphql?smoke=other', {
+        method: 'POST',
+        body: 'fb_api_req_friendly_name=PolarisFeedTimelineQuery',
+      }).then((r) => r.status, (e) => `error ${e.message}`);
+      return { story, read, typing, other };
+    });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const reached = (marker) => instagramRequests.some((url) => url.includes(`smoke=${marker}`));
+    return { ...page, storyReached: reached('story'), readReached: reached('read'), otherReached: reached('other') };
+  };
+  const shimConfig = () =>
+    instagram.evaluate(() => window[Symbol.for('instahost.ghost-shim')]?.config ?? 'no shim');
+  const waitForShim = (enabled) =>
+    instagram
+      .waitForFunction(
+        (on) => {
+          const config = window[Symbol.for('instahost.ghost-shim')]?.config;
+          return config && config.storySeen === on && config.dmRead === on && config.typing === on;
+        },
+        // Interval polling: animation frames never fire in a background tab, and no DOM changes.
+        { timeout: 5000, polling: 100 },
+        enabled,
+      )
+      .then(() => true)
+      .catch(() => false);
+
+  const offResult = await sendSignals();
+  check(
+    browserName,
+    'ghost mode off (default): story view, read receipt and typing are sent',
+    offResult.storyReached && offResult.readReached && offResult.typing === 'sent' && offResult.otherReached,
+    JSON.stringify(offResult),
+  );
+
+  step = 'ghost: turn on from the popup';
+  {
+    const ghostPopup = await browser.newPage();
+    collectErrors(ghostPopup, errors);
+    await openExtensionPage(ghostPopup, `${base}/popup.html`, GHOST_SWITCH);
+    await pressSwitch(ghostPopup, GHOST_SWITCH);
+    check(browserName, 'ghost mode: popup switch by keyboard reaches the page script', await waitForShim(true), JSON.stringify(await shimConfig()));
+    await ghostPopup.close();
+  }
+  const onResult = await sendSignals();
+  check(
+    browserName,
+    'ghost mode on: story view, read receipt and typing never reach the network',
+    !onResult.storyReached && !onResult.readReached && onResult.typing === 'held back',
+    JSON.stringify(onResult),
+  );
+  check(
+    browserName,
+    'ghost mode on: Instagram gets a normal 200 and other requests still go out',
+    onResult.story === 200 && onResult.read === 200 && onResult.otherReached && onResult.other === 200,
+    JSON.stringify(onResult),
+  );
+  {
+    const statusPage = await browser.newPage();
+    await openExtensionPage(statusPage, `${base}/popup.html`, KILL_SWITCH);
+    const status = await statusPage
+      .evaluate(async () => {
+        const api = globalThis.browser ?? globalThis.chrome;
+        const [tab] = await api.tabs.query({ url: 'https://www.instagram.com/*' });
+        return api.tabs.sendMessage(tab.id, { type: 'instahost:status' });
+      })
+      .catch((error) => ({ error: String(error) }));
+    const held = status?.ghost?.held;
+    check(
+      browserName,
+      'ghost mode: the tab reports what it held back (for the popup)',
+      status?.ghost?.shim === true && held?.storySeen >= 1 && held?.dmRead >= 1 && held?.typing >= 1,
+      JSON.stringify(status?.ghost ?? status),
+    );
+    await statusPage.close();
+  }
+
+  step = 'ghost: kill switch';
+  {
+    const paused = await toggleKillSwitchInNewPopup(browser, base, errors, false);
+    const released = await waitForShim(false);
+    const pausedResult = await sendSignals();
+    check(
+      browserName,
+      'ghost mode: kill switch lets every signal through again',
+      released && pausedResult.storyReached && pausedResult.readReached && pausedResult.typing === 'sent',
+      JSON.stringify(pausedResult),
+    );
+    await paused.close();
+    const resumed = await toggleKillSwitchInNewPopup(browser, base, errors, true);
+    check(browserName, 'ghost mode: resume holds signals back again', await waitForShim(true));
+    await resumed.close();
+  }
+
+  step = 'ghost: turn off from the popup';
+  {
+    const ghostPopup = await browser.newPage();
+    collectErrors(ghostPopup, errors);
+    await openExtensionPage(ghostPopup, `${base}/popup.html`, GHOST_SWITCH);
+    await pressSwitch(ghostPopup, GHOST_SWITCH);
+    const off = await waitForShim(false);
+    const afterOff = await sendSignals();
+    check(
+      browserName,
+      'ghost mode turned off: signals are sent again',
+      off && afterOff.storyReached && afterOff.readReached && afterOff.typing === 'sent',
+      JSON.stringify(afterOff),
+    );
+    await ghostPopup.close();
+  }
 
   // Prove the error capture works on extension pages before trusting "no errors".
   await dashboard.evaluate(() => console.error('instahost-smoke-probe'));

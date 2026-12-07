@@ -18,7 +18,7 @@ import {
   setSetting,
   watchState,
 } from '../src/core/settings/store';
-import { ALL_SETTINGS, COPY_CLEAN_LINK, OLED_THEME, SETTINGS_BY_ID } from '../src/features/catalog';
+import { ALL_SETTINGS, COPY_CLEAN_LINK, GHOST_MODE, OLED_THEME, SETTINGS_BY_ID } from '../src/features/catalog';
 
 beforeEach(() => {
   fakeBrowser.reset();
@@ -38,6 +38,11 @@ describe('settings store', () => {
       [OLED_THEME.enabled]: false,
       [OLED_THEME.fullBlack]: false,
       [OLED_THEME.extensionPages]: true,
+      // Ghost mode is opt-in; once on, it hides every signal it knows unless an option is turned off.
+      [GHOST_MODE.enabled]: false,
+      [GHOST_MODE.storySeen]: true,
+      [GHOST_MODE.dmRead]: true,
+      [GHOST_MODE.typing]: true,
     });
   });
 

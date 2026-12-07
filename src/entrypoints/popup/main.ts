@@ -4,7 +4,9 @@ import '../../ui/base.css';
 import './popup.css';
 import type { Directory } from '../../core/accounts/directory';
 import { accountView, handle } from '../../core/accounts/view';
-import { ACCOUNT_REQUEST, isAccountResponse, type AccountRequest } from '../../core/messages';
+import { isTabStatus, STATUS_REQUEST, type StatusRequest, type TabGhostStatus } from '../../core/messages';
+import { isSettingActive } from '../../core/settings/resolve';
+import { FEATURES_BY_ID, GHOST_MODE, SETTINGS_BY_ID } from '../../features/catalog';
 import { searchSettings } from '../../core/search';
 import { linkAccount, watchState } from '../../core/settings/store';
 import type { ExtensionState } from '../../core/settings/types';
@@ -28,6 +30,8 @@ let tabUrl: string | undefined;
 let tabId: number | undefined;
 /** Account shown by the active Instagram tab, if it answered. */
 let tabAccount: string | null = null;
+/** Ghost mode status of the active Instagram tab, if it answered. */
+let tabGhost: TabGhostStatus | null = null;
 let hasHostAccess = false;
 let quickAction: QuickActionState = { kind: 'no-media' };
 let resultRows: RowHandle[] = [];
@@ -183,18 +187,55 @@ async function readActiveTab(): Promise<void> {
   } catch {
     hasHostAccess = false;
   }
-  tabAccount = await askTabAccount();
+  await askTabStatus();
 }
 
-/** Ask the content script of an Instagram tab which account it shows. */
-async function askTabAccount(): Promise<string | null> {
-  if (tabId === undefined || !hasHostAccess || !tabUrl?.startsWith('https://www.instagram.com/')) return null;
+/** Ask the content script of an Instagram tab which account it shows and what ghost mode held back. */
+async function askTabStatus(): Promise<void> {
+  tabAccount = null;
+  tabGhost = null;
+  if (tabId === undefined || !hasHostAccess || !tabUrl?.startsWith('https://www.instagram.com/')) return;
   try {
-    const request: AccountRequest = { type: ACCOUNT_REQUEST };
+    const request: StatusRequest = { type: STATUS_REQUEST };
     const response: unknown = await browser.tabs.sendMessage(tabId, request);
-    return isAccountResponse(response) ? response.account : null;
+    if (!isTabStatus(response)) return;
+    tabAccount = response.account;
+    tabGhost = response.ghost ?? null;
   } catch {
-    return null; // No content script yet, for example on a tab opened before InstaHost was installed.
+    // No content script yet, for example on a tab opened before InstaHost was installed.
+  }
+}
+
+/* Ghost mode quick switch */
+const ghostRow = createSettingRow(SETTINGS_BY_ID.get(GHOST_MODE.enabled)!, FEATURES_BY_ID.get(GHOST_MODE.id)!, {
+  onError: showError,
+});
+const ghostNote = h('p', { class: 'ih-qa-note', attrs: { 'aria-live': 'polite' } });
+
+const SIGNAL_TEXT = {
+  storySeen: ['story view', 'story views'],
+  dmRead: ['read receipt', 'read receipts'],
+  typing: ['typing signal', 'typing signals'],
+} as const;
+
+function renderGhost(): void {
+  if (!state) return;
+  ghostRow.update(state);
+  const on = isSettingActive(GHOST_MODE.enabled, state.values, SETTINGS_BY_ID);
+  const onInstagram = Boolean(tabUrl?.startsWith('https://www.instagram.com/'));
+  if (state.killSwitch || !on) {
+    ghostNote.textContent = '';
+  } else if (onInstagram && tabGhost && !tabGhost.shim) {
+    ghostNote.textContent = 'Reload this Instagram tab to use ghost mode here.';
+  } else if (tabGhost?.config) {
+    const config = tabGhost.config;
+    const parts = (Object.keys(SIGNAL_TEXT) as Array<keyof typeof SIGNAL_TEXT>)
+      .filter((key) => config[key])
+      .map((key) => `${tabGhost!.held[key]} ${SIGNAL_TEXT[key][tabGhost!.held[key] === 1 ? 0 : 1]}`);
+    ghostNote.textContent =
+      parts.length > 0 ? `Held back on this tab: ${parts.join(', ')}.` : 'Every signal is allowed in its options.';
+  } else {
+    ghostNote.textContent = 'Applies to your Instagram tabs. Not yet verified on Instagram; see the dashboard.';
   }
 }
 
@@ -262,6 +303,7 @@ if (app) {
       copyButton,
       qaNote,
       grantButton,
+      h('div', { class: 'ih-qa-ghost' }, ghostRow.element, ghostNote),
     ),
     h(
       'section',
@@ -283,6 +325,7 @@ if (app) {
 }
 
 let watch: ReturnType<typeof watchState> | null = null;
+let statusTimer: number | undefined;
 
 renderSearch();
 void readActiveTab().then(() => {
@@ -295,6 +338,12 @@ void readActiveTab().then(() => {
       for (const row of resultRows) row.update(state);
       renderAccount();
       renderQuickAction();
+      renderGhost();
+      // The tab applies the change on its own; ask it again shortly for what it now does.
+      window.clearTimeout(statusTimer);
+      statusTimer = window.setTimeout(() => {
+        void askTabStatus().then(renderGhost);
+      }, 300);
     },
     {
       immediate: true,

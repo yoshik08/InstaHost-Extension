@@ -35,7 +35,8 @@ Upstream releases referenced (tag, page, publish date UTC):
 - The audit collapses near-duplicates and states that the release notes run to several hundred bullets. The inventory below is a first pass over the audit summary and is **not exhaustive**.
 - Checked against the full upstream release pages on 2026-12-07:
   - link-related bullets (copying links, tracking removal, domain replacement, external opening) in every release listed above;
-  - theme bullets of v1.2.2 and v1.3.0, read at https://github.com/faroukbmiled/RyukGram/releases/tag/v1.2.2 and https://github.com/faroukbmiled/RyukGram/releases/tag/v1.3.0 (quoted under `theme.oled`).
+  - theme bullets of v1.2.2 and v1.3.0, read at https://github.com/faroukbmiled/RyukGram/releases/tag/v1.2.2 and https://github.com/faroukbmiled/RyukGram/releases/tag/v1.3.0 (quoted under `theme.oled`);
+  - seen, read-receipt and typing bullets of v1.1.4, v1.1.5.1, v1.2.0 and v1.3.3 and of the README feature list, read at their release pages and https://github.com/faroukbmiled/RyukGram (quoted under `privacy.ghost-mode`).
 - Every other row comes from the audit summary alone and must be checked against its release page before implementation. This includes `adv.setting-profiles`, which is implemented from the audit summary and the PRD.
 - Upstream build and distribution mechanics (sideload patch, dylib build mode) are listed under "Not product behaviors" and are not tracked as features.
 
@@ -172,6 +173,52 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Options: none yet. Colors and icons per profile are tracked here as not started.
 - Implementation: implemented except colors and icons
 - Verification: fixture-tested (`tests/accounts-directory.test.ts`, `tests/settings-store.test.ts`). Browser smoke-tested for the popup's profile menu in Chrome 156.0.8078.48 and Firefox 161.0.1. Dashboard profile management (create, rename, delete, forget) was rendered and screenshotted in Chrome only; it has no automated browser check yet. Live: pending.
+
+### privacy.ghost-mode: Ghost mode (story views, read receipts, typing)
+
+- Merges `stories.block-seen`, `dm.read-receipt-modes` (toggle mode) and `dm.no-typing`. They stay independently configurable as options.
+- Sources, quoted from the pages read on 2026-12-07:
+  - RyukGram v1.1.4: "Story seen receipt blocking (toggleable at runtime, no restart)"
+  - RyukGram v1.1.5.1: "Read receipt modes (button / toggle)"
+  - RyukGram README: "Turn off typing status, the vanish swipe, and view once limits"
+  - SCInsta (audit v0): "no typing status", "hidden story seen receipts"
+  - PRD Privacy: "Configurable read receipt controls where supported", "Typing and activity visibility controls", "Story visibility preferences"
+- How Instagram Web sends these signals: not documented by Instagram. The identifiers come from three independent open-source projects, read on 2026-12-07. All are unverified by InstaHost on live Instagram.
+  - https://github.com/Chocapikk/instagram-story-research (README). Story seen is `PolarisStoriesV3SeenMutation`. DM read is `useIGDMarkThreadAsReadMutation` and `useIGDMarkThreadAsReadValidationMutation`, the latter said to be sent from a SharedWorker. Typing is a realtime WebSocket frame on `gateway.instagram.com` and `edge-chat.instagram.com` with `is_typing`, `typing_activity` or `indicate_activity`.
+  - https://greasyfork.org/en/scripts/472077-instagram-blind-stories/code: the older name `PolarisAPIReelSeenMutation`.
+  - https://github.com/X2xuyu/Ghostory: the `PolarisStoriesV3SeenMutation` request, and answering the page with a synthetic 200.
+  - Older REST path `/api/v1/stories/reel/seen` is listed as prior art in the first project.
+- Feasibility:
+  - Story views and typing: browser equivalent.
+  - Read receipts: partial support. The validation request is reportedly sent from a SharedWorker, which a page script cannot reach in MV3.
+- Behavior:
+  - A page-world script installed at `document_start` wraps `fetch`, `XMLHttpRequest`, `navigator.sendBeacon` and `WebSocket.send`. It drops only requests and frames recognized from `src/instagram/signals.ts`, and answers a dropped request with a normal-looking 200.
+  - Recognized signals that arrive before the account's settings are known wait for them, so nothing leaks while the page loads or the account changes. After 15 seconds without settings they are sent, so a broken InstaHost cannot break Instagram.
+  - A WebSocket frame carrying message text is never treated as typing.
+  - Turning ghost mode or an option off, pausing InstaHost, or unloading it lets every signal through again, live.
+  - The popup's Quick actions has a Ghost mode switch. On an Instagram tab it shows how many story views, read receipts and typing signals were held back on that tab, or asks to reload a tab opened before InstaHost was installed or updated.
+- Options (independently configurable):
+  - `ghostMode.enabled`: master switch, off by default
+  - `ghostMode.storySeen`: hide story views (requires the master switch, on by default)
+  - `ghostMode.dmRead`: hide read receipts (requires the master switch, on by default)
+  - `ghostMode.typing`: hide typing (requires the master switch, on by default)
+- Not implemented yet, tracked in the inventory: manual mark-as-seen with an allow-list (`stories.manual-seen`, `dm.manual-seen`), keeping stories visually unseen (`stories.keep-unseen-visual`), hiding your online presence (`dm.active-status-dot`), anonymous live viewing (`live.anonymous`).
+- Implementation: implemented (`src/features/ghost-mode/`, `src/entrypoints/ghost.content.ts`, `src/instagram/signals.ts`, popup quick switch and status)
+- Verification:
+  - Fixture-tested: `tests/ghost-shim.test.ts`, `tests/ghost-mode.test.ts`, `tests/feature-host.test.ts` (idle hook), `tests/search.test.ts`. The tests cover recognition, holding, dropping, the fail-open limit, every transport, error resilience, account changes, the kill switch and unloading. Three mutation checks are listed in TESTING.md.
+  - Browser smoke-tested (`npm run smoke`, 2026-12-07) in Chrome 156.0.8078.48 and Firefox 161.0.1, observed at the network layer of the synthetic page:
+    - with ghost mode off, the story view, read receipt and typing frame were sent;
+    - after a keyboard switch in the popup, none reached the network, Instagram's page got 200s, and an unrelated GraphQL request still went out;
+    - the tab reported 1 of each held back;
+    - the kill switch and turning ghost mode off let them through again.
+  - Live Chrome: pending. Live Firefox: pending. **The effect on what another account sees is unverified.**
+- Remaining manual checks (both browsers; account A on this browser, account B on another device):
+  1. With ghost mode on, A views B's story. B confirms A is not in the viewer list. Repeat with ghost mode off and confirm A appears, to prove the check itself works.
+  2. B sends A a message. A opens the chat with ghost mode on. B confirms there is no "Seen". Note whether A's own inbox shows the chat as read.
+  3. A types in the chat with ghost mode on. B confirms no typing indicator appears.
+  4. In A's DevTools Network panel, confirm the requests named in `src/instagram/signals.ts` are the ones Instagram sends. Look for other requests that report the same activity, including from the SharedWorker (chrome://inspect/#workers or about:debugging). Update `signals.ts` and the fixtures together.
+  5. Use Instagram normally for a few minutes with ghost mode on (feed, stories, messages, reels) and confirm nothing breaks and no errors repeat in the console.
+- Known limitations: see [COMPATIBILITY.md](COMPATIBILITY.md#ghost-mode).
 
 ### theme.oled: OLED dark
 
@@ -381,7 +428,7 @@ Rows that merge behaviors from several releases list every source. Independently
 
 | ID | Behavior | Source |
 | --- | --- | --- |
-| stories.block-seen | Story seen-receipt blocking | v0, v1.1.4, PRD |
+| stories.block-seen | Story seen-receipt blocking. Implemented as part of `privacy.ghost-mode` (assessed above) | v0, v1.1.4, PRD |
 | stories.keep-unseen-visual | Keep stories visually unseen | v1.1.4 |
 | stories.keep-seen-local | Keep stories marked seen locally | v1.2.2 |
 | stories.manual-seen | Manual mark-as-seen with allow-list | v1.1.4 |
@@ -437,11 +484,11 @@ Rows that merge behaviors from several releases list every source. Independently
 | dm.keep-own-unsends | Keep messages you unsend yourself | v1.3.3 |
 | dm.manual-seen | Mark messages seen manually | v0 |
 | dm.mark-seen-local | Mark chats seen locally only | v1.3.3 |
-| dm.read-receipt-modes | Read receipt modes | v1.1.5.1, PRD |
+| dm.read-receipt-modes | Read receipt modes. Toggle mode implemented as part of `privacy.ghost-mode` (partial support); button mode not started | v1.1.5.1, PRD |
 | dm.auto-seen-triggers | Auto-seen while typing, on story like, on interaction, on reply or reaction | v1.1.5.1, v1.2.0 |
 | dm.seen-button-menus | Long-press menus on DM and story seen buttons; hold the eye button to mark seen | v1.1.5.1, v1.4.0 |
 | dm.hide-seen-buttons | Hide the seen buttons | v1.3.2 |
-| dm.no-typing | No typing status | v0, PRD |
+| dm.no-typing | No typing status. Implemented as part of `privacy.ghost-mode` (assessed above) | v0, PRD |
 | dm.unlimited-replays | Unlimited replays of direct stories | v0 |
 | dm.view-once-limits | Remove view-once limits | v0 |
 | dm.no-screenshot-detection | No screenshot detection | v0 |

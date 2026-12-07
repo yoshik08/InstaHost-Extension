@@ -25,7 +25,7 @@ export type FeasibilityClass =
 
 export type VerificationLevel = 'none' | 'fixture-tested' | 'live-verified';
 
-export type CategoryId = 'links' | 'appearance';
+export type CategoryId = 'links' | 'privacy' | 'appearance';
 
 export interface CategoryMeta {
   id: CategoryId;

@@ -73,14 +73,35 @@ export class FeatureHost {
         if (running) this.#stop(module.id);
         this.#failedWith.delete(module.id);
         if (this.status(module.id) !== 'unsupported') this.#status.set(module.id, 'stopped');
+        this.#idle(module);
         continue;
       }
       // The account is part of the snapshot: a feature restarts when the account changes.
       const snapshot = JSON.stringify({ values, account: state.account });
       if (running?.snapshot === snapshot) continue;
-      if (!running && this.#failedWith.get(module.id) === snapshot) continue;
+      if (!running && this.#failedWith.get(module.id) === snapshot) {
+        this.#idle(module);
+        continue;
+      }
       if (running) this.#stop(module.id);
       this.#start(module, values, state.account, snapshot);
+      if (!this.#running.has(module.id)) this.#idle(module);
+    }
+  }
+
+  /** Call every feature's idle hook. Used when InstaHost unloads, after stopAll(). */
+  idleAll(): void {
+    for (const module of this.#modules) {
+      if (!this.#running.has(module.id)) this.#idle(module);
+    }
+  }
+
+  #idle(module: FeatureModule): void {
+    if (!module.idle) return;
+    try {
+      module.idle(this.#env);
+    } catch (error) {
+      this.diagnostics.record(module.id, 'warning', describeError(error));
     }
   }
 

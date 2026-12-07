@@ -7,6 +7,7 @@ import type { CategoryMeta, FeatureMeta, SettingDefinition } from '../core/setti
 
 export const CATEGORIES: readonly CategoryMeta[] = [
   { id: 'links', name: 'Links and sharing' },
+  { id: 'privacy', name: 'Privacy' },
   { id: 'appearance', name: 'Appearance' },
 ];
 
@@ -22,6 +23,14 @@ export const OLED_THEME = {
   enabled: 'oledTheme.enabled',
   fullBlack: 'oledTheme.fullBlack',
   extensionPages: 'oledTheme.extensionPages',
+} as const;
+
+export const GHOST_MODE = {
+  id: 'ghostMode',
+  enabled: 'ghostMode.enabled',
+  storySeen: 'ghostMode.storySeen',
+  dmRead: 'ghostMode.dmRead',
+  typing: 'ghostMode.typing',
 } as const;
 
 export const FEATURES: readonly FeatureMeta[] = [
@@ -67,6 +76,62 @@ export const FEATURES: readonly FeatureMeta[] = [
         description: 'Place the button in the action column of reels in the Reels viewer.',
         requires: COPY_CLEAN_LINK.enabled,
         keywords: ['reels', 'video', 'button'],
+      },
+    ],
+  },
+  {
+    id: GHOST_MODE.id,
+    name: 'Ghost mode',
+    category: 'privacy',
+    summary:
+      'Stops this browser from telling others that you viewed their story, read their messages or are typing, wherever InstaHost recognizes the signal.',
+    feasibility: 'partial support',
+    verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
+    compatibilityNote:
+      'Not yet verified on Instagram: before relying on it, check with a second account that your view or read status really stays hidden. Instagram may also report activity in ways InstaHost cannot see, such as from a background worker. Reload open Instagram tabs after installing or updating InstaHost.',
+    masterSetting: GHOST_MODE.enabled,
+    keywords: ['ghost', 'anonymous', 'incognito', 'invisible', 'stealth', 'seen', 'privacy', 'hide', 'viewer list'],
+    settings: [
+      {
+        id: GHOST_MODE.enabled,
+        featureId: GHOST_MODE.id,
+        type: 'toggle',
+        default: false,
+        label: 'Ghost mode',
+        description:
+          'Hold back story views, read receipts and typing signals (choose which in its options). Viewing and messaging keep working.',
+        keywords: ['ghost', 'anonymous', 'incognito', 'stealth'],
+      },
+      {
+        id: GHOST_MODE.storySeen,
+        featureId: GHOST_MODE.id,
+        type: 'toggle',
+        default: true,
+        label: 'Hide story views',
+        description: 'Do not send the signal that adds you to a story’s viewer list.',
+        requires: GHOST_MODE.enabled,
+        keywords: ['story', 'stories', 'seen', 'viewer', 'views', 'anonymous story'],
+      },
+      {
+        id: GHOST_MODE.dmRead,
+        featureId: GHOST_MODE.id,
+        type: 'toggle',
+        default: true,
+        label: 'Hide read receipts',
+        description:
+          'Do not send the signal that tells others you read their messages. Chats may stay unread in your own inbox too.',
+        requires: GHOST_MODE.enabled,
+        keywords: ['read receipts', 'seen', 'messages', 'dm', 'direct', 'chat', 'unread'],
+      },
+      {
+        id: GHOST_MODE.typing,
+        featureId: GHOST_MODE.id,
+        type: 'toggle',
+        default: true,
+        label: 'Hide typing',
+        description: 'Do not send the signal that shows others you are typing a message.',
+        requires: GHOST_MODE.enabled,
+        keywords: ['typing', 'indicator', 'messages', 'dm', 'chat'],
       },
     ],
   },

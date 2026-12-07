@@ -22,6 +22,14 @@ describe('searchSettings', () => {
     expect(ids('dark mode')).toContain('oledTheme.enabled');
   });
 
+  it('finds ghost mode by its name, synonyms and typos', () => {
+    expect(ids('ghost')[0]).toBe('ghostMode.enabled');
+    expect(ids('ghots')).toContain('ghostMode.enabled');
+    expect(ids('anonymous story')[0]).toBe('ghostMode.storySeen');
+    expect(ids('read receipts')[0]).toBe('ghostMode.dmRead');
+    expect(ids('typing')[0]).toBe('ghostMode.typing');
+  });
+
   it('matches prefixes while typing', () => {
     expect(ids('cop')).toContain('copyCleanLink.enabled');
   });

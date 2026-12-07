@@ -16,7 +16,7 @@ Major engineering decisions and their rationale. Update this file when a decisio
 
 ```
 src/
-  entrypoints/          WXT entrypoints: background, instagram.content, popup, options (dashboard)
+  entrypoints/          WXT entrypoints: background, instagram.content (isolated world), ghost.content (page world), popup, options (dashboard)
   core/                 Runtime: scope, feature host, content runtime, settings, accounts, messages, search, diagnostics
     accounts/           Profiles and account links (pure rules) and the text the popup and dashboard show
   instagram/            Everything that knows about Instagram's DOM and URLs
@@ -26,6 +26,7 @@ src/
     navigation.ts       Client-side navigation detection without polling
     media.ts            Shared media-unit discovery and permalink resolution
     account.ts          Signed-in account detection from the navigation bar
+    signals.ts          The only place Instagram's activity-signal request names and frame markers live (ghost mode)
   features/
     catalog.ts          Feature metadata and settings definitions (no DOM code; imported by popup/dashboard)
     runtime.ts          Feature modules for the content script
@@ -40,7 +41,7 @@ public/icon/            Generated PNG icons (scripts/generate-icons.mjs)
 Every feature has two halves.
 
 1. **Catalog entry** (`src/features/catalog.ts`): id, name, category, plain-language summary, master setting id, option settings with `requires` dependencies, search keywords, and a support summary per browser. The popup, dashboard and content script all read the same catalog.
-2. **Runtime module** (`src/features/runtime.ts`): `id`, optional `detect()` capability check that returns a reason when unsupported, `start(ctx)`, and optional `styles`.
+2. **Runtime module** (`src/features/runtime.ts`): `id`, optional `detect()` capability check that returns a reason when unsupported, `start(ctx)`, optional `styles`, and optional `idle(env)`. The host calls `idle` whenever it applies state and the feature does not run (off, paused, unsupported, failed) and when InstaHost unloads. It does not call it when features stop for an account change. `idle` resets page-level state that outlives the feature's scope, such as ghost mode's page-world settings.
 
 `start(ctx)` receives a `FeatureContext` with:
 
@@ -100,7 +101,20 @@ Writes within one page are serialized through a promise queue to avoid lost upda
 
 ### Messages
 
-The popup asks the content script of the active Instagram tab which account it shows (`instahost:account`, `src/core/messages.ts`), using `tabs.sendMessage`, which needs no extra permission. The content script answers synchronously with `sendResponse`, which works the same in Chrome and Firefox. Without an answer (no content script yet), the popup shows the most recently seen account.
+The popup asks the content script of the active Instagram tab for its status (`instahost:status`, `src/core/messages.ts`): the account it shows, and what ghost mode held back there. It uses `tabs.sendMessage`, which needs no extra permission. The content script answers synchronously with `sendResponse`, which works the same in Chrome and Firefox. Without an answer (no content script yet), the popup shows the most recently seen account.
+
+## Ghost mode
+
+| Decision | Rationale |
+| --- | --- |
+| A page-world content script (`world: 'MAIN'`, `document_start`) wraps `fetch`, `XMLHttpRequest`, `sendBeacon` and `WebSocket.send` | The signals are GraphQL requests identified by name in a header or the body, and realtime WebSocket frames. `declarativeNetRequest` sees neither bodies nor frames, and blocking `webRequest` is not available to MV3 extensions in Chrome. Running before Instagram's code means Instagram captures the wrappers. Supported in Chrome 111+ and Firefox 128+ (InstaHost requires 140). No permission is added. |
+| Wrappers act only on recognized signals; everything else is forwarded synchronously and unchanged | Keeps the effect on Instagram minimal and makes a wrong identifier fail safe: it is simply sent. |
+| Hold recognized signals while settings are unknown, release after 15 s | Prevents leaks while the page loads and the account is detected, or while features restart for another account. The release limit keeps a broken InstaHost from breaking Instagram. |
+| Dropped requests get a synthetic 200 (`{"data":{},"status":"ok"}`); dropped XHRs complete as loaded | Instagram's code does not retry or wait forever. |
+| Any exception in InstaHost's wrapper code forwards the original call | A failure in InstaHost never blocks Instagram. |
+| Settings reach the page world through DOM events with JSON string details (`src/features/ghost-mode/protocol.ts`) | Page-world scripts have no extension APIs. Strings cross worlds unchanged in both browsers. The page can see and forge these events, which gives Instagram no power it lacks in its own page. |
+| The isolated-world feature sends settings on start, `null` (unknown) on stop, and "off" from `idle` | Matches the three situations: running, switching accounts, and off, paused or unloading. |
+| A ping event tells the popup whether the page-world script exists | Tabs opened before InstaHost was installed or updated have no page script. The popup asks the user to reload them instead of implying they are protected. |
 
 ## Instagram integration
 
@@ -141,9 +155,9 @@ There are no `tabs`, `cookies`, `clipboardWrite` or `webRequest` permissions. `t
 
 | Layer | Tool | Why |
 | --- | --- | --- |
-| Pure logic (URLs, search, settings) | Vitest | Fast, deterministic, and runs in CI. |
+| Pure logic (URLs, search, settings, ghost-mode recognition) | Vitest | Fast, deterministic, and runs in CI. |
 | Content-script behavior | Vitest + happy-dom with synthetic fixtures (`tests/fixtures/instagram.ts`) | No authenticated Instagram access is available. Fixtures model the structures the selectors rely on (posts, reels, the navigation bar, Instagram-like color variables) and are reused by the smoke test. The content runtime is tested with the real settings store on WXT's fake browser storage. |
-| Packaged build in real browsers | `scripts/smoke-browsers.mjs` with `puppeteer-core` and the locally installed Chrome and Firefox | Proves the built output installs and runs: content script on its real match pattern, clipboard, kill switch, keyboard operation, and restart persistence in Chrome. Requests to `https://www.instagram.com/` are answered from the fixtures and every other request is aborted, so Instagram is never contacted. |
+| Packaged build in real browsers | `scripts/smoke-browsers.mjs` with `puppeteer-core` and the locally installed Chrome and Firefox | Proves the built output installs and runs: content scripts on their real match pattern (both worlds), clipboard, kill switch, keyboard operation, accounts, OLED colors, ghost mode at the network layer, and restart persistence in Chrome. Requests to `https://www.instagram.com/` are answered from the fixtures and recorded, every other request is aborted, so Instagram is never contacted. |
 | Live Instagram | Manual, signed-in | The only evidence that the fixtures match reality. Listed per feature in FEATURES.md and TESTING.md. |
 
-`npm test` runs Vitest through `scripts/vitest.mjs`, which normalizes the Windows drive-letter case before Vitest starts (see TESTING.md).
+`npm test` runs Vitest through `scripts/vitest.mjs`, which spells every path it hands Vitest with an upper-case Windows drive letter: the working directory, the Vitest CLI path and npm's path variables. A mixed spelling makes Vite load Vitest twice (see TESTING.md).

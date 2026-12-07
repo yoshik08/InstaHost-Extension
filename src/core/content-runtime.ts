@@ -16,7 +16,7 @@ import { AccountWatcher, detectAccount } from '../instagram/account';
 import { describeError } from './diagnostics';
 import type { FeatureModule } from './feature';
 import { FeatureHost, type FeatureHostOptions } from './feature-host';
-import type { AccountResponse } from './messages';
+import type { TabStatus } from './messages';
 import { recordAccountSeen, watchState, type StateSnapshot, type StateWatch } from './settings/store';
 import type { FeatureMeta } from './settings/types';
 
@@ -87,10 +87,12 @@ export class ContentRuntime {
     this.#watch = null;
     this.#stopAccountWatch();
     this.host.stopAll();
+    // InstaHost is unloading: tell page-level helpers that nothing applies any more.
+    this.host.idleAll();
   }
 
   /** For the popup: the account this tab shows, checked now. */
-  describeAccount(): AccountResponse {
+  describeAccount(): Pick<TabStatus, 'account'> {
     return { account: detectAccount(this.#doc) ?? this.#account ?? this.#pending ?? null };
   }
 

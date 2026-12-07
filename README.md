@@ -12,6 +12,7 @@ Status: early development (0.1.0). Every feature below works in Chrome and Firef
 | --- | --- |
 | Global pause switch | Turns InstaHost off everywhere at once. Every InstaHost control disappears from open Instagram tabs immediately, and the toolbar icon shows `OFF`. |
 | Settings per Instagram account | Each Instagram account you use in this browser gets its own settings profile, so a change made for one account does not affect another. Several accounts can share a profile. InstaHost reads the signed-in username from Instagram's navigation bar, never from your cookies. |
+| Ghost mode | Off by default. Stops this browser from telling others that you viewed their story, read their messages or are typing; each can be turned off separately. The popup shows what was held back on the current tab. **Not yet verified on live Instagram**: check with a second account before relying on it, and see [COMPATIBILITY.md](COMPATIBILITY.md#ghost-mode) for what it cannot hide. Reload Instagram tabs that were open before you installed or updated InstaHost. |
 | Copy clean link | Adds a link button after the Share icon of posts and reels. It copies `https://www.instagram.com/p/<code>/` or `/reel/<code>/` with tracking such as `igsh` and `utm_source` removed. Also available from the popup for the current tab. |
 | OLED dark | Off by default. Turns Instagram's dark mode true black, with an option to make menus and dialogs black too, and an option (on by default) to show InstaHost's own popup and dashboard in black. Turn on Instagram's dark mode first (More → Switch appearance). |
 
@@ -73,6 +74,7 @@ Firefox release builds only install signed add-ons permanently. Either:
   - **Run InstaHost on Instagram** pauses or resumes everything.
   - **Instagram account** shows the account of the Instagram tab you are on, or the account seen most recently. **Settings profile** chooses which profile that account uses.
   - **Copy clean link** copies the current tab's post or reel link, and shows the link first.
+  - **Ghost mode** turns ghost mode on or off for the shown account's profile. On an Instagram tab it shows how many story views, read receipts and typing signals were held back there.
   - **Find a setting** searches all settings and tolerates typos.
   - **Open dashboard** opens the settings dashboard.
 - **Dashboard** (also via the extension's Options):
@@ -98,7 +100,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) before adding a feature. [PROGRESS.md](P
 ## Privacy
 
 - Permissions: `storage`, plus access to `https://www.instagram.com/*` only.
-- No network requests are made by InstaHost.
+- No network requests are made by InstaHost. Ghost mode only holds back some of the requests Instagram's own page makes; it never sends any.
 - No telemetry.
 - Stored in this browser profile only: your settings, settings profiles, and the usernames of the Instagram accounts you used here, with when each was last seen. Nothing else is kept today.
 - Per-account settings only separate InstaHost's own settings. They do not change what other people can see on Instagram.

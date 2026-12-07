@@ -364,7 +364,7 @@ function aboutSection(): HTMLElement {
           text: 'Storage permission: keeps your settings, your settings profiles, the pause switch, and the usernames of the Instagram accounts you used here.',
         }),
         h('li', {
-          text: 'Access to www.instagram.com: adds InstaHost controls there and lets the popup read the address of an Instagram tab for quick actions.',
+          text: 'Access to www.instagram.com: adds InstaHost controls there, runs ghost mode’s script in Instagram pages (it only holds back the signals you choose and never sends anything), and lets the popup read the address of an Instagram tab for quick actions.',
         }),
       ),
       h('p', { class: 'ih-muted', text: `Version ${version}` }),

@@ -50,6 +50,20 @@ Account detection and per-account settings: **direct support**, verified on synt
 - **Popup on a tab opened before installation.** The popup asks the Instagram tab's content script which account it shows. A tab opened before InstaHost was installed or updated has no content script, so the popup shows the most recently seen account until the tab is reloaded.
 - **Live verification is pending** in both browsers. The navigation-bar fixture (`navBar()` in `tests/fixtures/instagram.ts`) has not been compared with live markup.
 
+### Ghost mode
+
+Ghost mode: **browser equivalent** for story views and typing, **partial support** for read receipts. **Unverified on live Instagram**, including whether other accounts see any difference.
+
+- **How it works on the web.**
+  - RyukGram hooks the iOS app. InstaHost cannot, so it stops the signals Instagram's web page sends, using a script in the page's own world. That script wraps `fetch`, `XMLHttpRequest`, `sendBeacon` and `WebSocket.send`.
+  - Only the requests and frames named in `src/instagram/signals.ts` are affected. Those names come from open-source projects (see FEATURES.md) and Instagram can rename them at any time. A renamed signal is simply sent again. Ghost mode cannot detect that on its own, which is why the popup shows what was actually held back.
+- **Read receipts are only partly covered.** One source reports that Instagram Web also confirms reads from a SharedWorker, a background script shared by Instagram tabs. Page scripts cannot reach it, and Manifest V3 offers no cross-browser way to filter its requests by name. Blocking the page's own read request may also leave chats looking unread in your own inbox.
+- **Typing.** Typing frames are recognized by their field names. A frame carrying message text is never dropped, so a message that mentions those words is still sent.
+- **Tabs opened before installing or updating InstaHost.** The page script is added only when a page loads. Such tabs keep sending every signal until reloaded, and the popup says so on them.
+- **While the page loads.** Recognized signals wait until InstaHost knows the account's settings, normally a fraction of a second. On a page without Instagram's navigation bar, such as a story opened from a link, they can wait up to the 5-second account fallback. If no settings arrive within 15 seconds, they are sent, so a broken InstaHost cannot break Instagram.
+- **What it does not hide.** Your active status, live viewing, likes, replies and reactions are separate signals, not covered yet. Instagram may also infer activity in other ways, for example from media requests or its own server-side records. Ghost mode changes what this browser sends; it is not a guarantee of what others can see.
+- **Not offered:** RyukGram's button modes and manual mark-as-seen with an allow-list (`stories.manual-seen`, `dm.manual-seen`) are not implemented yet.
+
 ### OLED dark
 
 OLED dark (RyukGram's theme picker): **partial support**.

@@ -187,6 +187,43 @@ describe('FeatureHost', () => {
     expect(document.querySelector('[data-instahost="alpha"]')).toBeNull();
   });
 
+  it('calls a feature’s idle hook whenever it does not run, but not when features stop for an account change', () => {
+    const idle = vi.fn();
+    const starts = vi.fn();
+    const withIdle = new FeatureHost(
+      [{ id: 'alpha', start: starts, idle }, { id: 'broken', start: () => { throw new Error('x'); }, idle }],
+      CATALOG,
+      { doc: document, win: window },
+      { domDelayMs: 0 },
+    );
+    withIdle.apply(state());
+    expect(starts).toHaveBeenCalledTimes(1);
+    expect(idle).toHaveBeenCalledTimes(1); // the failed feature
+    idle.mockClear();
+    withIdle.apply(state({ 'alpha.enabled': false }));
+    expect(idle).toHaveBeenCalledTimes(2); // alpha turned off, broken still failed
+    idle.mockClear();
+    withIdle.apply(state({}, true));
+    expect(idle).toHaveBeenCalledTimes(2); // paused
+    idle.mockClear();
+    withIdle.apply(state());
+    withIdle.stopAll();
+    expect(idle).toHaveBeenCalledTimes(1); // only during apply, for the failed feature
+    withIdle.idleAll();
+    expect(idle).toHaveBeenCalledTimes(3);
+  });
+
+  it('an idle hook that throws is recorded and does not stop other features', () => {
+    const host2 = new FeatureHost(
+      [{ id: 'alpha', start: () => undefined, idle: () => { throw new Error('idle broke'); } }],
+      CATALOG,
+      { doc: document, win: window },
+      { domDelayMs: 0 },
+    );
+    expect(() => host2.apply(state({ 'alpha.enabled': false }))).not.toThrow();
+    expect(host2.diagnostics.entries().some((e) => e.detail === 'Error: idle broke')).toBe(true);
+  });
+
   it('stopAll releases every feature', () => {
     host.apply(state());
     host.stopAll();

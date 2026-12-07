@@ -7,8 +7,9 @@
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { ContentRuntime } from '../core/content-runtime';
-import { isAccountRequest } from '../core/messages';
+import { isStatusRequest, type TabStatus } from '../core/messages';
 import { FEATURES } from '../features/catalog';
+import { ghostStatus } from '../features/ghost-mode';
 import { FEATURE_MODULES } from '../features/runtime';
 
 export default defineContentScript({
@@ -18,9 +19,12 @@ export default defineContentScript({
     const runtime = new ContentRuntime({ doc: document, win: window, modules: FEATURE_MODULES, catalog: FEATURES });
     runtime.start();
 
-    // The popup asks which account this tab shows. Answered synchronously in both browsers.
+    // The popup asks which account this tab shows and what ghost mode held back. Answered synchronously in both browsers.
     const onMessage = (message: unknown, _sender: unknown, sendResponse: (response: unknown) => void) => {
-      if (isAccountRequest(message)) sendResponse(runtime.describeAccount());
+      if (isStatusRequest(message)) {
+        const status: TabStatus = { ...runtime.describeAccount(), ghost: ghostStatus(document) };
+        sendResponse(status);
+      }
       return undefined;
     };
     browser.runtime.onMessage.addListener(onMessage);
