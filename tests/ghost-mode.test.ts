@@ -69,14 +69,14 @@ describe('ghost mode in a page', () => {
 
   it('holds back story views and read receipts and counts them for the popup', async () => {
     host.apply(state());
-    expect(shim.config).toEqual({ storySeen: true, dmRead: true, typing: true });
+    expect(shim.config).toEqual({ storySeen: true, dmRead: true, typing: true, recentSearch: false });
     expect(await (await page.fetch('/api/graphql', STORY)).text()).toContain('"status":"ok"');
     await page.fetch('/api/graphql', READ);
     expect(sent).toEqual([]);
     expect(ghostStatus(document)).toEqual({
       shim: true,
-      config: { storySeen: true, dmRead: true, typing: true },
-      held: { storySeen: 1, dmRead: 1, typing: 0 },
+      config: { storySeen: true, dmRead: true, typing: true, recentSearch: false },
+      held: { storySeen: 1, dmRead: 1, typing: 0, recentSearch: 0 },
     });
   });
 
@@ -86,7 +86,7 @@ describe('ghost mode in a page', () => {
     await page.fetch('/api/graphql', STORY);
     await page.fetch('/api/graphql', READ);
     expect(sent).toEqual([STORY.body]);
-    expect(ghostStatus(document).held).toEqual({ storySeen: 0, dmRead: 1, typing: 0 });
+    expect(ghostStatus(document).held).toEqual({ storySeen: 0, dmRead: 1, typing: 0, recentSearch: 0 });
   });
 
   it('the kill switch and turning it off let everything through again', async () => {
@@ -124,7 +124,7 @@ describe('ghost mode in a page', () => {
     host.apply(state({ [GHOST_MODE.typing]: false }));
     document.dispatchEvent(new CustomEvent(BLOCKED_EVENT, { detail: 'typing' }));
     document.dispatchEvent(new CustomEvent(BLOCKED_EVENT, { detail: 'nonsense' }));
-    expect(ghostStatus(document).held).toEqual({ storySeen: 0, dmRead: 0, typing: 0 });
+    expect(ghostStatus(document).held).toEqual({ storySeen: 0, dmRead: 0, typing: 0, recentSearch: 0 });
   });
 
   it('tells when a page has no shim (a tab opened before installing or updating)', () => {

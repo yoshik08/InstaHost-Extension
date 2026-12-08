@@ -21,7 +21,9 @@
     "icons": "node scripts/generate-icons.mjs",
     "check": "npm run typecheck && npm run test && npm run package",
     "lint:firefox": "web-ext lint --source-dir .output/firefox-mv3",
-    "smoke": "node scripts/smoke-browsers.mjs"
+    "smoke": "node scripts/smoke-browsers.mjs",
+    "ui-audit": "node scripts/ui-audit.mjs",
+    "perf": "node scripts/perf.mjs"
   },
   "devDependencies": {
     "happy-dom": "^21.0.4",

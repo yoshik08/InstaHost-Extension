@@ -1,4 +1,5 @@
 import { defineConfig } from 'wxt';
+import { MEDIA_HOST_PERMISSIONS } from './src/core/downloads/protocol';
 
 const INSTAGRAM_ORIGIN = 'https://www.instagram.com/*';
 
@@ -13,8 +14,8 @@ export default defineConfig({
     name: 'InstaHost',
     description:
       'Customize Instagram Web in your own session. Open source, local only, no account or backend.',
-    permissions: ['storage'],
-    host_permissions: [INSTAGRAM_ORIGIN],
+    permissions: ['storage', 'downloads'],
+    host_permissions: [INSTAGRAM_ORIGIN, ...MEDIA_HOST_PERMISSIONS],
     action: {
       default_title: 'InstaHost',
     },

@@ -1,7 +1,7 @@
 import type { DomWatcher } from '../instagram/dom-watcher';
 import type { NavigationWatcher } from '../instagram/navigation';
 import type { Scope } from './scope';
-import type { SettingValues } from './settings/types';
+import type { ExtensionState, SettingValues } from './settings/types';
 
 export interface FeatureEnv {
   doc: Document;
@@ -20,6 +20,14 @@ export interface FeatureContext extends FeatureEnv {
    * is restarted when the account changes.
    */
   account: string | null;
+  /**
+   * The full state the host applied last: every setting's value, the
+   * profile they belong to and the kill switch. For controls that show or
+   * change other features' settings without restarting.
+   */
+  state(): ExtensionState;
+  /** Called after each later apply, until the feature stops. */
+  onState(listener: (state: ExtensionState) => void): void;
   dom: DomWatcher;
   nav: NavigationWatcher;
   /** Record a content-free warning in diagnostics. */

@@ -8,9 +8,16 @@ export function resolveValues(
   const values: Record<string, SettingValue> = {};
   for (const def of definitions) {
     const raw = stored?.[def.id];
-    values[def.id] = typeof raw === typeof def.default ? (raw as SettingValue) : def.default;
+    values[def.id] = isValidValue(def, raw) ? raw : def.default;
   }
   return values;
+}
+
+/** Whether `value` may be stored for this setting: its type, and for a choice one of its values. */
+export function isValidValue(def: SettingDefinition, value: unknown): value is SettingValue {
+  if (typeof value !== typeof def.default) return false;
+  if (def.type === 'choice') return def.choices?.some((c) => c.value === value) === true;
+  return true;
 }
 
 /** A setting is active when it is on and every setting it requires is active. */
@@ -24,7 +31,9 @@ export function isSettingActive(
   while (current !== undefined) {
     if (seen.has(current)) return false; // dependency cycle: treat as off
     seen.add(current);
-    if (values[current] !== true) return false;
+    const def = definitions.get(current);
+    // A choice setting counts as active once its own dependencies are.
+    if (def?.type === 'choice' ? false : values[current] !== true) return false;
     current = definitions.get(current)?.requires;
   }
   return true;

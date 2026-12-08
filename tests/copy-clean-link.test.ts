@@ -57,7 +57,13 @@ beforeEach(() => {
     value: { writeText },
   });
   baselineScopes = getLiveScopeCount();
-  host = new FeatureHost(FEATURE_MODULES, FEATURES, { doc: document, win: window }, { domDelayMs: 0 });
+  // Only Copy clean link: the other features (several on by default) are tested on their own.
+  host = new FeatureHost(
+    FEATURE_MODULES.filter((m) => m.id === COPY_CLEAN_LINK.id),
+    FEATURES,
+    { doc: document, win: window },
+    { domDelayMs: 0 },
+  );
 });
 
 afterEach(() => {

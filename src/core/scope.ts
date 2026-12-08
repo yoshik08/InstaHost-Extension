@@ -36,6 +36,11 @@ export class Scope {
     return this.#timers.size;
   }
 
+  /** Number of cleanups registered. Used by tests: it must not grow with page activity. */
+  get registeredCount(): number {
+    return this.#disposers.length;
+  }
+
   /** Register cleanup. Runs immediately if the scope is already disposed. */
   add(disposer: Disposer): void {
     if (this.#disposed) {

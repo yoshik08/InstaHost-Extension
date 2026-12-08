@@ -4,7 +4,7 @@
  * Links are always resolved at the moment of use, because Instagram recycles
  * DOM nodes while scrolling.
  */
-import { ACTION_ROW_MIN_ICONS, REEL_UNIT_MAX_DEPTH, SELECTORS } from './selectors';
+import { ACTION_ROW_MIN_ICONS, DISTRACTIONS, REEL_UNIT_MAX_DEPTH, SELECTORS } from './selectors';
 import { parseInstagramUrl, parseMediaPath, type MediaRef } from './urls';
 
 export type UnitSurface = 'post' | 'reels';
@@ -75,6 +75,48 @@ export function unitForControl(control: Element): MediaUnit | null {
   return reel ? { element: reel, surface: 'reels' } : null;
 }
 
+/**
+ * The number Instagram prints beside an action control (Share's count), when
+ * it is a separate element right after it: at the control itself or one or two
+ * levels up. Elements with an icon, button or link are never a count.
+ */
+export function countSiblingOf(control: Element): Element | null {
+  const ACTION = 'svg, button, a, [role="button"]';
+  /** The element after this one in document order, not entering it. */
+  const after = (el: Element): Element | null => {
+    for (let current: Element | null = el; current; current = current.parentElement) {
+      if (current.nextElementSibling) return current.nextElementSibling;
+    }
+    return null;
+  };
+  // Walk forward a few elements. The first one that is a bare count is the control's count;
+  // the first one that holds another action (an icon, button or link) ends the search.
+  let node = after(control);
+  for (let step = 0; node && step < 6; step++) {
+    if (node.matches(ACTION) || node.querySelector(ACTION)) return null;
+    const text = (node.textContent ?? '').trim();
+    if (text && DISTRACTIONS.countPattern.test(text)) return node;
+    node = node.firstElementChild ?? after(node);
+  }
+  return null;
+}
+
+/**
+ * Mark a control placed in a vertical action column (the Reels side rail) so
+ * it is centered with even spacing like its neighbors. Rows are left alone.
+ */
+export function markRail(control: HTMLElement, row: Element, win: Window): void {
+  const direction = win.getComputedStyle(row).flexDirection;
+  let column = direction === 'column' || direction === 'column-reverse';
+  if (!column) {
+    // A plain block column: the first two children sit one under the other.
+    const [first, second] = Array.from(row.children);
+    if (first && second) column = second.getBoundingClientRect().top >= first.getBoundingClientRect().bottom - 1 && first.getBoundingClientRect().height > 0;
+  }
+  if (column) control.setAttribute('data-rail', 'column');
+  else control.removeAttribute('data-rail');
+}
+
 function directChildOf(ancestor: Element, node: Element): Element | null {
   let current: Element | null = node;
   while (current && current.parentElement !== ancestor) current = current.parentElement;
@@ -95,7 +137,12 @@ export function findActionRow(unit: Element): ActionRowPlacement | null {
   }
   if (!element) return null;
   const share = element.querySelector(SELECTORS.shareIcon);
-  return { row: element, after: share ? directChildOf(element, share) : null };
+  const shareControl = share ? directChildOf(element, share) : null;
+  // Instagram prints Share's count after its icon: go after the count, so it stays with Share.
+  const shareCount = shareControl ? countSiblingOf(shareControl) : null;
+  // Go after the count's own child of the row; fall back to Share when the count is outside the row.
+  const afterCount = shareCount ? directChildOf(element, shareCount) : null;
+  return { row: element, after: afterCount ?? shareControl };
 }
 
 /** True when the element spans the vertical center of the viewport. */

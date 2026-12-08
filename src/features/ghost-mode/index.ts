@@ -32,7 +32,7 @@ export interface GhostStatus {
   held: Record<GhostCategory, number>;
 }
 
-const held: Record<GhostCategory, number> = { storySeen: 0, dmRead: 0, typing: 0 };
+const held: Record<GhostCategory, number> = { storySeen: 0, dmRead: 0, typing: 0, recentSearch: 0 };
 let active: GhostConfig | null = null;
 
 function post(doc: Document, config: GhostConfig | null): void {
@@ -77,6 +77,7 @@ function startGhostMode(ctx: FeatureContext): void {
     storySeen: values[GHOST_MODE.storySeen] === true,
     dmRead: values[GHOST_MODE.dmRead] === true,
     typing: values[GHOST_MODE.typing] === true,
+    recentSearch: values[GHOST_MODE.recentSearch] === true,
   };
   scope.listen(doc, BLOCKED_EVENT, (event) => {
     const category = detailOf(event);

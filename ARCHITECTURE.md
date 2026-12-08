@@ -16,23 +16,32 @@ Major engineering decisions and their rationale. Update this file when a decisio
 
 ```
 src/
-  entrypoints/          WXT entrypoints: background, instagram.content (isolated world), ghost.content (page world), popup, options (dashboard)
+  entrypoints/          WXT entrypoints: background (badge, download manager, dashboard opener), instagram.content (isolated world),
+                        ghost.content (page world), popup, options (dashboard: settings, quick access, history, backup, lists)
   core/                 Runtime: scope, feature host, content runtime, settings, accounts, messages, search, diagnostics
     accounts/           Profiles and account links (pure rules) and the text the popup and dashboard show
-  instagram/            Everything that knows about Instagram's DOM and URLs
-    selectors.ts        The only place Instagram selectors and accessible labels live
+    settings/           Store, resolve (toggle and choice validation), lists, presets, quick access, backups (encryption)
+    downloads/          Download protocol, background manager, content-side client
+  instagram/            Everything that knows about Instagram's DOM, URLs and JSON endpoints
+    selectors.ts        The only place Instagram selectors, labels and endpoint paths live
     urls.ts             Pure permalink parsing and canonicalization
     dom-watcher.ts      One shared, batched MutationObserver
     navigation.ts       Client-side navigation detection without polling
     media.ts            Shared media-unit discovery and permalink resolution
+    video-strip.ts      One row of InstaHost buttons per video, beside the mute toggle
+    media-api.ts        On-demand media and profile lookups: cache, one request per item, 429 backoff
+    friendships.ts      Paced reading of the account's own follower and following lists
+    user-feed.ts        Paced reading of a profile's posts and tagged posts
     account.ts          Signed-in account detection from the navigation bar
     signals.ts          The only place Instagram's activity-signal request names and frame markers live (ghost mode)
   features/
     catalog.ts          Feature metadata and settings definitions (no DOM code; imported by popup/dashboard)
+    not-offered.ts      Behaviors left out, with reasons, for search and the dashboard
     runtime.ts          Feature modules for the content script
     <feature>/          One folder per feature
-  ui/                   Shared design tokens, icons, the injected-control stylesheet and the extension-page theme
+  ui/                   Design tokens, icons, the injected-control stylesheet, page menu, page cover, clipboard, components
 tests/                  Vitest suites and synthetic fixtures
+scripts/                Vitest wrapper, smoke test, UI audit, synthetic performance comparison, icon generation
 public/icon/            Generated PNG icons (scripts/generate-icons.mjs)
 ```
 
@@ -47,6 +56,7 @@ Every feature has two halves.
 
 - `scope`: a `Scope` that owns every listener, observer subscription, timer and injected node the feature creates. Stopping a feature disposes its scope, so cleanup cannot be forgotten.
 - `values`: the resolved settings snapshot
+- `state()` and `onState(listener)`: the full state the host applied last, and notification after each later apply until the feature stops. For controls that show or change other features' settings without restarting.
 - `account`: the confirmed Instagram account (lower-case username), or `null` when the page has not shown one. Per-account data goes under `accountDataKey(account, name)` and is never written while this is `null`.
 - `dom`: the shared DOM watcher
 - `nav`: the navigation watcher
@@ -65,6 +75,8 @@ The content script applies state on load and on every `storage.onChanged` event,
 
 The kill switch lives in `local:global`, outside any settings profile, so a profile change can never silently re-enable InstaHost.
 
+A catalog entry may be `alwaysOn` (OLED dark, by the user's direction "it shall always be full oled"): it has no settings, the host runs it whenever InstaHost is not paused, and the dashboard shows "Always on" instead of a switch. The global kill switch remains the way to turn it off, as CLAUDE.md requires for every injected change.
+
 ## Settings storage
 
 | Key | Contents |
@@ -76,6 +88,8 @@ The kill switch lives in `local:global`, outside any settings profile, so a prof
 
 Writes within one page are serialized through a promise queue to avoid lost updates. `watchState` listens to `storage.onChanged` for `global`, `directory` and `settings:*` only, so per-account data writes never reload settings. Its target (an account, or a profile id) is read on every load, so the content script, popup and dashboard can switch targets and call `refresh()`.
 
+
+Setting types (2026-12-08): besides toggles, a setting can be a `choice`, one number from a fixed list (`choices`), shown as a select. `resolveValues` and `setSetting` accept only listed values (`isValidValue`). A choice counts as active when its own dependencies are; the feature host passes its value unchanged and features read it only while their toggles are on. It was added for Reel limits' minutes and counts. Free numbers and text stay out on purpose, because a fixed list needs no validation UI and cannot hold personal data.
 ## Accounts and settings profiles
 
 | Decision | Rationale |
@@ -136,7 +150,34 @@ Contextual controls are real `<button>` elements with an accessible name, a tool
   - Before applying, it removes its attribute and reads Instagram's own values. A variable is changed only when the page defines it and its value is dark and opaque, written back in the variable's own format: an `r, g, b` triplet or a CSS color.
   - This value gate is what makes unverified variable names safe: a wrong name changes nothing.
   - Re-evaluation is triggered only by class or style changes on `<html>`/`<body>` (a targeted observer, not subtree), the system color-scheme query, and navigation.
-- **InstaHost's own pages** follow the OLED option through a `data-ih-oled` attribute that switches the dark tokens in `tokens.css` to pure black. The attribute is set by `applyPageTheme` from the state the page shows. The tokens apply only under `prefers-color-scheme: dark`.
+- **InstaHost’s extension pages** share controls in `base.css`. The settings entrypoint supplies a neobrutalist palette and component styles in `dashboard.css`. The popup and Gallery use the OLED palette in `tokens.css`. DESIGN.md records both surfaces.
+
+## In-page features: one rule for "as if nothing happened"
+
+Controls placed inside Instagram's own rows or media (Copy clean link, the video speed button) take Instagram's visual language: its icon colour through `currentColor`, or the dark translucent pill of its on-video controls. InstaHost's own surfaces inside Instagram (the ghost button and panel, the confirm question) use DESIGN.md's world in a shadow root, so Instagram's CSS cannot restyle them. Filters (Clean feed, Fewer distractions) leave no trace: one attribute and one stylesheet hide an item, and removing the attribute restores it. Each filter has its own attribute (`data-instahost-hidden`, `data-instahost-quiet`), so one feature's cleanup cannot undo another's hiding.
+
+Text Instagram renders is never rewritten. Exact dates sets `data-instahost-date` on Instagram's `<time>` elements, and CSS hides the original text (font size 0) and shows the attribute through `::after` at the element's own measured size. React keeps owning its text nodes: an update it makes is never overwritten or lost, and removing the attribute restores the original exactly. Editing the text nodes would have broken that ownership, and a wrapper element would have changed Instagram's DOM structure.
+
+Requests a feature makes on its own, without a click, are opt-in and bounded (Watchlist's daily round). They start late (30 s after load), only in a visible tab, one at a time with jittered gaps, and stop at the first 429. Tabs coordinate through a claim stored with the data, not through the background, so no background session is kept.
+
+Page-level redirects (Start page) decide once per document load from `PerformanceNavigationTiming` (`navigate` only), and only while the address is still plain `/`. A setting can never take the user away from a page they reached deliberately.
+
+Firefox content scripts see DOM objects through Xray wrappers, and some of their iterators cannot be spread there: `[...url.searchParams.keys()]` throws, while Chrome allows it. Content-script code therefore uses `forEach` or `Array.from` on DOM collections. Direct outside links shipped this bug to the synthetic smoke test, which caught it in Firefox only.
+
+The DOM watcher reports the top-most added elements, and an added element can itself be what a feature looks for. Features use `queryWithin(root, selector)` (`src/instagram/query.ts`), which includes the root, rather than `root.querySelectorAll`.
+
+Interception (Confirm actions, the video speed button) uses capture-phase listeners on the document, which run before React's listeners on Instagram's root, and stops only the events it owns.
+
+## Ghost button on Instagram
+
+| Decision | Rationale |
+| --- | --- |
+| A separate feature (`ghostButton`), not part of ghost mode | The button must stay visible while ghost mode is off, so it cannot live inside the feature it turns on and off. |
+| `FeatureContext.state()` and `onState()` | The button shows and changes other features' settings (ghost mode's). Restarting it on every change would rebuild it and lose keyboard focus, so it re-renders in place from the host's live state. It writes through `setSetting(state.profileId, …)`, so changes go to the shown account's profile. |
+| Shadow root on `<html>` | Outside Instagram's React tree, re-renders cannot remove it and Instagram's CSS cannot restyle it; its own styles never leak out. Events stop at the host, so Instagram's listeners never see its clicks or keys. |
+| System font in the shadow root | It sits among Instagram's own controls, which use the system font. It also needs no font loading through Instagram's content security policy. |
+| Pure `placeDock()` plus a separate `measureDock()` | Placement rules are tested without a layout engine. Measuring reads layout only after resizes, navigation, a navigation-bar size change (`ResizeObserver`), and DOM changes until the bar is found. |
+| Split button | One click toggles ghost mode, the most frequent action. The options sit one click away without making the frequent action two clicks. |
 
 ## Permissions
 
@@ -144,14 +185,58 @@ Contextual controls are real `<button>` elements with an accessible name, a tool
 | --- | --- |
 | `storage` | Settings and the kill switch |
 | host `https://www.instagram.com/*` | Content script, and reading the active tab's URL for the popup's "Copy clean link" quick action |
+| hosts `https://*.cdninstagram.com/*` and `https://*.fbcdn.net/*` | Fetch the selected photo or video from the extension background when saving to Gallery |
+| `downloads` | The Downloads feature (added 2026-12-07, see "Downloads" below) |
 
-There are no `tabs`, `cookies`, `clipboardWrite` or `webRequest` permissions. `tabs.sendMessage` (the popup asking the content script for the account) and `tabs.create` (opening the dashboard at Profiles and accounts) need none. Clipboard writes happen inside user clicks. Firefox declares `data_collection_permissions: none`.
+There are no `tabs`, `cookies`, `clipboardWrite`, `webRequest` or `notifications` permissions. `tabs.sendMessage` (the popup asking the content script for the account) and `tabs.create` (opening the dashboard at Profiles and accounts, or at the Watchlist card from Instagram, through `OPEN_DASHBOARD` with an allow-listed section) need none. Watchlist tells you about changes in the page and the dashboard rather than through system notifications, so it needs no extra permission. Clipboard writes happen inside user clicks. Firefox declares `data_collection_permissions: none`.
+
+## Downloads
+
+Decision (2026-12-07): downloads use the browser's `downloads` API from the background, requested as a required permission.
+
+- **Local downloads** use the browser’s downloads API for completion status, cancellation, and failure recovery. The browser streams the file into its downloads folder.
+- **Why required, not optional:** `permissions.request` cannot be called from a content script, so an optional permission would send users to the dashboard before their first download. Revisit if reviewers object.
+- **Finding the files** (`src/instagram/media-api.ts`): Instagram Web plays videos from `blob:` URLs, so the page never holds a downloadable video file. On a click, the content script converts the post's shortcode to its media id and makes one same-origin GET to Instagram's media-info endpoint, the one the web client itself uses, with the session's cookies. No credentials are read or stored. The answer is cached in a bounded map (50 entries, 10 minutes), only one request runs per item at a time, and every request pauses after a 429 (30 s, doubling to 15 minutes). In Firefox the request uses `content.fetch` so it is sent as the page's own.
+- **Saving** (`src/core/downloads/`): the background `DownloadManager` takes a job (up to 20 files), runs at most 3 downloads at once across tabs, and retries network interruptions up to 3 attempts with 1 s and 2 s backoff. Expired links (`SERVER_*`) and disk errors fail at once with a reason. A cancel in the browser's own download list cancels the whole job. Job state is saved to `storage.session` after every change, so a stopped service worker resumes from the browser's download events. Only `https` URLs on Instagram's media hosts and relative, traversal-free file names are accepted (`isDownloadStart`), and only from Instagram tabs.
+- **Progress:** the manager reports per-file completion ("2 of 5"). Byte progress inside one file would need polling `downloads.search`, which CLAUDE.md rules out, so a single file shows an indeterminate spinner.
+- **History** (`src/features/downloads/history.ts`): what was saved is recorded under `accountDataKey(account, 'downloads')`, with shortcode, owner, file count and time but no URLs. It holds at most 300 records and is never written without a confirmed account. It powers the "downloaded before" mark.
+- **Gallery saves** (`src/core/gallery/save-media.ts`) use the same media lookup. The extension background fetches explicit, validated CDN URLs with credentials omitted and redirects blocked, then imports one file at a time into the confirmed account’s IndexedDB Gallery. The job reports partial saves and observes the Gallery file size and item limits. The handler accepts requests from InstaHost’s top-level Instagram content script.
+
+## Quick access
+
+Presets are data (`src/core/settings/presets.ts`) applied with one validated write (`setSettings`). Before applying, the dashboard shows how many settings a preset would change (`presetChanges`). Favorites and recently changed settings are interface preferences kept outside settings profiles (`quick:*` keys), because they describe how this person uses the dashboard rather than how Instagram should behave for an account. Recent changes are recorded by the shared `saveSetting`, so every switch in the popup and dashboard feeds them.
+
+## App lock
+
+Decision (2026-12-08): App lock runs outside the feature host, in its own content script at `document_start`. A lock that the global kill switch or a failing feature could remove would mean little. Starting at `document_start` means Instagram is never painted before the lock state is known. The state is two `storage.local` items read by every surface: the configuration (salt, iterations, check value, time limit) and the unlock time. Each Instagram tab, the popup, the dashboard and the Gallery follow them live. The background only adds "locked on browser start". No new permission is used: `storage.session` would hide the state from content scripts in Chrome without an access-level change, and `alarms` and `idle` would be new permissions. The passcode is typed only into extension pages. While waiting for the first read, Instagram is held hidden without the cover, and it is shown after 1.5 s if storage never answers, so InstaHost cannot make Instagram unusable.
+
+## Gallery storage
+
+Decision (2026-12-08): the Gallery keeps media in IndexedDB, in the extension's own origin. CLAUDE.md allows IndexedDB only where requirements justify it. Media files do: `storage.local` holds JSON, with no efficient place for blobs of hundreds of megabytes. Everything else (settings, history, Watchlist, usage) stays in `storage.local`. `src/core/gallery/store.ts` hides the database behind `GalleryBackend`. Unit tests use `MemoryBackend`, because happy-dom has no IndexedDB and a shim would add a dependency. The real IndexedDB is exercised by the smoke test in both browsers. An item and its file are written in one transaction, so neither can exist without the other.
+
+Protected collections use WebCrypto only: PBKDF2-SHA-256 with 310,000 iterations produces a non-extractable AES-256-GCM key, and each value is sealed with a fresh IV. Nothing secret is stored: neither the passcode nor the key, only a sealed check value. Keys live in the Gallery page's memory, never in storage or in another page. The Gallery is a separate page rather than a dashboard section, so a large media grid never weighs on the settings page.
+
+## Settings backups
+
+`src/core/settings/backup.ts` defines a versioned JSON format (`instahost-settings`, version 1) that holds settings and account links only. Encryption uses WebCrypto: PBKDF2-SHA-256 with 600,000 iterations (OWASP's 2023 figure for SHA-256) and AES-GCM-256, with a fresh random salt and IV per file. The password lives only in the form field and is cleared afterwards. Imports pass through the same validation as stored settings (`resolveValues`, `normalizeDirectory`), so a crafted file cannot write unknown keys. Import merges rather than replaces, so a mistaken import never deletes data.
+
+## Video control strip
+
+`src/instagram/video-strip.ts` gives each video one row of InstaHost buttons beside Instagram's mute toggle. Video speed and picture in picture add their buttons to it, ordered by `STRIP_ORDER`, instead of each measuring the player. A player layout change is fixed there and in `VIDEO_SELECTORS`. Each feature removes only its own buttons; the strip goes with its last button.
 
 ## Shared visual language
+
+Each running feature injects its own stylesheet, and several include the shared `.ih-control` rules, which start with `all: unset`. A feature that restyles its own control must therefore use `.ih-control[data-instahost-control="…"]`, not the attribute alone. Otherwise a later feature's copy of the shared rules wins the specificity tie. Story tools' fixed button was rendered in place until the smoke test caught this on 2026-12-08.
+
+A shadow host styled with `:host { display: … }` ignores its `hidden` attribute unless the stylesheet also says `:host([hidden]) { display: none }`. Full-window hosts must either use `pointer-events: none` (page menu, Confirm actions) or that rule, and should be attached only when shown. Follower analysis' dialog briefly left an invisible layer over the whole page; the smoke test caught it on 2026-12-08 before any release.
+
+Charts follow the dataviz skill. Follower growth (`src/ui/growth-chart.ts`) is two small multiples rather than one chart with two lines: follower and following counts differ in scale, and a dual axis is never used. Each chart has one series, so it needs no legend: the label names it. The line uses the neutral text ink, because the design system reserves its one violet accent for "on", the active ghost state and focus. The palette validator's categorical checks do not apply to a lone neutral ink; its contrast check passes. Lines and gridlines are SVG in a stretched viewBox with non-scaling strokes. Labels, dots and the tooltip are HTML positioned in percent, so text never distorts, and the numbers are also available as a table.
 
 `src/ui/tokens.css` defines typography, spacing, radius, color and motion tokens shared by the popup and dashboard. The injected-control stylesheet uses the same values. Motion is limited to short opacity and color transitions and is disabled under `prefers-reduced-motion`.
 
 ## Testing strategy
+
+A running feature's scope must not grow with page activity: anything registered per element is either delegated to the document, owned by the element, or released when the element leaves. `Scope.registeredCount` and `FeatureHost.registeredCounts()` expose the size, and `tests/bounded-scopes.test.ts` checks every feature alone and all together through repeated rounds of posts and navigation. Collections of elements outside a scope, such as Video speed's changed videos and Exact dates' marked times, drop entries that are no longer connected on each DOM flush.
 
 | Layer | Tool | Why |
 | --- | --- | --- |

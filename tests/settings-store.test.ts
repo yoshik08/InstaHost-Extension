@@ -18,7 +18,7 @@ import {
   setSetting,
   watchState,
 } from '../src/core/settings/store';
-import { ALL_SETTINGS, COPY_CLEAN_LINK, GHOST_MODE, OLED_THEME, SETTINGS_BY_ID } from '../src/features/catalog';
+import { ALL_SETTINGS, CLEAN_FEED, CONFIRM_ACTIONS, COPY_CLEAN_LINK, DISTRACTIONS, GHOST_BUTTON, GHOST_MODE, SETTINGS_BY_ID, VIDEO_SPEED, VIDEO_CONTROLS, DOWNLOADS, PROFILE_TOOLS, SIMPLIFY, REEL_LIMITS, STORY_TOOLS, CONTENT_FILTERS, DM_TEMPLATES, INSTAGRAM_MENU, START_PAGE, DIRECT_LINKS, EXACT_DATES, FONT, WATCHLIST, PHOTO_VIEWER, FOLLOWER_ANALYSIS, REEL_AUTOSCROLL, CHAT_BACKGROUNDS } from '../src/features/catalog';
 
 beforeEach(() => {
   fakeBrowser.reset();
@@ -34,15 +34,125 @@ describe('settings store', () => {
       [COPY_CLEAN_LINK.enabled]: true,
       [COPY_CLEAN_LINK.inPosts]: true,
       [COPY_CLEAN_LINK.inReels]: true,
-      // Appearance changes are opt-in; their options are ready once the feature is turned on.
-      [OLED_THEME.enabled]: false,
-      [OLED_THEME.fullBlack]: false,
-      [OLED_THEME.extensionPages]: true,
+      // Direct outside links skip Instagram's harmful-site check, so it is opt-in.
+      [DIRECT_LINKS.enabled]: false,
+      [DIRECT_LINKS.stripTracking]: true,
       // Ghost mode is opt-in; once on, it hides every signal it knows unless an option is turned off.
       [GHOST_MODE.enabled]: false,
       [GHOST_MODE.storySeen]: true,
       [GHOST_MODE.dmRead]: true,
       [GHOST_MODE.typing]: true,
+      // Not saving recent searches is a separate choice, off by default.
+      [GHOST_MODE.recentSearch]: false,
+      // The in-page ghost button is on by default, so ghost mode is one click away.
+      [GHOST_BUTTON.enabled]: true,
+      [INSTAGRAM_MENU.enabled]: true,
+      // Start page and Exact dates are opt-in: they change what Instagram shows first and how it reads.
+      [START_PAGE.enabled]: false,
+      [START_PAGE.page]: 1,
+      [EXACT_DATES.enabled]: false,
+      [EXACT_DATES.format]: 1,
+      [EXACT_DATES.keepRecent]: true,
+      [FONT.enabled]: false,
+      [FONT.family]: 1,
+      // Watchlist is opt-in, because it makes requests; once on, the button, the notice and the daily round are on.
+      [WATCHLIST.enabled]: false,
+      [WATCHLIST.button]: true,
+      [WATCHLIST.notice]: true,
+      [WATCHLIST.daily]: true,
+      // Full-size photos adds a button to every post, so it is opt-in.
+      [PHOTO_VIEWER.enabled]: false,
+      // Clean feed and video speed work out of the box; confirmations are opt-in, as upstream.
+      [CLEAN_FEED.enabled]: true,
+      [CLEAN_FEED.sponsored]: true,
+      [CLEAN_FEED.suggestedPosts]: true,
+      [CLEAN_FEED.suggestedAccounts]: true,
+      [CLEAN_FEED.metaAi]: true,
+      [CLEAN_FEED.threads]: false,
+      [CLEAN_FEED.sensitive]: false,
+      [CLEAN_FEED.lives]: false,
+      // Fewer distractions is opt-in; once on, counts and autoplay go, the tray and Explore only if chosen.
+      [DISTRACTIONS.enabled]: false,
+      [DISTRACTIONS.counts]: true,
+      [DISTRACTIONS.autoplay]: true,
+      [DISTRACTIONS.storiesTray]: false,
+      [DISTRACTIONS.exploreGrid]: false,
+      [DISTRACTIONS.homeFeed]: false,
+      [DISTRACTIONS.highlights]: false,
+      // Hidden words and accounts is on but does nothing until a list has entries.
+      [CONTENT_FILTERS.enabled]: true,
+      [CONTENT_FILTERS.words]: true,
+      [CONTENT_FILTERS.accounts]: true,
+      [CONTENT_FILTERS.inReels]: true,
+      [CONTENT_FILTERS.inStories]: true,
+      // Like thresholds start with no limit.
+      [CONTENT_FILTERS.maxLikes]: 0,
+      [CONTENT_FILTERS.minLikes]: 0,
+      // Simplify is opt-in; once on, only the Reels entry goes unless more is chosen.
+      [SIMPLIFY.enabled]: false,
+      [SIMPLIFY.reelsTab]: true,
+      [SIMPLIFY.exploreTab]: false,
+      [SIMPLIFY.createTab]: false,
+      [SIMPLIFY.callButtons]: false,
+      [SIMPLIFY.messagesOnly]: false,
+      [SIMPLIFY.messagesOnlySchedule]: 0,
+      [SIMPLIFY.repostButton]: false,
+      [VIDEO_SPEED.enabled]: true,
+      [VIDEO_SPEED.remember]: true,
+      // Seek bar and picture in picture work out of the box; always-mute is opt-in.
+      [VIDEO_CONTROLS.enabled]: true,
+      [VIDEO_CONTROLS.seekBar]: true,
+      [VIDEO_CONTROLS.pip]: true,
+      [VIDEO_CONTROLS.alwaysMute]: false,
+      [VIDEO_CONTROLS.reelDate]: false,
+      [VIDEO_CONTROLS.reelMusic]: false,
+      [REEL_AUTOSCROLL.enabled]: false,
+      [REEL_AUTOSCROLL.plays]: 1,
+      [REEL_AUTOSCROLL.skipSponsored]: true,
+      // Reel limits are opt-in: 30 minutes on weekdays, the same at weekends, no count limit.
+      [REEL_LIMITS.enabled]: false,
+      [REEL_LIMITS.weekdayMinutes]: 30,
+      [REEL_LIMITS.weekendMinutes]: -1,
+      [REEL_LIMITS.reels]: 0,
+      [REEL_LIMITS.strict]: false,
+      [REEL_LIMITS.timer]: true,
+      [DOWNLOADS.enabled]: true,
+      [DOWNLOADS.inPosts]: true,
+      [DOWNLOADS.inReels]: true,
+      [DOWNLOADS.folder]: true,
+      [DOWNLOADS.history]: true,
+      [DOWNLOADS.audio]: false,
+      [DOWNLOADS.voice]: true,
+      [DOWNLOADS.naming]: 2,
+      [DM_TEMPLATES.enabled]: true,
+      [CHAT_BACKGROUNDS.enabled]: false,
+      [CHAT_BACKGROUNDS.default]: 1,
+      [STORY_TOOLS.enabled]: true,
+      [STORY_TOOLS.copyLink]: true,
+      [STORY_TOOLS.download]: true,
+      [STORY_TOOLS.mentions]: true,
+      [STORY_TOOLS.holdAtEnd]: false,
+      // Profile tools work out of the box; visit history is opt-in.
+      [PROFILE_TOOLS.enabled]: true,
+      [PROFILE_TOOLS.menu]: true,
+      [PROFILE_TOOLS.fullCounts]: true,
+      [PROFILE_TOOLS.visitHistory]: false,
+      [PROFILE_TOOLS.followsYou]: false,
+      [PROFILE_TOOLS.bulk]: true,
+      [PROFILE_TOOLS.gridStats]: false,
+      // Notes show only where you wrote one, so this is on.
+      [PROFILE_TOOLS.notes]: true,
+      // Follower analysis shows its button; nothing is read until the user scans.
+      [FOLLOWER_ANALYSIS.enabled]: true,
+      [CONFIRM_ACTIONS.enabled]: false,
+      [CONFIRM_ACTIONS.likes]: true,
+      [CONFIRM_ACTIONS.storyLikes]: true,
+      [CONFIRM_ACTIONS.follows]: true,
+      [CONFIRM_ACTIONS.unfollows]: true,
+      [CONFIRM_ACTIONS.comments]: false,
+      [CONFIRM_ACTIONS.reposts]: true,
+      [CONFIRM_ACTIONS.calls]: true,
+      [CONFIRM_ACTIONS.requests]: false,
     });
   });
 
@@ -64,7 +174,10 @@ describe('settings store', () => {
     await expect(setSetting(DEFAULT_PROFILE_ID, 'nope.enabled', true)).rejects.toThrow('Unknown setting');
     await expect(
       setSetting(DEFAULT_PROFILE_ID, COPY_CLEAN_LINK.enabled, 'yes' as unknown as boolean),
-    ).rejects.toThrow('Wrong value type');
+    ).rejects.toThrow('Wrong value');
+    // A choice accepts only one of its listed values.
+    await expect(setSetting(DEFAULT_PROFILE_ID, REEL_LIMITS.weekdayMinutes, 31)).rejects.toThrow('Wrong value');
+    await expect(setSetting(DEFAULT_PROFILE_ID, REEL_LIMITS.weekdayMinutes, true)).rejects.toThrow('Wrong value');
     await expect(setSetting('p-missing', COPY_CLEAN_LINK.enabled, false)).rejects.toThrow('Unknown profile');
     expect(await browser.storage.local.get('settings:p-missing')).toEqual({});
   });

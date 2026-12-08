@@ -11,9 +11,9 @@
  * - https://github.com/X2xuyu/Ghostory (README)
  */
 
-export type GhostCategory = 'storySeen' | 'dmRead' | 'typing';
+export type GhostCategory = 'storySeen' | 'dmRead' | 'typing' | 'recentSearch';
 
-export const GHOST_CATEGORIES: readonly GhostCategory[] = ['storySeen', 'dmRead', 'typing'];
+export const GHOST_CATEGORIES: readonly GhostCategory[] = ['storySeen', 'dmRead', 'typing', 'recentSearch'];
 
 /** GraphQL endpoints; a request is matched by its friendly name only on these paths. */
 export const GRAPHQL_PATHS: ReadonlySet<string> = new Set(['/api/graphql', '/graphql/query']);
@@ -26,6 +26,7 @@ export const FRIENDLY_NAMES: Readonly<Record<GhostCategory, readonly string[]>> 
   storySeen: ['PolarisStoriesV3SeenMutation', 'PolarisAPIReelSeenMutation'],
   dmRead: ['useIGDMarkThreadAsReadMutation', 'useIGDMarkThreadAsReadValidationMutation'],
   typing: [],
+  recentSearch: [],
 };
 
 /** REST paths that report activity on their own, by category. */
@@ -33,6 +34,12 @@ export const REST_PATHS: Readonly<Record<GhostCategory, readonly string[]>> = {
   storySeen: ['/api/v1/stories/reel/seen', '/stories/reel/seen'],
   dmRead: [],
   typing: [],
+  /**
+   * Saving a profile, tag or place to "Recent" in the search panel. Not a
+   * signal to other people, but held back by the same mechanism
+   * (search.no-recent). Path modeled on Instagram's private API; unverified.
+   */
+  recentSearch: ['/api/v1/fbsearch/register_recent_search_click/', '/api/v1/fbsearch/register_recent_search_click'],
 };
 
 /**

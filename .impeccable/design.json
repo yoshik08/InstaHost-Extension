@@ -1,0 +1,582 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T08:30:30.275Z",
+  "title": "Design System: InstaHost",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Signal Violet",
+        "canonical": "#8f89ff",
+        "tonalRamp": [
+          "#090426",
+          "#210c61",
+          "#3b2594",
+          "#5548b8",
+          "#736add",
+          "#938efe",
+          "#bbbdff",
+          "#ecedfe"
+        ]
+      },
+      "accent-line": {
+        "role": "primary",
+        "displayName": "Signal Violet Line",
+        "canonical": "rgba(143, 137, 255, 0.55)",
+        "tonalRamp": [
+          "#090426",
+          "#210c61",
+          "#3b2594",
+          "#5548b8",
+          "#736add",
+          "#938efe",
+          "#bbbdff",
+          "#ecedfe"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Focus Lilac",
+        "canonical": "#b3afff",
+        "tonalRamp": [
+          "#0a071d",
+          "#221a4d",
+          "#3c3378",
+          "#59529a",
+          "#7872bd",
+          "#9894e1",
+          "#bfbdf6",
+          "#ededfe"
+        ]
+      },
+      "on-accent": {
+        "role": "neutral",
+        "displayName": "On-Accent Black",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "#000000",
+          "#121214",
+          "#2a2a2e",
+          "#3a3a40",
+          "#5d5d65",
+          "#8d8d96",
+          "#c3c3ca",
+          "#f4f4f6"
+        ]
+      },
+      "black": {
+        "role": "neutral",
+        "displayName": "True Black",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "#000000",
+          "#121214",
+          "#2a2a2e",
+          "#3a3a40",
+          "#5d5d65",
+          "#8d8d96",
+          "#c3c3ca",
+          "#f4f4f6"
+        ]
+      },
+      "hover": {
+        "role": "neutral",
+        "displayName": "Pointer Wash",
+        "canonical": "#121214",
+        "tonalRamp": [
+          "#000000",
+          "#121214",
+          "#2a2a2e",
+          "#3a3a40",
+          "#5d5d65",
+          "#8d8d96",
+          "#c3c3ca",
+          "#f4f4f6"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#2a2a2e",
+        "tonalRamp": [
+          "#000000",
+          "#121214",
+          "#2a2a2e",
+          "#3a3a40",
+          "#5d5d65",
+          "#8d8d96",
+          "#c3c3ca",
+          "#f4f4f6"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Raised Hairline",
+        "canonical": "#3a3a40",
+        "tonalRamp": [
+          "#000000",
+          "#121214",
+          "#2a2a2e",
+          "#3a3a40",
+          "#5d5d65",
+          "#8d8d96",
+          "#c3c3ca",
+          "#f4f4f6"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#8d8d96",
+        "tonalRamp": [
+          "#000000",
+          "#121214",
+          "#2a2a2e",
+          "#3a3a40",
+          "#5d5d65",
+          "#8d8d96",
+          "#c3c3ca",
+          "#f4f4f6"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#f4f4f6",
+        "tonalRamp": [
+          "#000000",
+          "#121214",
+          "#2a2a2e",
+          "#3a3a40",
+          "#5d5d65",
+          "#8d8d96",
+          "#c3c3ca",
+          "#f4f4f6"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Pure White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#121214",
+          "#2a2a2e",
+          "#3a3a40",
+          "#5d5d65",
+          "#8d8d96",
+          "#c3c3ca",
+          "#f4f4f6",
+          "#ffffff"
+        ]
+      },
+      "on-video": {
+        "role": "instagram-material",
+        "displayName": "On-video Pill",
+        "canonical": "rgba(38, 38, 38, 0.8)",
+        "tonalRamp": [
+          "#000000",
+          "#141414",
+          "#262626",
+          "#3d3d3d",
+          "#5c5c5c",
+          "#808080",
+          "#b3b3b3",
+          "#f2f2f2"
+        ]
+      },
+      "on-video-set": {
+        "role": "instagram-material",
+        "displayName": "On-video Pill, Set",
+        "canonical": "rgba(0, 0, 0, 0.85)",
+        "tonalRamp": [
+          "#000000",
+          "#141414",
+          "#262626",
+          "#3d3d3d",
+          "#5c5c5c",
+          "#808080",
+          "#b3b3b3",
+          "#f2f2f2"
+        ]
+      },
+      "warn-bg": {
+        "role": "state",
+        "displayName": "Amber Ground",
+        "canonical": "#1a1408",
+        "tonalRamp": [
+          "#0d0b07",
+          "#282319",
+          "#463f31",
+          "#645d4f",
+          "#847c6d",
+          "#a59d8e",
+          "#c9c3b8",
+          "#f0eeeb"
+        ]
+      },
+      "warn-text": {
+        "role": "state",
+        "displayName": "Paused Amber",
+        "canonical": "#f2c88f",
+        "tonalRamp": [
+          "#130900",
+          "#331f01",
+          "#573901",
+          "#7a551b",
+          "#9c753e",
+          "#bf975f",
+          "#dcbf98",
+          "#f6ede2"
+        ]
+      },
+      "success": {
+        "role": "state",
+        "displayName": "Active Green",
+        "canonical": "#5fd39a",
+        "tonalRamp": [
+          "#000f07",
+          "#012c1a",
+          "#034d30",
+          "#027047",
+          "#099460",
+          "#40b780",
+          "#8dd7af",
+          "#e0f5e8"
+        ]
+      },
+      "danger": {
+        "role": "state",
+        "displayName": "Danger Coral",
+        "canonical": "#ff8a7f",
+        "tonalRamp": [
+          "#1e0101",
+          "#4b0104",
+          "#7a090f",
+          "#9f332e",
+          "#c4554d",
+          "#ea776d",
+          "#ffaba1",
+          "#fee9e6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "proof": {
+        "displayName": "Proof",
+        "purpose": "The held-back total at the head of the ghost panel; the largest type InstaHost draws."
+      },
+      "panel-title": {
+        "displayName": "Panel Title",
+        "purpose": "\"Ghost mode\" at the head of the in-page panel."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Dashboard category headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Dashboard feature titles, the brand name, the popup account handle."
+      },
+      "in-page": {
+        "displayName": "In-page Body",
+        "purpose": "Base of the ghost capsule, panel and confirmation box; capsule label 400 off and 600 on; confirmation question at 600."
+      },
+      "in-page-action": {
+        "displayName": "In-page Action",
+        "purpose": "The confirmation box's Cancel and action buttons."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Popup and dashboard text, the panel status line and proof label; setting labels and the Options disclosure at 600."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Button text, the link button, popup section headings in muted ink, field labels, the \"Always on\" label."
+      },
+      "description": {
+        "displayName": "Description",
+        "purpose": "Plain-language explanation under each setting and the compatibility line, in muted ink."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Context lines, the unverified notice, search status, dashboard nav counts (tabular)."
+      },
+      "status": {
+        "displayName": "Status",
+        "purpose": "Badges, kill-switch and account status lines, dependency notes."
+      },
+      "count": {
+        "displayName": "Count",
+        "purpose": "Held-back counts, always tabular; 15px in panel rows, 11px in the compact capsule."
+      },
+      "on-video": {
+        "displayName": "On-video",
+        "purpose": "The speed button's label, white and tabular on Instagram's on-video pill."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Cleaned URLs, the link preview field and the dashboard key hint only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "hairline-inset",
+        "value": "inset 0 0 0 1px #2a2a2e",
+        "purpose": "In-page outline (signals list, panel, confirmation box, its Cancel) drawn without moving layout."
+      },
+      {
+        "name": "hairline-inset-raised",
+        "value": "inset 0 0 0 1px #3a3a40",
+        "purpose": "Hover outline of the confirmation box's Cancel."
+      },
+      {
+        "name": "ghost-on-outline",
+        "value": "inset 0 0 0 1px rgba(143, 137, 255, 0.55)",
+        "purpose": "Ghost capsule outline while ghost mode is on; off, the capsule has no outline."
+      },
+      {
+        "name": "floating-panel-drop",
+        "value": "inset 0 0 0 1px #2a2a2e, 0 16px 48px rgba(0, 0, 0, 0.8)",
+        "purpose": "The ghost panel: separates it from Instagram's darker-grey grounds such as the story viewer."
+      },
+      {
+        "name": "confirmation-drop",
+        "value": "inset 0 0 0 1px #2a2a2e, 0 16px 40px rgba(0, 0, 0, 0.8)",
+        "purpose": "The confirmation box, which opens over posts and stories."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 2px solid #b3afff; outline-offset: 2px",
+        "purpose": "Focus on every surface, including the in-page shadow roots, the copy-link control and the speed button."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Quick decelerating ease-out for every transition (--ih-ease on the pages, inlined in shadow roots and injected styles)."
+      },
+      {
+        "name": "duration-base",
+        "value": "140ms",
+        "purpose": "Color, border, outline and opacity changes, the page switch thumb, the copy-link dim, the speed button fade, the disclosure chevron (--ih-duration)."
+      },
+      {
+        "name": "duration-confirm",
+        "value": "160ms",
+        "purpose": "Confirmation box rise (4px translate plus fade)."
+      },
+      {
+        "name": "duration-rise",
+        "value": "180ms",
+        "purpose": "Ghost panel rise (6px translate plus fade) and in-page thumb slide."
+      },
+      {
+        "name": "duration-turn",
+        "value": "200ms",
+        "purpose": "Capsule chevron rotation when the panel opens."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0ms",
+        "purpose": "Under prefers-reduced-motion: reduce, the shared duration drops to 0 and in-page animation and transitions are removed."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "dashboard-stack",
+        "value": "760px",
+        "purpose": "At or below: dashboard nav wraps above content, search drops to its own row, list items stack."
+      },
+      {
+        "name": "rail-sidebar",
+        "value": "120px",
+        "purpose": "Measured width of Instagram's sidebar (not a media query): below it the ghost capsule becomes the 48px icon-only stack."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Hairline Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "The default button on every extension page: black, hairline-bordered, ink label; hover steps the line and washes the fill.",
+      "html": "<button class=\"ds-btn\" type=\"button\">Open dashboard <svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M14 4h6v6\"/><path d=\"M20 4l-9 9\"/><path d=\"M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/></svg></button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 16px; border: 1px solid var(--ih-border, #2a2a2e); border-radius: 10px; background: var(--ih-bg, #000000); color: var(--ih-text, #f4f4f6); font: 600 13px/1 var(--ih-font, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif); cursor: pointer; transition: background-color var(--ih-duration, 140ms) var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--ih-duration, 140ms) var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-btn:hover { border-color: var(--ih-border-strong, #3a3a40); background: var(--ih-hover, #121214); } .ds-btn:focus-visible { outline: 2px solid var(--ih-focus, #b3afff); outline-offset: 2px; } .ds-btn svg { width: 18px; height: 18px; flex: none; } @media (prefers-reduced-motion: reduce) { .ds-btn { transition: none !important; animation: none !important; } }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action of a context: an ink slab with black text, white on hover. Disabled, it becomes a hairline outline with muted text, never a faded slab.",
+      "html": "<div class=\"ds-primary-pair\"><button class=\"ds-btn-primary\" type=\"button\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M10 14a4.5 4.5 0 0 0 6.36 0l3.18-3.18a4.5 4.5 0 0 0-6.36-6.36l-1.06 1.06\"/><path d=\"M14 10a4.5 4.5 0 0 0-6.36 0l-3.18 3.18a4.5 4.5 0 0 0 6.36 6.36l1.06-1.06\"/></svg><span>Copy clean link</span></button><button class=\"ds-btn-primary\" type=\"button\" disabled><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M10 14a4.5 4.5 0 0 0 6.36 0l3.18-3.18a4.5 4.5 0 0 0-6.36-6.36l-1.06 1.06\"/><path d=\"M14 10a4.5 4.5 0 0 0-6.36 0l-3.18 3.18a4.5 4.5 0 0 0 6.36 6.36l1.06-1.06\"/></svg><span>Copy clean link</span></button></div>",
+      "css": ".ds-primary-pair { display: flex; flex-wrap: wrap; gap: 12px; padding: 16px; background: #000000; } .ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 16px; border: 1px solid var(--ih-text, #f4f4f6); border-radius: 10px; background: var(--ih-text, #f4f4f6); color: var(--ih-bg, #000000); font: 600 13px/1 var(--ih-font, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif); cursor: pointer; transition: background-color var(--ih-duration, 140ms) var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--ih-duration, 140ms) var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-btn-primary:hover { background: #ffffff; } .ds-btn-primary:focus-visible { outline: 2px solid var(--ih-focus, #b3afff); outline-offset: 2px; } .ds-btn-primary[disabled] { border-color: var(--ih-border, #2a2a2e); background: transparent; color: var(--ih-muted, #8d8d96); cursor: not-allowed; } .ds-btn-primary svg { width: 18px; height: 18px; flex: none; } @media (prefers-reduced-motion: reduce) { .ds-btn-primary { transition: none !important; animation: none !important; } }"
+    },
+    {
+      "name": "Switch",
+      "kind": "input",
+      "refersTo": "switch-on",
+      "description": "One switch on every surface: hairline track with an ink thumb when off, violet track with a black thumb when on, no shadow.",
+      "html": "<div class=\"ds-switch-pair\"><button class=\"ds-switch\" type=\"button\" role=\"switch\" aria-checked=\"true\" aria-label=\"Story views\"><span class=\"ds-switch-thumb\"></span></button><button class=\"ds-switch\" type=\"button\" role=\"switch\" aria-checked=\"false\" aria-label=\"Typing\"><span class=\"ds-switch-thumb\"></span></button></div>",
+      "css": ".ds-switch-pair { display: flex; gap: 16px; padding: 16px; background: #000000; } .ds-switch { position: relative; flex: none; width: 40px; height: 24px; padding: 0; border: 0; border-radius: 999px; background: var(--ih-switch-off, #2a2a2e); cursor: pointer; transition: background-color var(--ih-duration, 140ms) var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-switch-thumb { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--ih-text, #f4f4f6); transition: transform var(--ih-duration, 140ms) var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)), background-color var(--ih-duration, 140ms) var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-switch[aria-checked=\"true\"] { background: var(--ih-accent, #8f89ff); } .ds-switch[aria-checked=\"true\"] .ds-switch-thumb { transform: translateX(16px); background: #000000; } .ds-switch:focus-visible { outline: 2px solid var(--ih-focus, #b3afff); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-switch, .ds-switch-thumb { transition: none !important; animation: none !important; } }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "Feature search in the popup and dashboard: black, hairline, muted icon and placeholder.",
+      "html": "<label class=\"ds-search\"><span class=\"ds-search-label\">Search settings</span><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z\"/><path d=\"M20 20l-4-4\"/></svg><input type=\"search\" placeholder=\"Search settings\" autocomplete=\"off\"></label>",
+      "css": ".ds-search { position: relative; display: flex; align-items: center; width: 320px; } .ds-search-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .ds-search svg { position: absolute; left: 10px; width: 18px; height: 18px; color: var(--ih-muted, #8d8d96); pointer-events: none; } .ds-search input { width: 100%; min-height: 38px; padding: 0 12px 0 36px; border: 1px solid var(--ih-border, #2a2a2e); border-radius: 10px; background: var(--ih-bg, #000000); color: var(--ih-text, #f4f4f6); font: 400 14px/1.45 var(--ih-font, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif); } .ds-search input::placeholder { color: var(--ih-muted, #8d8d96); } .ds-search input:focus-visible { outline: 2px solid var(--ih-focus, #b3afff); outline-offset: 2px; }"
+    },
+    {
+      "name": "Setting Rows",
+      "kind": "custom",
+      "refersTo": "setting-row",
+      "description": "The working unit of every surface: a list of rows split by hairlines, label and plain-language description left, switch (or \"Always on\") right.",
+      "html": "<ul class=\"ds-rows\"><li class=\"ds-row\"><div class=\"ds-row-text\"><span class=\"ds-row-label\">Hide story views</span><span class=\"ds-row-desc\">Do not send the signal that adds you to a story's viewer list.</span></div><button class=\"ds-row-switch\" type=\"button\" role=\"switch\" aria-checked=\"true\" aria-label=\"Hide story views\"><span class=\"ds-row-switch-thumb\"></span></button></li><li class=\"ds-row\"><div class=\"ds-row-text\"><span class=\"ds-row-label\">Hide typing</span><span class=\"ds-row-desc\">Do not send the signal that shows others you are typing a message.</span><span class=\"ds-row-dep\">Needs ghost mode</span></div><button class=\"ds-row-switch\" type=\"button\" role=\"switch\" aria-checked=\"false\" aria-label=\"Hide typing\"><span class=\"ds-row-switch-thumb\"></span></button></li><li class=\"ds-row\"><div class=\"ds-row-text\"><span class=\"ds-row-label\">OLED dark</span><span class=\"ds-row-desc\">While Instagram is in dark mode, its dark grey backgrounds turn pure black.</span></div><span class=\"ds-always-on\">Always on</span></li></ul>",
+      "css": ".ds-rows { list-style: none; margin: 0; padding: 0 24px; width: 520px; border: 1px solid var(--ih-border, #2a2a2e); border-radius: 14px; background: var(--ih-bg, #000000); color: var(--ih-text, #f4f4f6); font: 400 14px/1.45 var(--ih-font, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif); } .ds-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 12px 0; } .ds-row + .ds-row { border-top: 1px solid var(--ih-border, #2a2a2e); } .ds-row-text { display: grid; gap: 2px; min-width: 0; } .ds-row-label { font-weight: 600; } .ds-row-desc { color: var(--ih-muted, #8d8d96); font-size: 13px; } .ds-row-dep { color: var(--ih-warn-text, #f2c88f); font-size: 12px; font-weight: 600; } .ds-always-on { flex: none; color: var(--ih-muted, #8d8d96); font-size: 13px; font-weight: 600; } .ds-row-switch { position: relative; flex: none; width: 40px; height: 24px; padding: 0; border: 0; border-radius: 999px; background: var(--ih-switch-off, #2a2a2e); cursor: pointer; transition: background-color var(--ih-duration, 140ms) var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-row-switch-thumb { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--ih-text, #f4f4f6); transition: transform var(--ih-duration, 140ms) var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)), background-color var(--ih-duration, 140ms) var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-row-switch[aria-checked=\"true\"] { background: var(--ih-accent, #8f89ff); } .ds-row-switch[aria-checked=\"true\"] .ds-row-switch-thumb { transform: translateX(16px); background: #000000; } .ds-row-switch:focus-visible { outline: 2px solid var(--ih-focus, #b3afff); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-row-switch, .ds-row-switch-thumb { transition: none !important; animation: none !important; } }"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Feasibility and verification beside a dashboard feature: hairline pill, muted semibold text, black ground. The \"Editing\" marker is the same pill in ink. No badge is tinted.",
+      "html": "<ul class=\"ds-badges\" aria-label=\"Compatibility\"><li class=\"ds-badge\">Browser equivalent</li><li class=\"ds-badge\">Chrome: tested on sample pages, live check pending</li><li class=\"ds-badge ds-badge-marker\">Editing</li></ul>",
+      "css": ".ds-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 16px; list-style: none; background: #000000; } .ds-badge { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border: 1px solid var(--ih-border, #2a2a2e); border-radius: 999px; background: var(--ih-bg, #000000); color: var(--ih-muted, #8d8d96); font: 600 12px/1.45 var(--ih-font, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif); white-space: nowrap; } .ds-badge-marker { color: var(--ih-text, #f4f4f6); }"
+    },
+    {
+      "name": "Dashboard Nav",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Sticky category list in the dashboard: regular ink links, pointer wash on hover, tabular muted counts at the right edge.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Categories\"><ul><li><a href=\"#links\">Links and sharing<span class=\"ds-nav-count\">1</span></a></li><li><a href=\"#privacy\">Privacy<span class=\"ds-nav-count\">2</span></a></li><li><a href=\"#filtering\">Content filtering<span class=\"ds-nav-count\">1</span></a></li><li><a href=\"#video\">Video and reels<span class=\"ds-nav-count\">1</span></a></li><li><a href=\"#profiles\">Profiles and accounts</a></li></ul></nav>",
+      "css": ".ds-nav { width: 220px; background: var(--ih-bg, #000000); font: 400 14px/1.45 var(--ih-font, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif); } .ds-nav ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; } .ds-nav a { display: flex; justify-content: space-between; padding: 8px 12px; border-radius: 6px; color: var(--ih-text, #f4f4f6); font-weight: 400; text-decoration: none; } .ds-nav a:hover { background: var(--ih-hover, #121214); } .ds-nav a:focus-visible { outline: 2px solid var(--ih-focus, #b3afff); outline-offset: 2px; } .ds-nav-count { color: var(--ih-muted, #8d8d96); font-size: 12px; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Ghost Capsule",
+      "kind": "custom",
+      "refersTo": "ghost-dock",
+      "description": "Signature: the ghost button embedded in Instagram's sidebar, off (no outline, regular label, like one of Instagram's rows) and on (violet line, violet ghost, semibold label, held total).",
+      "html": "<div class=\"ds-docks\"><div class=\"ds-dock\"><button class=\"ds-dock-ghost\" type=\"button\" aria-pressed=\"false\" aria-label=\"Ghost mode\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M5 20.5V11a7 7 0 0 1 14 0v9.5l-2.33-1.6-2.34 1.6L12 18.9l-2.33 1.6-2.34-1.6z\"/><path d=\"M9.5 11v.01\"/><path d=\"M14.5 11v.01\"/></svg><span class=\"ds-dock-label\" aria-hidden=\"true\">Ghost mode</span><span class=\"ds-dock-count\" aria-hidden=\"true\"></span></button><span class=\"ds-dock-divider\" aria-hidden=\"true\"></span><button class=\"ds-dock-more\" type=\"button\" aria-expanded=\"false\" aria-label=\"Ghost mode options\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M6 15l6-6 6 6\"/></svg></button></div><div class=\"ds-dock\" data-on><button class=\"ds-dock-ghost\" type=\"button\" aria-pressed=\"true\" aria-label=\"Ghost mode\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M5 20.5V11a7 7 0 0 1 14 0v9.5l-2.33-1.6-2.34 1.6L12 18.9l-2.33 1.6-2.34-1.6z\"/><path d=\"M9.5 11v.01\"/><path d=\"M14.5 11v.01\"/></svg><span class=\"ds-dock-label\" aria-hidden=\"true\">Ghost on</span><span class=\"ds-dock-count\" aria-hidden=\"true\">6</span></button><span class=\"ds-dock-divider\" aria-hidden=\"true\"></span><button class=\"ds-dock-more\" type=\"button\" aria-expanded=\"false\" aria-label=\"Ghost mode options\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M6 15l6-6 6 6\"/></svg></button></div></div>",
+      "css": ".ds-docks { display: grid; gap: 12px; padding: 16px; background: #000000; } .ds-dock { display: flex; align-items: stretch; width: 218px; height: 48px; border-radius: 12px; background: #000000; color: var(--ih-text, #f4f4f6); font: 400 15px/1.35 var(--ih-font, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif); transition: box-shadow 140ms var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-dock button { margin: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; } .ds-dock button:focus-visible { outline: 2px solid var(--ih-focus, #b3afff); outline-offset: 2px; } .ds-dock-ghost { flex: 1; display: flex; align-items: center; gap: 14px; min-width: 0; padding: 0 12px; border-radius: 12px 0 0 12px; text-align: left; transition: background-color 140ms var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-dock-ghost svg { flex: none; transition: color 140ms var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-dock-label { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-dock-count { margin-left: auto; min-width: 2ch; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; } .ds-dock-divider { flex: none; width: 1px; margin: 10px 0; background: var(--ih-border, #2a2a2e); } .ds-dock-more { display: grid; place-items: center; width: 40px; border-radius: 0 12px 12px 0; color: var(--ih-muted, #8d8d96) !important; transition: background-color 140ms var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-dock-more svg { transition: transform 200ms var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-dock-ghost:hover, .ds-dock-more:hover { background: var(--ih-hover, #121214); } .ds-dock-more:hover { color: var(--ih-text, #f4f4f6) !important; } .ds-dock[data-on] { box-shadow: inset 0 0 0 1px rgba(143, 137, 255, 0.55); } .ds-dock[data-on] .ds-dock-label { font-weight: 600; } .ds-dock[data-on] .ds-dock-ghost svg { color: var(--ih-accent, #8f89ff); } .ds-dock[data-on] .ds-dock-divider { background: rgba(143, 137, 255, 0.55); } @media (prefers-reduced-motion: reduce) { .ds-dock, .ds-dock * { transition: none !important; animation: none !important; } }"
+    },
+    {
+      "name": "Ghost Panel",
+      "kind": "card",
+      "refersTo": "ghost-panel",
+      "description": "Signature: proof beside every switch. Title and master switch, the 40px tabular total held back on this tab, one status line, a hairline list of signals each with its held count, and the unverified notice.",
+      "html": "<section class=\"ds-panel\" aria-labelledby=\"ds-panel-title\"><div class=\"ds-panel-head\"><h2 id=\"ds-panel-title\">Ghost mode</h2><button class=\"ds-panel-switch\" type=\"button\" role=\"switch\" aria-checked=\"true\" aria-label=\"Ghost mode\"><span class=\"ds-panel-switch-thumb\"></span></button></div><p class=\"ds-proof\"><span class=\"ds-total\">6</span><span class=\"ds-total-label\">held back on this tab</span></p><p class=\"ds-panel-status\" role=\"status\">Holding back story views, read receipts and typing.</p><ul class=\"ds-signals\" aria-label=\"Signals\"><li class=\"ds-signal\" data-held><span>Story views</span><span class=\"ds-held\">4</span><button class=\"ds-panel-switch\" type=\"button\" role=\"switch\" aria-checked=\"true\" aria-label=\"Story views\"><span class=\"ds-panel-switch-thumb\"></span></button></li><li class=\"ds-signal\" data-held><span>Read receipts</span><span class=\"ds-held\">1</span><button class=\"ds-panel-switch\" type=\"button\" role=\"switch\" aria-checked=\"true\" aria-label=\"Read receipts\"><span class=\"ds-panel-switch-thumb\"></span></button></li><li class=\"ds-signal\" data-held><span>Typing</span><span class=\"ds-held\">1</span><button class=\"ds-panel-switch\" type=\"button\" role=\"switch\" aria-checked=\"true\" aria-label=\"Typing\"><span class=\"ds-panel-switch-thumb\"></span></button></li></ul><p class=\"ds-panel-notice\">Not yet verified on Instagram. Check with a second account before relying on it.</p></section>",
+      "css": ".ds-panel { width: 340px; padding: 20px; border-radius: 16px; background: #000000; box-shadow: inset 0 0 0 1px var(--ih-border, #2a2a2e), 0 16px 48px rgba(0, 0, 0, 0.8); color: var(--ih-text, #f4f4f6); font: 400 15px/1.35 var(--ih-font, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif); animation: ds-rise 180ms var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)); } @keyframes ds-rise { from { opacity: 0; transform: translateY(6px); } } .ds-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .ds-panel h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; } .ds-proof { display: flex; align-items: baseline; gap: 10px; margin: 14px 0 2px; } .ds-total { font-size: 40px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; } .ds-total-label { color: var(--ih-muted, #8d8d96); font-size: 14px; } .ds-panel-status { margin: 8px 0 16px; color: var(--ih-muted, #8d8d96); font-size: 14px; text-wrap: pretty; } .ds-signals { list-style: none; margin: 0; padding: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--ih-border, #2a2a2e); } .ds-signal { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 14px; min-height: 52px; padding: 0 14px; } .ds-signal + .ds-signal { border-top: 1px solid var(--ih-border, #2a2a2e); } .ds-held { min-width: 3ch; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; color: var(--ih-muted, #8d8d96); } .ds-signal[data-held] .ds-held { color: var(--ih-text, #f4f4f6); } .ds-signal[data-held] .ds-held::after { content: \" held\"; font-size: 13px; font-weight: 400; color: var(--ih-muted, #8d8d96); } .ds-panel-notice { margin: 14px 0 0; font-size: 12px; line-height: 1.45; color: var(--ih-muted, #8d8d96); } .ds-panel-switch { position: relative; flex: none; width: 40px; height: 24px; padding: 0; border: 0; border-radius: 999px; background: var(--ih-switch-off, #2a2a2e); cursor: pointer; transition: background-color var(--ih-duration, 140ms) var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-panel-switch-thumb { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--ih-text, #f4f4f6); transition: transform 180ms var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)), background-color 180ms var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-panel-switch[aria-checked=\"true\"] { background: var(--ih-accent, #8f89ff); } .ds-panel-switch[aria-checked=\"true\"] .ds-panel-switch-thumb { transform: translateX(16px); background: #000000; } .ds-panel-switch:focus-visible { outline: 2px solid var(--ih-focus, #b3afff); outline-offset: 2px; } .ds-panel-switch { border-radius: 12px; } .ds-panel-switch[disabled] { opacity: 0.4; cursor: not-allowed; } @media (prefers-reduced-motion: reduce) { .ds-panel, .ds-panel * { transition: none !important; animation: none !important; } }"
+    },
+    {
+      "name": "Confirmation Box",
+      "kind": "card",
+      "refersTo": "confirm-box",
+      "description": "Signature: the question that appears beside a pressed Like, Follow, Unfollow or Post. Hairline box with a black drop, hairline Cancel, ink action named by its verb; focus starts on Cancel.",
+      "html": "<div class=\"ds-ask\" role=\"alertdialog\" aria-labelledby=\"ds-ask-q\"><p id=\"ds-ask-q\">Like this post?</p><div class=\"ds-ask-row\"><button class=\"ds-ask-cancel\" type=\"button\">Cancel</button><button class=\"ds-ask-confirm\" type=\"button\">Like</button></div></div>",
+      "css": ".ds-ask { display: grid; gap: 12px; min-width: 220px; max-width: 280px; padding: 14px; border-radius: 14px; background: #000000; box-shadow: inset 0 0 0 1px var(--ih-border, #2a2a2e), 0 16px 40px rgba(0, 0, 0, 0.8); color: var(--ih-text, #f4f4f6); font: 400 15px/1.35 var(--ih-font, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif); animation: ds-ask-rise 160ms var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)); } @keyframes ds-ask-rise { from { opacity: 0; transform: translateY(4px); } } .ds-ask p { margin: 0; font-weight: 600; } .ds-ask-row { display: flex; justify-content: flex-end; gap: 8px; } .ds-ask button { height: 34px; padding: 0 14px; border: 0; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer; } .ds-ask-cancel { background: transparent; color: var(--ih-text, #f4f4f6); box-shadow: inset 0 0 0 1px var(--ih-border, #2a2a2e); } .ds-ask-cancel:hover { background: var(--ih-hover, #121214); box-shadow: inset 0 0 0 1px var(--ih-border-strong, #3a3a40); } .ds-ask-confirm { background: var(--ih-text, #f4f4f6); color: #000000; } .ds-ask-confirm:hover { background: #ffffff; } .ds-ask button:focus-visible { outline: 2px solid var(--ih-focus, #b3afff); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-ask { transition: none !important; animation: none !important; } }"
+    },
+    {
+      "name": "Video Speed Button",
+      "kind": "custom",
+      "refersTo": "video-speed",
+      "description": "Injected onto Instagram's videos: Instagram's own translucent on-video pill, left of the audio control. At 1x it appears only on hover or focus (left frame: hover it); once changed it stays shown on a deeper ground (right frame). The frames and the round audio control are stand-ins for Instagram's.",
+      "html": "<div class=\"ds-videos\"><div class=\"ds-video\"><button class=\"ds-speed\" type=\"button\" aria-label=\"Playback speed 1×. Change speed\">1×</button><span class=\"ds-audio\" aria-hidden=\"true\"></span></div><div class=\"ds-video\"><button class=\"ds-speed\" type=\"button\" data-changed aria-label=\"Playback speed 1.25×. Change speed\">1.25×</button><span class=\"ds-audio\" aria-hidden=\"true\"></span></div></div>",
+      "css": ".ds-videos { display: flex; gap: 16px; padding: 16px; background: #000000; } .ds-video { position: relative; width: 180px; height: 240px; border-radius: 4px; background: linear-gradient(160deg, #2b2b2b, #161616); } .ds-audio { position: absolute; right: 12px; bottom: 12px; width: 28px; height: 28px; border-radius: 50%; background: rgba(38, 38, 38, 0.8); } .ds-speed { position: absolute; right: 48px; bottom: 12px; min-width: 28px; height: 28px; padding: 0 8px; border: 0; border-radius: 14px; background: rgba(38, 38, 38, 0.8); color: #ffffff; font: 600 12px/28px var(--ih-font, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif); font-variant-numeric: tabular-nums; cursor: pointer; opacity: 0; transition: opacity 140ms var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-video:hover > .ds-speed, .ds-speed:focus-visible, .ds-speed[data-changed] { opacity: 0.9; } .ds-speed:hover { opacity: 1; } .ds-speed:focus-visible { opacity: 1; outline: 2px solid var(--ih-focus, #b3afff); outline-offset: 2px; } .ds-speed[data-changed] { background: rgba(0, 0, 0, 0.85); } @media (prefers-reduced-motion: reduce) { .ds-speed { transition: none !important; animation: none !important; } }"
+    },
+    {
+      "name": "Copy-link Control",
+      "kind": "custom",
+      "refersTo": "copy-link-control",
+      "description": "Injected into Instagram's own action row: no fill, no border, Instagram's icon color through currentColor, hover dims like Instagram's icons. The row color here is a stand-in for Instagram's.",
+      "html": "<div class=\"ds-ig-row\"><button class=\"ds-control\" type=\"button\" aria-label=\"Copy clean link\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M10 14a4.5 4.5 0 0 0 6.36 0l3.18-3.18a4.5 4.5 0 0 0-6.36-6.36l-1.06 1.06\"/><path d=\"M14 10a4.5 4.5 0 0 0-6.36 0l-3.18 3.18a4.5 4.5 0 0 0 6.36 6.36l1.06-1.06\"/></svg></button></div>",
+      "css": ".ds-ig-row { display: flex; justify-content: flex-end; padding: 4px 8px; color: #f4f4f6; background: #000000; } .ds-control { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 8px; border-radius: 10px; color: inherit; cursor: pointer; transition: opacity 140ms var(--ih-ease, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-control:hover { opacity: 0.6; } .ds-control:focus-visible { outline: 2px solid var(--ih-focus, #b3afff); outline-offset: 2px; } .ds-control svg { width: 24px; height: 24px; flex: none; } @media (prefers-reduced-motion: reduce) { .ds-control { transition: none !important; animation: none !important; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Proof Beside Every Switch",
+    "overview": "InstaHost lives inside someone else's interface. Its own surfaces (the ghost button and panel embedded in Instagram, the confirmation box, the toolbar popup, the settings dashboard) are one calm neutral scale on true black: quiet enough to sit among Instagram's own controls, exact enough to be trusted. The signature is evidence. The ghost panel leads with the number it actually held back on this tab, and every privacy switch stands beside its own count, set in tabular numerals, so the interface shows what it did instead of promising what it does.\n\nBlack is the ground on every InstaHost surface, menus and panels included (Full OLED). Depth is drawn, not filled: hairlines at two strengths separate rows, outline groups and edge floating objects, and the only fills at rest are switch tracks, the one Ink-filled main action and state colors. One violet accent carries one meaning, \"this is on\", and the focus ring is its lighter sibling; everything else is ink or muted ink. Type is the platform's system sans at two weights, so the in-page button reads as one of Instagram's own and the popup and dashboard speak in the same voice. Controls placed onto Instagram's own content (the copy-link icon in a post's action row, the speed button on a video) take Instagram's material rather than InstaHost's. Density is moderate: lists of rows, a plain-language explanation under every label, controls aligned to the right edge.\n\nThis world replaces InstaHost's earlier light theme and dark violet theme; neither is authority any more. It refuses the dark-settings-panel default of filled grey cards and a neon accent, and it refuses decorative glass.",
+    "keyCharacteristics": [
+      "True black (#000000) on every InstaHost surface; nothing is grey at rest.",
+      "Hairline depth: #2a2a2e for structure, #3a3a40 for hover and raised edges.",
+      "One accent, one meaning: violet marks \"on\", the active ghost state and focus.",
+      "The main action is an Ink slab with black text; everything else is outlined or bare.",
+      "System sans at regular and semibold only; tabular numerals for every count.",
+      "Groups are hairline-bordered lists, never filled cards.",
+      "Motion is short and decelerating (140 to 200ms on one curve) and switches off under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The True Black Rule",
+        "body": "Every InstaHost surface rests on #000000, menus, panels and the confirmation box included. Nothing is grey at rest: #121214 exists only under the pointer, and the amber ground only behind a warning.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Signal Rule",
+        "body": "Violet means \"on\". It fills on switches, marks the active ghost state, and (as Focus Lilac) rings the focused control; the text-selection highlight and the skip link, which exists only while focused, are the inherited exceptions. If something is violet and is neither on nor focused, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Native Material Rule",
+        "body": "A control InstaHost places onto Instagram's own content wears Instagram's material, not InstaHost's: in an action row it takes Instagram's icon color through currentColor and dims on hover; on a video it is Instagram's translucent dark pill with white text. These are the only non-black grounds InstaHost draws at rest, and only on Instagram's content.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Weights Rule",
+        "body": "Regular (400) and semibold (600), nothing else, on every surface. Emphasis is a weight step or a move from muted ink to ink; in the ghost capsule the step from 400 to 600 is itself the \"on\" signal.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Proof Rule",
+        "body": "Every count sets `font-variant-numeric: tabular-nums`, so a number never shifts as it changes: the proof total, the capsule and row counts, the dashboard nav counts, the speed label.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "No uppercase labels and no letter-spaced eyebrows. A popup section heading is sentence case, 13px semibold muted ink, carried by weight.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Depth Rule",
+        "body": "Depth is a line, not a fill. To separate two things, draw #2a2a2e between them; to lift one on hover, step its line to #3a3a40. Never lift a surface by lightening it.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Quiet Off Rule",
+        "body": "Off, an in-page control is drawn like Instagram's own: no outline, regular weight. Turning it on is what adds the violet line and the semibold step, so the state reads at a glance without a badge.",
+        "section": "components"
+      },
+      {
+        "name": "The As-If-Nothing-Happened Rule",
+        "body": "Hidden content leaves no trace: no placeholder, no \"hidden by InstaHost\" stub, no collapsed bar, no count. Turning the feature off brings every item back in place.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do rest every InstaHost surface on #000000, including menus, panels, inputs, setting groups and the confirmation box.",
+      "Do separate with a 1px #2a2a2e hairline and step it to #3a3a40 on hover; draw in-page outlines as `inset 0 0 0 1px` box-shadows.",
+      "Do reserve #8f89ff for switches that are on and the active ghost state, and #b3afff for the 2px focus ring at 2px offset.",
+      "Do put the number beside the switch: a control that holds something back shows how many it held on this tab, in tabular numerals.",
+      "Do give each context one main action as an Ink (#f4f4f6) slab with black text, and turn it into a hairline outline with Muted Ink text when it is unavailable.",
+      "Do set type in the system stack at 400 and 600; carry hierarchy with size, weight and the step from #8d8d96 to #f4f4f6.",
+      "Do dress controls placed on Instagram's content in Instagram's material: currentColor and a hover dim in its action rows, its translucent dark pill (rgba(38, 38, 38, 0.8)) with white text on its videos.",
+      "Do draw an off in-page control without an outline at regular weight, and let \"on\" add the violet line and the semibold step.",
+      "Do start focus on Cancel in any confirmation, and name the action on the confirming button.",
+      "Do draw icons and chevrons as SVG on a 24px grid with 2px round strokes, including the chevrons of selects and disclosures.",
+      "Do keep transitions between 140 and 200ms on cubic-bezier(0.16, 1, 0.3, 1), and turn them off under `prefers-reduced-motion`."
+    ],
+    "donts": [
+      "Don't fill an InstaHost surface, card or group with grey; #121214 is a hover wash, never a resting background.",
+      "Don't use violet for links, badges, brand tiles or action-button fills; violet means on.",
+      "Don't fade a disabled main action to half opacity; it becomes an outline.",
+      "Don't use uppercase or letter-spaced eyebrow labels; headings are sentence case.",
+      "Don't add a third font weight.",
+      "Don't lift a surface with a shadow; the ghost panel and the confirmation box, which float over Instagram's content, are the only exceptions, and their drop is black.",
+      "Don't draw a locked or greyed switch for a feature that cannot be turned off; say \"Always on\".",
+      "Don't leave a placeholder where hidden content was.",
+      "Don't add decorative glass or backdrop blur.",
+      "Don't give in-page UI a web font or a brand color; it sits among Instagram's controls in the system font and the shared neutral scale.",
+      "Don't bring back the retired light theme or the dark violet palette (#4b44d6)."
+    ]
+  }
+}

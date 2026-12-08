@@ -4,6 +4,7 @@
  * substring, or within a small edit distance that grows with word length.
  */
 import { FEATURES } from '../features/catalog';
+import { NOT_OFFERED, type NotOffered } from '../features/not-offered';
 import type { FeatureMeta, SettingDefinition } from './settings/types';
 
 export interface WeightedText {
@@ -121,5 +122,14 @@ export function searchSettings(
     { text: (setting.keywords ?? []).join(' '), weight: 2 },
     { text: (feature.keywords ?? []).join(' '), weight: 1.5 },
     { text: setting.description, weight: 1 },
+  ]);
+}
+
+/** Behaviors InstaHost does not offer, so a search for them gets an answer instead of nothing. */
+export function searchNotOffered(query: string, items: readonly NotOffered[] = NOT_OFFERED): SearchHit<NotOffered>[] {
+  return fuzzySearch(query, items, (item) => [
+    { text: item.name, weight: 3 },
+    { text: item.keywords.join(' '), weight: 2 },
+    { text: item.reason, weight: 0.5 },
   ]);
 }

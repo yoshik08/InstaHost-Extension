@@ -43,12 +43,11 @@ p {
   white-space: nowrap;
 }
 
+/* A small section heading in the popup: sentence case, carried by weight, not by caps. */
 .ih-eyebrow {
   color: var(--ih-muted);
-  font-size: var(--ih-text-xs);
+  font-size: var(--ih-text-sm);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .ih-muted {
@@ -69,19 +68,20 @@ p {
   color: var(--ih-text);
   font: 600 var(--ih-text-sm) / 1 var(--ih-font);
   cursor: pointer;
-  transition: background-color var(--ih-duration) ease, border-color var(--ih-duration) ease;
+  transition: background-color var(--ih-duration) var(--ih-ease), border-color var(--ih-duration) var(--ih-ease);
 }
 .ih-btn:hover {
-  border-color: var(--ih-muted);
+  border-color: var(--ih-border-strong);
+  background: var(--ih-hover);
 }
 .ih-btn-primary {
-  border-color: var(--ih-accent);
-  background: var(--ih-accent);
-  color: var(--ih-accent-text);
+  border-color: var(--ih-text);
+  background: var(--ih-text);
+  color: var(--ih-bg);
 }
 .ih-btn-primary:hover {
-  border-color: var(--ih-accent);
-  filter: brightness(1.08);
+  border-color: var(--ih-text);
+  background: #ffffff;
 }
 .ih-btn[disabled] {
   cursor: not-allowed;
@@ -105,7 +105,7 @@ p {
   border-radius: 999px;
   background: var(--ih-switch-off);
   cursor: pointer;
-  transition: background-color var(--ih-duration) ease;
+  transition: background-color var(--ih-duration) var(--ih-ease);
 }
 .ih-switch-thumb {
   position: absolute;
@@ -114,15 +114,15 @@ p {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
-  transition: transform var(--ih-duration) ease;
+  background: var(--ih-text);
+  transition: transform var(--ih-duration) var(--ih-ease), background-color var(--ih-duration) var(--ih-ease);
 }
 .ih-switch[aria-checked='true'] {
   background: var(--ih-accent);
 }
 .ih-switch[aria-checked='true'] .ih-switch-thumb {
   transform: translateX(16px);
+  background: var(--ih-bg);
 }
 .ih-switch[aria-disabled='true'] {
   cursor: not-allowed;
@@ -180,7 +180,7 @@ p {
   font-weight: 600;
 }
 .ih-kill-status {
-  color: var(--ih-success);
+  color: var(--ih-muted);
   font-size: var(--ih-text-xs);
   font-weight: 600;
 }
@@ -194,7 +194,7 @@ p {
   display: flex;
   align-items: center;
 }
-.ih-search svg {
+.ih-search > svg {
   position: absolute;
   left: 10px;
   width: 18px;
@@ -215,6 +215,37 @@ p {
 .ih-search input::placeholder {
   color: var(--ih-muted);
 }
+.ih-search-clearable input {
+  padding-right: 38px;
+}
+.ih-search-clearable input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.ih-search-clear {
+  position: absolute;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ih-radius-sm);
+  background: transparent;
+  color: var(--ih-muted);
+  cursor: pointer;
+}
+.ih-search-clear:hover {
+  background: var(--ih-hover);
+  color: var(--ih-text);
+}
+.ih-row-link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  text-underline-offset: 3px;
+}
 
 /* Badges */
 .ih-badge {
@@ -231,16 +262,9 @@ p {
   white-space: nowrap;
 }
 .ih-badge-accent {
-  border-color: transparent;
-  background: var(--ih-accent-soft);
-  color: var(--ih-accent);
+  color: var(--ih-text);
 }
 
-@media (prefers-color-scheme: dark) {
-  .ih-switch-thumb {
-    background: #f4f4f8;
-  }
-}
 
 /* Danger buttons: solid for the confirming action, quiet for the one that asks */
 .ih-btn-danger {
@@ -259,16 +283,20 @@ p {
   border-color: var(--ih-danger);
 }
 
-/* A button that reads as a link */
+/* A button that reads as a link. At least 24px tall, the WCAG 2.5.8 target size. */
 .ih-link-btn {
   justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ih-accent);
+  color: var(--ih-text);
   font: 600 var(--ih-text-sm) / var(--ih-leading) var(--ih-font);
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-color: var(--ih-border-strong);
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 
@@ -316,4 +344,64 @@ p {
 
 .ih-small {
   font-size: var(--ih-text-xs);
+}
+
+.ih-link-btn:hover {
+  text-decoration-color: var(--ih-text);
+}
+
+/* Selects: the drawn chevron, not the operating system's. */
+.ih-select {
+  appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238d8d96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+.ih-select option {
+  background: var(--ih-bg);
+  color: var(--ih-text);
+}
+
+/* Scrollbars in the palette. */
+* {
+  scrollbar-color: var(--ih-border-strong) transparent;
+}
+
+/* A disabled primary action is a quiet outline, never a grey slab. */
+.ih-btn-primary[disabled] {
+  border-color: var(--ih-border);
+  background: transparent;
+  color: var(--ih-muted);
+  opacity: 1;
+}
+
+/* App lock on InstaHost's pages (src/ui/lock-gate.ts). */
+.ih-lock-gate {
+  display: grid;
+  gap: var(--ih-space-3);
+  width: min(360px, calc(100% - 2 * var(--ih-space-5)));
+  margin: 12vh auto var(--ih-space-6);
+  padding: var(--ih-space-5);
+  border: 1px solid var(--ih-border);
+  border-radius: var(--ih-radius-lg);
+  background: var(--ih-bg);
+}
+.ih-lock-gate[hidden] {
+  display: none;
+}
+.ih-lock-gate h1 {
+  margin: 0;
+  font-size: var(--ih-text-xl);
+  font-weight: 600;
+}
+.ih-lock-gate p {
+  margin: 0;
+}
+.ih-lock-gate label {
+  font-size: var(--ih-text-sm);
+  font-weight: 600;
+}
+.ih-lock-message:empty {
+  display: none;
 }

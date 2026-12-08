@@ -5,3 +5,6 @@ web-ext.config.ts
 *.log
 .DS_Store
 Thumbs.db
+
+# Impeccable craft-bar references downloaded from its catalog (third-party images, local only)
+.impeccable/reference/

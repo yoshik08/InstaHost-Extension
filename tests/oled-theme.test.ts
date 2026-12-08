@@ -3,11 +3,10 @@ import { FeatureHost } from '../src/core/feature-host';
 import { getLiveScopeCount } from '../src/core/scope';
 import { resolveValues } from '../src/core/settings/resolve';
 import type { ExtensionState } from '../src/core/settings/types';
-import { ALL_SETTINGS, FEATURES, OLED_THEME } from '../src/features/catalog';
+import { ALL_SETTINGS, FEATURES, GHOST_BUTTON, OLED_THEME } from '../src/features/catalog';
 import { OLED_ATTR, oledStyles } from '../src/features/oled-theme';
 import { ELEVATED_LIFT, luminance, parseCssColor, planOled } from '../src/features/oled-theme/plan';
 import { FEATURE_MODULES } from '../src/features/runtime';
-import { applyPageTheme, PAGE_OLED_ATTR } from '../src/ui/theme';
 import { feedPage, feedPost, THEME_FIXTURE_CSS } from './fixtures/instagram';
 
 const reader = (vars: Record<string, string>) => (name: string) => vars[name] ?? '';
@@ -95,7 +94,7 @@ describe('OLED dark on a page', () => {
     killSwitch,
     profileId: 'default',
     account: 'fixture.user',
-    values: resolveValues({ [OLED_THEME.enabled]: true, ...overrides }, ALL_SETTINGS),
+    values: resolveValues({ [GHOST_BUTTON.enabled]: false, ...overrides }, ALL_SETTINGS),
   });
   const variable = (name: string) => getComputedStyle(root).getPropertyValue(name).trim();
   const themeStyle = () => document.head.querySelector<HTMLStyleElement>(`style[data-instahost="${OLED_THEME.id}"]`);
@@ -116,28 +115,23 @@ describe('OLED dark on a page', () => {
     document.head.innerHTML = '';
   });
 
-  it('is off by default', () => {
-    host.apply({ ...state(), values: resolveValues({}, ALL_SETTINGS) });
-    expect(host.status(OLED_THEME.id)).toBe('stopped');
-    expect(root.hasAttribute(OLED_ATTR)).toBe(false);
+  it('is always on, with no setting of its own', () => {
+    host.apply({ ...state(), values: resolveValues({ [GHOST_BUTTON.enabled]: false }, ALL_SETTINGS) });
+    expect(host.status(OLED_THEME.id)).toBe('running');
+    expect(root.hasAttribute(OLED_ATTR)).toBe(true);
+    expect(ALL_SETTINGS.some((s) => s.featureId === OLED_THEME.id)).toBe(false);
   });
 
-  it('turns Instagram’s dark surfaces black and keeps menus a shade lighter', () => {
+  it('turns Instagram’s dark surfaces black, menus and dialogs included (Full OLED)', () => {
     host.apply(state());
-    expect(root.hasAttribute(OLED_ATTR)).toBe(true);
     expect(variable('--ig-secondary-background')).toBe('0, 0, 0');
     expect(variable('--ig-banner-background')).toBe('0, 0, 0');
     expect(variable('--card-background')).toBe('rgb(0, 0, 0)');
-    expect(variable('--ig-elevated-background')).toBe(`${ELEVATED_LIFT}, ${ELEVATED_LIFT}, ${ELEVATED_LIFT}`);
+    expect(variable('--ig-elevated-background')).toBe('0, 0, 0');
     // Left alone: text, a light surface and a translucent one.
     expect(variable('--ig-primary-text')).toBe('245, 245, 245');
     expect(variable('--surface-background')).toBe('#e4e6eb');
     expect(variable('--popover-background')).toBe('rgba(38, 38, 38, 0.9)');
-  });
-
-  it('Full OLED makes menus and dialogs black', () => {
-    host.apply(state({ [OLED_THEME.fullBlack]: true }));
-    expect(variable('--ig-elevated-background')).toBe('0, 0, 0');
   });
 
   it('follows Instagram switching between light and dark without a reload', async () => {
@@ -157,15 +151,38 @@ describe('OLED dark on a page', () => {
     expect(themeStyle()?.textContent).toBe('');
   });
 
-  it('turning it off restores Instagram’s colors and stops watching the page', async () => {
+  it('does not re-evaluate (and flicker) when Instagram changes unrelated inline styles', async () => {
     host.apply(state());
-    host.apply(state({ [OLED_THEME.enabled]: false }));
+    expect(root.hasAttribute(OLED_ATTR)).toBe(true);
+    // Each evaluation takes the theme's attribute off to read Instagram's own colors, which restarts
+    // Instagram's color transitions: count those removals.
+    const removeAttribute = vi.spyOn(root, 'removeAttribute');
+    const removals = () => removeAttribute.mock.calls.filter(([name]) => name === OLED_ATTR).length;
+    for (let i = 0; i < 5; i++) {
+      // As attribute writes: happy-dom does not report CSSOM style changes as mutations, browsers do.
+      document.body.setAttribute('style', i % 2 ? '' : 'overflow: hidden;');
+      root.setAttribute('style', i % 2 ? 'scroll-behavior: auto;' : 'scroll-behavior: smooth;');
+      await settle();
+    }
+    expect(removals()).toBe(0);
+    expect(root.hasAttribute(OLED_ATTR)).toBe(true);
+
+    // A custom property set inline is a theme input: it is read again.
+    root.setAttribute('style', '--ig-secondary-background: 30, 30, 30;');
+    await settle();
+    expect(removals()).toBe(1);
+    expect(variable('--ig-secondary-background')).toBe('0, 0, 0');
+    root.removeAttribute('style');
+    document.body.removeAttribute('style');
+  });
+
+  it('stopping it restores Instagram’s colors and stops watching the page', async () => {
+    host.apply(state());
+    host.stopAll();
     expect(root.hasAttribute(OLED_ATTR)).toBe(false);
     expect(themeStyle()).toBeNull();
     expect(variable('--ig-secondary-background')).toBe('18, 18, 18');
-    // Only Copy clean link (on by default) still holds a scope.
-    expect(host.status('copyCleanLink')).toBe('running');
-    expect(getLiveScopeCount()).toBe(baselineScopes + 1);
+    expect(getLiveScopeCount()).toBe(baselineScopes);
 
     root.className = '';
     root.className = '__fb-dark-mode';
@@ -197,25 +214,5 @@ describe('OLED dark on a page', () => {
     host.apply(state());
     expect(host.status('copyCleanLink')).toBe('running');
     expect(document.querySelectorAll('[data-instahost-control="copy-clean-link"]')).toHaveLength(1);
-  });
-});
-
-describe('OLED dark for InstaHost’s own pages', () => {
-  const page = (values: Record<string, boolean>): ExtensionState => ({
-    killSwitch: false,
-    profileId: 'default',
-    account: null,
-    values: resolveValues(values, ALL_SETTINGS),
-  });
-
-  afterEach(() => document.documentElement.removeAttribute(PAGE_OLED_ATTR));
-
-  it('applies only while the feature and its option are on', () => {
-    applyPageTheme(document, page({ [OLED_THEME.enabled]: true }));
-    expect(document.documentElement.hasAttribute(PAGE_OLED_ATTR)).toBe(true);
-    applyPageTheme(document, page({ [OLED_THEME.enabled]: true, [OLED_THEME.extensionPages]: false }));
-    expect(document.documentElement.hasAttribute(PAGE_OLED_ATTR)).toBe(false);
-    applyPageTheme(document, page({ [OLED_THEME.enabled]: false, [OLED_THEME.extensionPages]: true }));
-    expect(document.documentElement.hasAttribute(PAGE_OLED_ATTR)).toBe(false);
   });
 });

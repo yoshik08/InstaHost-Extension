@@ -8,6 +8,7 @@ import {
   findActionRow,
   findUnits,
   isReelsRoute,
+  markRail,
   resolveMediaRef,
   unitForControl,
   type MediaUnit,
@@ -16,7 +17,7 @@ import { canonicalUrl } from '../../instagram/urls';
 import { INJECTED_CONTROL_STYLES } from '../../ui/control-styles';
 import { createIcon } from '../../ui/icons';
 import { COPY_CLEAN_LINK } from '../catalog';
-import { writeClipboardText } from './clipboard';
+import { writeClipboardText } from '../../ui/clipboard';
 
 export const CONTROL_NAME = 'copy-clean-link';
 const CONTROL_SELECTOR = `[data-instahost-control="${CONTROL_NAME}"]`;
@@ -100,6 +101,7 @@ function startCopyCleanLink(ctx: FeatureContext): void {
       const control = createControl(doc);
       if (placement.after) placement.after.after(control);
       else placement.row.append(control);
+      markRail(control, placement.row, win);
       return;
     }
     if (unit.surface === 'post') {

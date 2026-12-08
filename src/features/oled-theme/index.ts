@@ -30,9 +30,10 @@ export function oledStyles(plan: OledPlan): string {
 }
 
 function startOledTheme(ctx: FeatureContext): void {
-  const { doc, win, scope, values, nav } = ctx;
+  const { doc, win, scope, nav } = ctx;
   const root = doc.documentElement;
-  const fullBlack = values[OLED_THEME.fullBlack] === true;
+  // Always Full OLED: menus and dialogs black too (user direction, 2026-12-07).
+  const fullBlack = true;
 
   const style = doc.createElement('style');
   style.setAttribute('data-instahost', OLED_THEME.id);
@@ -41,8 +42,26 @@ function startOledTheme(ctx: FeatureContext): void {
   scope.add(() => root.removeAttribute(OLED_ATTR));
 
   let warned = false;
-  const evaluate = () => {
+  /**
+   * What decides the theme: the classes and inline custom properties of <html>
+   * and <body>, and the system color scheme. Instagram also changes inline
+   * styles for unrelated reasons (overflow while a dialog is open, and so on);
+   * those must not re-evaluate, because evaluating briefly removes this
+   * theme's attribute and forces a style read, which restarts Instagram's
+   * color transitions and makes the page flicker.
+   */
+  const inputs = () => {
+    const custom = (el: HTMLElement | null) =>
+      el ? Array.from(el.style).filter((name) => name.startsWith('--')).map((name) => `${name}:${el.style.getPropertyValue(name)}`).join(';') : '';
+    return [root.className, doc.body?.className ?? '', custom(root), custom(doc.body), win.matchMedia?.('(prefers-color-scheme: dark)').matches ?? ''].join('|');
+  };
+  let lastInputs: string | null = null;
+  /** `force`: on navigation and at start, when Instagram may have loaded new stylesheets with the same classes. */
+  const evaluate = (force = false) => {
     if (scope.disposed) return;
+    const current = inputs();
+    if (current === lastInputs && !force) return;
+    lastInputs = current;
     // Read Instagram's own values, not the ones this theme sets.
     root.removeAttribute(OLED_ATTR);
     // <body> sees variables declared on <html> or <body>; <html> is the fallback for engines without inheritance.
@@ -65,17 +84,17 @@ function startOledTheme(ctx: FeatureContext): void {
 
   // Instagram switches appearance by changing classes on <html> or <body>; this theme's own attribute is not watched.
   const Observer = (win as Window & typeof globalThis).MutationObserver ?? globalThis.MutationObserver;
-  const observer = new Observer(evaluate);
+  const observer = new Observer(() => evaluate());
   for (const target of [root, doc.body]) {
     if (target) observer.observe(target, { attributes: true, attributeFilter: ['class', 'style'] });
   }
   scope.add(() => observer.disconnect());
 
   const scheme = win.matchMedia?.('(prefers-color-scheme: dark)');
-  if (scheme) scope.listen(scheme, 'change', evaluate);
-  scope.add(nav.subscribe(evaluate));
+  if (scheme) scope.listen(scheme, 'change', () => evaluate());
+  scope.add(nav.subscribe(() => evaluate(true)));
 
-  evaluate();
+  evaluate(true);
 }
 
 export const oledThemeModule: FeatureModule = {

@@ -17,11 +17,12 @@ export const INJECTED_CONTROL_STYLES = `
   border-radius: 10px;
   color: inherit;
   cursor: pointer;
-  font: 500 13px/1 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  transition: opacity 120ms ease;
+  font: 600 13px/1 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  transition: opacity 140ms cubic-bezier(0.16, 1, 0.3, 1);
 }
+.ih-control[data-rail='column'] { display: flex; margin: 4px auto; }
 .ih-control:hover { opacity: 0.6; }
-.ih-control:focus-visible { outline: 2px solid #4b44d6; outline-offset: 2px; }
+.ih-control:focus-visible { outline: 2px solid #b3afff; outline-offset: 2px; }
 .ih-control svg { display: none; width: 24px; height: 24px; flex: none; }
 .ih-control[data-state='idle'] svg[data-icon='link'],
 .ih-control[data-state='copied'] svg[data-icon='check'],

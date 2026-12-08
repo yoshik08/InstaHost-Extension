@@ -14,12 +14,14 @@ describe('searchSettings', () => {
     expect(ids('reals')).toContain('copyCleanLink.inReels');
   });
 
-  it('finds OLED dark by its name, synonyms and typos', () => {
-    expect(ids('oled')[0]).toBe('oledTheme.enabled');
-    expect(ids('amoled')).toContain('oledTheme.enabled');
-    expect(ids('black menus')[0]).toBe('oledTheme.fullBlack');
-    expect(ids('olde')).toContain('oledTheme.enabled');
-    expect(ids('dark mode')).toContain('oledTheme.enabled');
+  it('finds the clean feed, video speed and confirmation settings by plain words and typos', () => {
+    expect(ids('ads')).toContain('cleanFeed.sponsored');
+    expect(ids('sponsord')).toContain('cleanFeed.sponsored');
+    expect(ids('meta ai')[0]).toBe('cleanFeed.metaAi');
+    expect(ids('speed')).toContain('videoSpeed.enabled');
+    expect(ids('2x')).toContain('videoSpeed.enabled');
+    expect(ids('confirm unfollow')[0]).toBe('confirmActions.unfollows');
+    expect(ids('double tap')).toContain('confirmActions.likes');
   });
 
   it('finds ghost mode by its name, synonyms and typos', () => {
@@ -35,7 +37,9 @@ describe('searchSettings', () => {
   });
 
   it('ranks the most specific option first', () => {
-    expect(ids('reels button')[0]).toBe('copyCleanLink.inReels');
+    // Several options are reels buttons (copy link, download, audio); any of them beats a master switch.
+    expect(['copyCleanLink.inReels', 'downloads.inReels', 'downloads.audio']).toContain(ids('reels button')[0]);
+    expect(ids('clean link reels')[0]).toBe('copyCleanLink.inReels');
     expect(ids('feed posts')[0]).toBe('copyCleanLink.inPosts');
   });
 

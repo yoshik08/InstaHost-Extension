@@ -14,7 +14,9 @@ import { storage } from 'wxt/utils/storage';
 import { ALL_SETTINGS, SETTINGS_BY_ID } from '../../features/catalog';
 import * as dir from '../accounts/directory';
 import { DEFAULT_PROFILE_ID, type Directory } from '../accounts/directory';
-import { resolveValues } from './resolve';
+import { LIST_NAMES, mergeDirectory, type BackupData } from './backup';
+import { listKey } from './lists';
+import { isValidValue, resolveValues } from './resolve';
 import type { ExtensionState, SettingValue } from './types';
 
 export { DEFAULT_PROFILE_ID };
@@ -112,8 +114,8 @@ export function setKillSwitch(paused: boolean): Promise<void> {
 export function setSetting(profileId: string, id: string, value: SettingValue): Promise<void> {
   const def = SETTINGS_BY_ID.get(id);
   if (!def) return Promise.reject(new Error(`Unknown setting: ${id}`));
-  if (typeof value !== typeof def.default) {
-    return Promise.reject(new Error(`Wrong value type for ${id}`));
+  if (!isValidValue(def, value)) {
+    return Promise.reject(new Error(`Wrong value for ${id}`));
   }
   return enqueue(async () => {
     if (!dir.hasProfile(await loadDirectory(), profileId)) throw new Error('Unknown profile');
@@ -166,7 +168,13 @@ export function renameProfile(id: string, name: string): Promise<Directory> {
 export function deleteProfile(id: string): Promise<void> {
   if (id === DEFAULT_PROFILE_ID) return Promise.reject(new Error('The default profile cannot be deleted'));
   return updateDirectory((d) => dir.removeProfile(d, id)).then(() =>
-    enqueue(() => storage.removeItem(settingsKey(id))),
+    enqueue(async () => {
+      await storage.removeItem(settingsKey(id));
+      // Lists that belong to the profile (src/core/settings/lists.ts).
+      const all = await browser.storage.local.get(null);
+      const lists = Object.keys(all).filter((key) => key.startsWith(`list:${id}:`));
+      if (lists.length > 0) await browser.storage.local.remove(lists);
+    }),
   );
 }
 
@@ -236,4 +244,57 @@ export function watchState(
       browser.storage.onChanged.removeListener(onChanged);
     },
   };
+}
+
+/** Everything a settings backup holds: profiles, links and each profile's changed values. */
+export async function exportSettings(): Promise<BackupData> {
+  const directory = await loadDirectory();
+  const settings: BackupData['settings'] = {};
+  for (const profile of directory.profiles) {
+    const stored = await storage.getItem<StoredValues>(settingsKey(profile.id));
+    if (stored && Object.keys(stored).length > 0) settings[profile.id] = { ...stored };
+  }
+  const lists: NonNullable<BackupData['lists']> = {};
+  for (const profile of directory.profiles) {
+    for (const name of LIST_NAMES) {
+      const items = await storage.getItem<string[]>(listKey(profile.id, name));
+      if (Array.isArray(items) && items.length > 0) (lists[profile.id] ??= {})[name] = [...items];
+    }
+  }
+  const data: BackupData = { directory: { profiles: directory.profiles, accounts: directory.accounts }, settings };
+  if (Object.keys(lists).length > 0) data.lists = lists;
+  return data;
+}
+
+/** Merge a validated backup (readBackupFile) into this browser's settings. */
+export function importSettings(data: BackupData): Promise<void> {
+  return enqueue(async () => {
+    const merged = mergeDirectory(await loadDirectory(), data.directory);
+    await directoryItem.setValue(toStored(merged));
+    for (const [profileId, values] of Object.entries(data.settings)) {
+      if (!dir.hasProfile(merged, profileId)) continue;
+      await storage.setItem(settingsKey(profileId), { ...values });
+    }
+    for (const [profileId, lists] of Object.entries(data.lists ?? {})) {
+      if (!dir.hasProfile(merged, profileId)) continue;
+      for (const [name, items] of Object.entries(lists)) {
+        if (items && items.length > 0) await storage.setItem(listKey(profileId, name as (typeof LIST_NAMES)[number]), [...items]);
+      }
+    }
+  });
+}
+
+/** Apply several settings to one profile at once (presets). Values are validated like setSetting's. */
+export function setSettings(profileId: string, values: Readonly<Record<string, SettingValue>>, reset = false): Promise<void> {
+  for (const [id, value] of Object.entries(values)) {
+    const def = SETTINGS_BY_ID.get(id);
+    if (!def || !isValidValue(def, value)) return Promise.reject(new Error(`Wrong value for ${id}`));
+  }
+  return enqueue(async () => {
+    if (!dir.hasProfile(await loadDirectory(), profileId)) throw new Error('Unknown profile');
+    const key = settingsKey(profileId);
+    const stored = reset ? {} : { ...(await storage.getItem<StoredValues>(key)) };
+    Object.assign(stored, values);
+    await storage.setItem(key, stored);
+  });
 }

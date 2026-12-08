@@ -7,7 +7,7 @@
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { ContentRuntime } from '../core/content-runtime';
-import { isStatusRequest, type TabStatus } from '../core/messages';
+import { isDiagnosticsRequest, isStatusRequest, type TabStatus } from '../core/messages';
 import { FEATURES } from '../features/catalog';
 import { ghostStatus } from '../features/ghost-mode';
 import { FEATURE_MODULES } from '../features/runtime';
@@ -24,6 +24,8 @@ export default defineContentScript({
       if (isStatusRequest(message)) {
         const status: TabStatus = { ...runtime.describeAccount(), ghost: ghostStatus(document) };
         sendResponse(status);
+      } else if (isDiagnosticsRequest(message)) {
+        sendResponse(runtime.diagnosticsReport());
       }
       return undefined;
     };

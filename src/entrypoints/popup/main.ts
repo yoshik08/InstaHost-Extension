@@ -7,19 +7,23 @@ import { accountView, handle } from '../../core/accounts/view';
 import { isTabStatus, STATUS_REQUEST, type StatusRequest, type TabGhostStatus } from '../../core/messages';
 import { isSettingActive } from '../../core/settings/resolve';
 import { FEATURES_BY_ID, GHOST_MODE, SETTINGS_BY_ID } from '../../features/catalog';
-import { searchSettings } from '../../core/search';
+import { searchNotOffered, searchSettings } from '../../core/search';
+import { openTarget, type OpenTarget } from '../../instagram/urls';
+import { installLockGate } from '../../ui/lock-gate';
+import { lockNow, watchLock } from '../../core/app-lock';
+import { NOT_OFFERED_KIND_TEXT } from '../../features/not-offered';
 import { linkAccount, watchState } from '../../core/settings/store';
 import type { ExtensionState } from '../../core/settings/types';
-import { writeClipboardText } from '../../features/copy-clean-link/clipboard';
+import { writeClipboardText } from '../../ui/clipboard';
 import {
   QUICK_ACTION_TEXT,
   quickActionState,
   type QuickActionState,
 } from '../../features/copy-clean-link/quick-action';
-import { createKillSwitch, createSettingRow, type RowHandle } from '../../ui/components';
+import { favoritesItem, normalizeFavorites } from '../../core/settings/quick';
+import { createKillSwitch, createSearchField, createSettingRow, type RowHandle } from '../../ui/components';
 import { h } from '../../ui/dom';
 import { createIcon } from '../../ui/icons';
-import { applyPageTheme } from '../../ui/theme';
 
 const INSTAGRAM_ORIGIN = 'https://www.instagram.com/*';
 const MAX_RESULTS = 6;
@@ -42,7 +46,7 @@ const showError = (message: string) => {
   errorLine.hidden = false;
 };
 
-const killSwitch = createKillSwitch({ onError: showError });
+const killSwitch = createKillSwitch({ compact: true, onError: showError });
 
 /* Account and settings profile */
 const accountName = h('span', { class: 'ih-account-name' });
@@ -126,7 +130,7 @@ const searchInput = h('input', {
   attrs: {
     id: 'popup-search',
     type: 'search',
-    placeholder: 'Search settings',
+    placeholder: 'Search settings or paste a link',
     autocomplete: 'off',
     spellcheck: 'false',
     'aria-describedby': 'popup-search-status',
@@ -137,11 +141,30 @@ const searchStatus = h('p', {
   attrs: { id: 'popup-search-status', role: 'status' },
 });
 const results = h('div', { class: 'ih-results' });
+const browse = h('div', { class: 'ih-popup-browse' });
+
+const openGallery = h(
+  'button',
+  { class: 'ih-btn ih-footer-btn', attrs: { type: 'button' } },
+  createIcon(document, 'image', 18),
+  h('span', { text: 'Gallery' }),
+);
+openGallery.addEventListener('click', () => {
+  void browser.tabs
+    .create({ url: browser.runtime.getURL('/gallery.html') })
+    .then(() => window.close())
+    .catch(() => showError("Couldn't open the gallery."));
+});
+
+// App lock: one click to lock, shown only when a passcode is set.
+const lockButton = h('button', { class: 'ih-btn ih-footer-btn ih-footer-wide', text: 'Lock Instagram now', attrs: { type: 'button', hidden: '' } });
+lockButton.addEventListener('click', () => void lockNow().catch(() => showError("Couldn't lock.")));
+watchLock((_locked, config) => (lockButton.hidden = !config));
 
 const openDashboard = h(
   'button',
-  { class: 'ih-btn ih-footer-btn', attrs: { type: 'button' } },
-  h('span', { text: 'Open dashboard' }),
+  { class: 'ih-btn ih-btn-primary ih-footer-btn', attrs: { type: 'button' } },
+  h('span', { text: 'All settings' }),
   createIcon(document, 'external', 18),
 );
 
@@ -155,22 +178,88 @@ function renderQuickAction(): void {
   qaNote.textContent = quickAction.kind === 'ready' ? quickAction.url : QUICK_ACTION_TEXT[quickAction.kind];
 }
 
+/** A link or @username typed or pasted into the search, to open on Instagram. */
+let target: OpenTarget | null = null;
+
+function openTargetNow(): void {
+  if (!target) return;
+  void browser.tabs
+    .create({ url: target.url })
+    .then(() => window.close())
+    .catch(() => showError("Couldn't open it."));
+}
+
+function targetRow(found: OpenTarget): HTMLElement {
+  const open = h('button', { class: 'ih-btn ih-btn-primary', text: 'Open', attrs: { type: 'button', 'aria-label': `Open ${found.label} on Instagram` } });
+  open.addEventListener('click', openTargetNow);
+  return h(
+    'div',
+    { class: 'ih-row ih-open-target', attrs: { 'data-open-target': found.url } },
+    h(
+      'div',
+      { class: 'ih-row-text' },
+      h('span', { class: 'ih-row-label', text: `Open ${found.label}` }),
+      h('span', { class: 'ih-row-context ih-qa-url', text: found.url.replace('https://www.', '') }),
+    ),
+    open,
+  );
+}
+
 function renderSearch(): void {
-  const query = searchInput.value;
-  if (!query.trim()) {
+  const query = searchInput.value.trim();
+  target = openTarget(query);
+  browse.hidden = query.length > 0;
+  if (!query) {
     resultRows = [];
     results.replaceChildren();
-    searchStatus.textContent = 'Try “tracking”, “reels” or “link”.';
+    searchStatus.textContent = 'Paste an Instagram link or enter an @username to open it.';
     return;
   }
-  const hits = searchSettings(query).slice(0, MAX_RESULTS);
+  if (target) {
+    resultRows = [];
+    results.replaceChildren(targetRow(target));
+    searchStatus.textContent = `Press Enter to open ${target.label} on Instagram, without tracking parameters.`;
+    return;
+  }
+  const matches = searchSettings(query);
+  const hits = matches.slice(0, MAX_RESULTS);
   resultRows = hits.map((hit) => createSettingRow(hit.item.setting, hit.item.feature, { showFeature: true, onError: showError }));
   if (state) for (const row of resultRows) row.update(state);
-  results.replaceChildren(...resultRows.map((row) => row.element));
+  // With no setting found, say why a well-known behavior is missing instead of nothing.
+  const declined = hits.length === 0 ? searchNotOffered(query).slice(0, 1) : [];
+  results.replaceChildren(
+    ...resultRows.map((row) => row.element),
+    ...declined.map((hit) =>
+      h(
+        'div',
+        { class: 'ih-row ih-not-offered', attrs: { 'data-not-offered': hit.item.id } },
+        h(
+          'div',
+          { class: 'ih-row-text' },
+          h('span', { class: 'ih-row-label', text: hit.item.name }),
+          h('span', { class: 'ih-row-context', text: NOT_OFFERED_KIND_TEXT[hit.item.kind] }),
+          h('p', { class: 'ih-row-desc', text: hit.item.reason }),
+        ),
+      ),
+    ),
+  );
+  if (matches.length > hits.length) {
+    const all = h('button', { class: 'ih-link-btn ih-result-more', text: `See all ${matches.length} in settings`, attrs: { type: 'button' } });
+    all.addEventListener('click', () => {
+      const url = new URL(browser.runtime.getURL('/options.html'));
+      url.searchParams.set('q', query);
+      void browser.tabs.create({ url: url.href }).then(() => window.close()).catch(() => showError("Couldn't open settings."));
+    });
+    results.append(all);
+  }
   searchStatus.textContent =
     hits.length === 0
-      ? `No settings match “${query.trim()}”.`
-      : `${hits.length} setting${hits.length === 1 ? '' : 's'} found.`;
+      ? declined.length
+        ? `No settings match “${query.trim()}”. It is not offered; see why below.`
+        : `No settings match “${query.trim()}”.`
+      : matches.length > hits.length
+        ? `Showing ${hits.length} of ${matches.length} matching settings.`
+        : `${hits.length} setting${hits.length === 1 ? '' : 's'} found.`;
 }
 
 async function readActiveTab(): Promise<void> {
@@ -206,9 +295,27 @@ async function askTabStatus(): Promise<void> {
   }
 }
 
+/* Favorite features: their main switches, starred in the dashboard */
+let favoriteRows: RowHandle[] = [];
+const favoritesList = h('div');
+const favoritesBox = h('div', { class: 'ih-qa-favorites', attrs: { hidden: '' } }, h('h3', { class: 'ih-eyebrow', text: 'Favorites' }), favoritesList);
+const renderFavorites = (ids: readonly string[]) => {
+  favoriteRows = ids
+    .map((id) => FEATURES_BY_ID.get(id))
+    // Ghost mode already has its row above.
+    .filter((f) => f !== undefined && !f.alwaysOn && f.id !== GHOST_MODE.id)
+    .map((f) => createSettingRow(SETTINGS_BY_ID.get(f!.masterSetting)!, f!, { onError: showError }));
+  favoritesList.replaceChildren(...favoriteRows.map((row) => row.element));
+  favoritesBox.hidden = favoriteRows.length === 0;
+  if (state) for (const row of favoriteRows) row.update(state);
+};
+void favoritesItem.getValue().then((value) => renderFavorites(normalizeFavorites(value)));
+favoritesItem.watch((value) => renderFavorites(normalizeFavorites(value)));
+
 /* Ghost mode quick switch */
 const ghostRow = createSettingRow(SETTINGS_BY_ID.get(GHOST_MODE.enabled)!, FEATURES_BY_ID.get(GHOST_MODE.id)!, {
   onError: showError,
+  description: 'Hold back story views, read receipts and typing signals. Choose which ones in settings.',
 });
 const ghostNote = h('p', { class: 'ih-qa-note', attrs: { 'aria-live': 'polite' } });
 
@@ -216,6 +323,7 @@ const SIGNAL_TEXT = {
   storySeen: ['story view', 'story views'],
   dmRead: ['read receipt', 'read receipts'],
   typing: ['typing signal', 'typing signals'],
+  recentSearch: ['recent search', 'recent searches'],
 } as const;
 
 function renderGhost(): void {
@@ -261,19 +369,35 @@ grantButton.addEventListener('click', () => {
 
 searchInput.addEventListener('input', renderSearch);
 searchInput.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && searchInput.value) {
+  if (event.key === 'Enter' && target) {
     event.preventDefault();
-    searchInput.value = '';
-    renderSearch();
+    openTargetNow();
   }
 });
 
 openDashboard.addEventListener('click', () => {
-  void browser.runtime.openOptionsPage().then(() => window.close());
+  void browser.runtime.openOptionsPage().then(() => window.close()).catch(() => showError("Couldn't open settings."));
 });
 
 const app = document.getElementById('app');
 if (app) {
+  installLockGate({ content: app, what: 'InstaHost' });
+  browse.append(
+    h('section', { class: 'ih-popup-section', attrs: { 'aria-labelledby': 'qa-title' } },
+      h('h2', { class: 'ih-eyebrow', text: 'Quick actions', attrs: { id: 'qa-title' } }),
+      h('div', { class: 'ih-qa-copy' }, copyButton, qaNote, grantButton),
+      h('div', { class: 'ih-qa-ghost' }, ghostRow.element, ghostNote),
+      favoritesBox,
+    ),
+    h('section', { class: 'ih-popup-section ih-account', attrs: { 'aria-labelledby': 'account-title' } },
+      h('h2', { class: 'ih-eyebrow', text: 'Instagram account', attrs: { id: 'account-title' } }),
+      h('p', { class: 'ih-account-line' }, accountName, accountSource),
+      accountHint,
+      profileField,
+      accountStatus,
+      manageProfiles,
+    ),
+  );
   app.append(
     h(
       'header',
@@ -286,41 +410,11 @@ if (app) {
       ),
       killSwitch.element,
     ),
-    h(
-      'section',
-      { class: 'ih-popup-section ih-account', attrs: { 'aria-labelledby': 'account-title' } },
-      h('h2', { class: 'ih-eyebrow', text: 'Instagram account', attrs: { id: 'account-title' } }),
-      h('p', { class: 'ih-account-line' }, accountName, accountSource),
-      accountHint,
-      profileField,
-      accountStatus,
-      manageProfiles,
-    ),
-    h(
-      'section',
-      { class: 'ih-popup-section', attrs: { 'aria-labelledby': 'qa-title' } },
-      h('h2', { class: 'ih-eyebrow', text: 'Quick actions', attrs: { id: 'qa-title' } }),
-      copyButton,
-      qaNote,
-      grantButton,
-      h('div', { class: 'ih-qa-ghost' }, ghostRow.element, ghostNote),
-    ),
-    h(
-      'section',
-      { class: 'ih-popup-section', attrs: { 'aria-labelledby': 'search-title' } },
-      h('h2', { class: 'ih-eyebrow', text: 'Find a setting', attrs: { id: 'search-title' } }),
-      h(
-        'label',
-        { class: 'ih-search', attrs: { for: 'popup-search' } },
-        createIcon(document, 'search', 18),
-        h('span', { class: 'ih-sr-only', text: 'Search settings' }),
-        searchInput,
-      ),
-      searchStatus,
-      results,
-    ),
+    h('section', { class: 'ih-popup-section ih-popup-search', attrs: { 'aria-label': 'Find a setting or open Instagram' } },
+      createSearchField(searchInput, 'Settings search'), searchStatus, results),
+    browse,
     errorLine,
-    h('footer', { class: 'ih-popup-footer' }, openDashboard),
+    h('footer', { class: 'ih-popup-footer' }, openGallery, openDashboard, lockButton),
   );
 }
 
@@ -333,12 +427,12 @@ void readActiveTab().then(() => {
     (snapshot) => {
       state = snapshot.state;
       directory = snapshot.directory;
-      applyPageTheme(document, state);
       killSwitch.update(state);
       for (const row of resultRows) row.update(state);
       renderAccount();
       renderQuickAction();
       renderGhost();
+      for (const row of favoriteRows) row.update(snapshot.state);
       // The tab applies the change on its own; ask it again shortly for what it now does.
       window.clearTimeout(statusTimer);
       statusTimer = window.setTimeout(() => {

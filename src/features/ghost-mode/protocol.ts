@@ -11,7 +11,7 @@ import { GHOST_CATEGORIES, type GhostCategory } from '../../instagram/signals';
 
 export type GhostConfig = Readonly<Record<GhostCategory, boolean>>;
 
-export const GHOST_OFF: GhostConfig = { storySeen: false, dmRead: false, typing: false };
+export const GHOST_OFF: GhostConfig = { storySeen: false, dmRead: false, typing: false, recentSearch: false };
 
 /** Isolated → page: the config to apply, or `null` while the account's settings are not known yet. */
 export const CONFIG_EVENT = 'instahost:ghost-config';
@@ -38,7 +38,7 @@ export function parseConfig(detail: unknown): GhostConfig | null | undefined {
   if (typeof value !== 'object') return undefined;
   const record = value as Record<string, unknown>;
   if (!GHOST_CATEGORIES.every((c) => typeof record[c] === 'boolean')) return undefined;
-  return { storySeen: record.storySeen === true, dmRead: record.dmRead === true, typing: record.typing === true };
+  return { storySeen: record.storySeen === true, dmRead: record.dmRead === true, typing: record.typing === true, recentSearch: record.recentSearch === true };
 }
 
 export function isGhostCategory(value: unknown): value is GhostCategory {

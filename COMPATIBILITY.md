@@ -64,6 +64,269 @@ Ghost mode: **browser equivalent** for story views and typing, **partial support
 - **What it does not hide.** Your active status, live viewing, likes, replies and reactions are separate signals, not covered yet. Instagram may also infer activity in other ways, for example from media requests or its own server-side records. Ghost mode changes what this browser sends; it is not a guarantee of what others can see.
 - **Not offered:** RyukGram's button modes and manual mark-as-seen with an allow-list (`stories.manual-seen`, `dm.manual-seen`) are not implemented yet.
 
+- **Recent searches** (option, off by default): holds back the request that saves an opened search result to Instagram's Recent list. The request name is modeled; if Instagram saves recent searches another way, entries still appear. Searches saved before stay until cleared in Instagram's search panel.
+
+### Clean feed
+
+Clean feed (`filter.clean-feed`): **partial support**, verified on synthetic pages only.
+
+- **English labels.** Sponsored and suggested posts and suggestion blocks are recognized by the labels Instagram prints on them ("Sponsored", "Suggested for you", "Suggested posts"). With another interface language nothing is hidden. Add the translated labels to `CLEAN_FEED` in `src/instagram/selectors.ts` to extend it.
+- **Only whole labels count.** An element whose entire text is the label is a match; a caption that mentions the word is not. If Instagram renders the label together with other text in one element, the post is not hidden.
+- **Feed and side column only.** Ads inside stories, reels, Explore and shopping, survey cards, Facebook cards and "Try free AI creation tools" units are separate rows, not done yet.
+- **Reversible.** Turning it off brings every item back without a reload, which PRD check 6 requires.
+
+### Fewer distractions
+
+Fewer distractions (`filter.distractions`): **partial support**, verified on synthetic pages only.
+
+- **Only what this browser shows.** Hiding counts does not hide your own counts from anyone else, and Instagram still records views and plays. This is not a privacy setting.
+- **English labels for counts and stories.** Counts are found next to the Like, Comment, Share and Repost icons by their English accessible labels. Story items are found by `/stories/` links or the label "Story by …". With another interface language the counts beside icons and a label-only tray stay visible. Add the translated labels to `DISTRACTIONS` in `src/instagram/selectors.ts` to extend it.
+- **Comment counts stay** in "View all N comments" links. Hiding the link would remove the way to open the comments, and InstaHost does not rewrite Instagram's text.
+- **Autoplay covers feed videos only.** Reels and stories are made to play on their own and are left alone. A video that starts within 1.5 s of a click or key press inside its post counts as started by you. Videos it paused stay paused when the feature is turned off.
+- **The stories tray needs at least two stories** to be recognized, so a tray with a single story stays visible.
+- **Explore** is replaced only at `/explore/`. "Show Explore this time" lasts until you navigate away. Search and hashtag pages are not affected.
+- **Not assessed yet:** hiding trending searches, search suggestions and sponsored posts between comments (`search.hide-trending`, `search.hide-suggestions`, `comments.hide-sponsored`). Whether Instagram Web shows these at all needs a live look before they can be classified.
+
+### Video speed
+
+Video speed (`reels.playback-speed`): **browser equivalent**.
+
+- One button steps through the speeds, instead of RyukGram's hold-to-open playback menu. Seek, next/previous and picture-in-picture are separate rows.
+- The speed applies to every video on the page at once.
+- The button lines up beside Instagram's mute toggle, found by its English labels ("Toggle audio", "Audio is muted", "Audio is playing"). Without that toggle it sits 48px from the bottom-right corner, where the toggle normally is. At 1× it shows only on hover or keyboard focus. A video whose wrapper is not positioned within two levels gets no button but still plays at the chosen speed.
+- Instagram may reset the speed when it swaps a video's source. InstaHost applies it again when the video loads or starts.
+
+### Video controls
+
+Video controls (`reels.video-controls`): **browser equivalent**.
+
+- **Seek bar.** Instagram Web shows no timeline on reels and stories; InstaHost adds a native range input along the bottom edge of each player. Photo stories have no media timeline, so they get none, and neither does a video whose wrapper is not positioned within two levels. Story navigation by arrow keys is suspended only while the seek bar has focus.
+- **Picture in picture.** Shown only where the page may request it (`document.pictureInPictureEnabled`). The smoke test found it supported in Chrome 156 and Firefox 161. Older Firefox versions do not let pages open picture in picture; there the button is hidden and Firefox's own picture-in-picture toggle does the same job. If Instagram disables picture in picture on a player, the button re-enables it for that video because the user asked.
+- **Song on a reel (`reels.music-info`): partial.** InstaHost shows the song or original sound that Instagram names for the reel and copies it; it cannot identify music that has no credit. Identifying a song from its audio needs a fingerprint database or a remote recognition service, and CLAUDE.md excludes both a backend and sending content to third parties; capturing the tab's audio would also need an extra permission. The label comes from Instagram's media answer, whose field names are modeled and not yet checked on the live site; a reel with no credit, or an answer in another shape, shows nothing.
+- **Start every video muted.** Each new source is muted once when it loads or starts. Instagram's own mute icon may still show "Audio is playing" for a moment, because InstaHost mutes the element and not Instagram's internal state. Unmuting with Instagram's button keeps sound for the current video. RyukGram's hold gestures, next/previous buttons and the expanded player are not reproduced.
+
+### Downloads
+
+Downloads (`dl.posts`): **browser equivalent**.
+
+- **What is covered.** Photos, videos and every item of a carousel, from feed posts, post pages and the Reels viewer, in the largest version Instagram offers to this account. Stories and profile pictures are covered by Story tools and Profile tools. Audio extraction is an opt-in reel button. It works only when Instagram serves the reel as separate video and audio tracks (a DASH manifest), and saves that track as `.m4a` without converting it to MP3. Voice messages get a button only when Instagram plays them from a regular file; whether it does is unverified, and `blob:` voice notes cannot be saved. A quality picker is not done yet.
+- **How files are found.** One request to Instagram's media-info endpoint per click, with the browser's session (ARCHITECTURE.md, "Downloads"). If Instagram changes or removes that endpoint, downloads fail with "Couldn't read this post's files" and nothing else is affected. After a "slow down" answer every download pauses for at least 30 seconds.
+- **Permitted content.** Only media the signed-in account can already open is returned by Instagram. View-once and disappearing messages are never downloaded (see below). An owner's choice to disallow downloads of their reels is not yet detected; InstaHost does not know which field carries it on the web.
+- **Progress** counts finished files ("2 of 5"). A single large video shows a spinner, not a percentage.
+- **Firefox and Chrome** both save to the default download folder, in an `InstaHost` subfolder unless that option is off. If the browser is set to ask where to save each file, it asks for each one.
+- **Private accounts' long links** carry the media id in their first 11 characters; that reading is unverified for codes longer than 11.
+
+### Profile tools
+
+Profile tools (`profile.tools`): **browser equivalent**.
+
+- **Placement** after the element whose whole text is the username. If none is found, for example because Instagram shows only the display name, the button goes at the end of the profile header.
+- **Name, bio and picture** come from Instagram's `web_profile_info` endpoint, one request per profile when the menu opens. If Instagram changes it, those items say "Not available"; copying the username and link keeps working.
+- **Exact counts** need Instagram's tooltip number (`title`). Counts without one, and counts outside the profile header (such as follower lists), stay as Instagram writes them. The pattern accepts "12,534", "12.534" and "12 534", but abbreviations are recognized only for K, M and B and two CJK units.
+- **Copy all** has fixed sections. RyukGram's customizable sections and visit notes are not reproduced yet.
+- **Bulk downloads** read only posts the account can see, slowly (about 3 seconds per 12 posts), and stop at 500 posts or after repeated "slow down" answers. Tagged posts (`dl.save-all-tagged`) are not covered. The user feed endpoint is modeled; if it changes, the menu says "Couldn't read this profile's posts".
+- **Grid numbers** cover at most the first 120 posts of a profile per visit, to keep requests bounded. Counts the owner hid stay hidden even if Instagram's answer contains them. Dates are shown in local time.
+- **Visit history** stays in this browser for the signed-in account; another account's list is separate, and forgetting the account deletes it.
+
+### Simplify Instagram
+
+Simplify Instagram (`nav.simplify`): **browser equivalent**.
+
+- It changes only what this browser shows. Typing a hidden page's address or following a link to it still opens it; Messages-only mode then covers Home, Explore and Reels with its note.
+- Create, Search, Notifications and the call buttons are recognized by English labels. In other languages those stay visible, while the Reels, Explore and Home entries (found by href) are still hidden.
+- Messages cannot be hidden: in Messages-only mode it is the way in, and hiding it otherwise would leave no route to chats.
+- RyukGram's Messages-only schedules and its reworked messages page are not reproduced.
+
+### Reels auto-scroll
+
+Reels auto-scroll (`reels.auto-scroll`): **browser equivalent**. It relies on Instagram looping reels (a jump back to the start) or ending them. It moves on by scrolling the next reel into view, which is unverified against Instagram's own scroller. Sponsored reels are recognized by the English label.
+
+### Reel limits
+
+Reel limits (`reels.limits`): **browser equivalent**.
+
+- It is a self-control aid, not enforcement. Turning the feature off, pausing InstaHost or using another browser lifts it. Upstream's strict countdown before turning limits off is not reproduced.
+- Only Instagram's Reels pages count. Reels watched inside the feed, a post dialog or a chat are not counted or covered.
+- Counting reels relies on Instagram putting each reel's code in the address as you scroll. If it does not, only time limits work.
+- Usage is per browser. Time on the phone app or another computer is not included.
+- Weekends can have their own allowance; separate limits for each weekday are not done. Exempt accounts are recognized from the author link beside the reel, so a reel whose author link has not rendered yet counts until it appears.
+
+### Story tools
+
+Story tools (`stories.tools`): **browser equivalent**.
+
+- Stories are identified by their address. If Instagram opens a story without the media id in the address, only highlights' page fallback is available, and copying the link is disabled.
+- Highlights: Instagram's address names the highlight, not the item. InstaHost saves what the viewer shows: the largest photo, or a video only when it is a direct file. A video streamed in pieces (`blob:`) cannot be saved from a highlight yet.
+- Viewing a story to download it is a normal view. Whether the owner sees you in the viewer list depends on Ghost mode, not on Story tools.
+- The button sits in the window's bottom-right corner rather than among the viewer's controls, because the viewer's markup is unverified.
+- "Don't move on by itself" assumes the viewer advances when a video story reaches its end. Photo stories are timed by Instagram and cannot be held; Instagram's own pause button (or holding the mouse down) still works for them.
+
+### Hidden words and accounts
+
+Hidden words and accounts (`filter.content`): **browser equivalent**.
+
+- **Like thresholds** use the count Instagram prints. A post without a printed count is never folded: one whose owner hid likes, or one showing only "Liked by x and others". View counts on reels are not used yet; where Instagram shows them is unverified live.
+
+- Only text Instagram shows in the post is matched: caption, author, location and the comments loaded with it. Text inside images, videos or audio is not.
+- The author is the post's first profile link. For collaborative posts only the first collaborator is checked; a post that merely tags a hidden account is caught only if the username appears in its text.
+- Stories are filtered by account only (tray and viewer); words inside stories are not readable in the page. Comments under a post are not filtered yet. The viewer's Next control is found by its English label.
+- It changes only this browser. Instagram's own Hidden words setting (which also hides comments on your posts from others) is separate.
+
+### Chat backgrounds
+
+Chat backgrounds (`dm.chat-backgrounds`): **partial support**. Only this browser sees them; the other person sees Instagram's chat theme. The background is set on the conversation pane, and whether Instagram's inner layers cover it is unverified. Image, GIF and video backgrounds and bubble tint are not offered.
+
+### Message templates
+
+Message templates (`dm.templates`): **browser equivalent**. Inserting relies on the browser's `insertText` command, which rich-text editors like Instagram's normally treat as typing; this is unverified live. Templates are one line each, and the button's position beside the message box is modeled.
+
+### App lock
+
+App lock (`privacy.app-lock`): **browser equivalent**.
+
+- **What it protects:** what Instagram shows in this browser, from people using your computer. Instagram tabs, InstaHost's popup, dashboard and Gallery stay covered until the passcode is entered in InstaHost.
+- **What it does not protect:**
+  - Your Instagram account: your login still works in other browsers, apps and devices.
+  - This browser against someone who can open its developer tools, disable or remove InstaHost, or read the profile folder. The lock is a cover, not encryption; only the Gallery's protected collections are encrypted.
+  - The tab's title and icon, which still show what Instagram sets.
+  - Instagram's own notifications, if you allowed them in the browser.
+- **Forgotten passcode:** there is no recovery. Remove InstaHost's data, or reinstall it, to clear the lock; that also clears InstaHost's settings.
+- **Why no passcode field on Instagram:** keys typed into instagram.com can be read by the page's scripts. Unlocking therefore happens in InstaHost's popup.
+- **Auto-lock** counts time since unlocking, not inactivity. The browser's `idle` API would need an extra permission.
+
+### Gallery
+
+Gallery (`gallery.local`): **browser equivalent**.
+
+- **What protection protects:** files in a protected collection, and their names, types and tags, are unreadable in the browser's storage without the passcode. That covers someone browsing the profile folder, a copied profile, or another extension.
+- **What protection does not protect:**
+  - It does not protect anything while the collection is unlocked and the page is open.
+  - Collection names, item counts, sizes and dates stay readable.
+  - It cannot stop someone with access to your unlocked computer from capturing the screen.
+  - A forgotten passcode cannot be recovered, by design.
+  - Unprotected collections are stored as plain files in the browser's storage.
+- **Where it lives:** the browser profile's IndexedDB for the extension. Clearing the extension's data, uninstalling InstaHost, or a profile reset deletes the gallery. Export what matters.
+- **Storage quota:** browsers limit how much an extension may store, roughly a share of free disk space. A full disk makes adding fail with a message.
+- **Saving from Instagram:** the download menu on posts and Reels adds available photos and videos to the detected account’s Gallery. This needs access to Instagram’s media CDN hosts. A signed-in CDN check on Instagram is pending.
+- **Firefox private windows** may refuse IndexedDB for extensions, depending on the Firefox version and settings. The gallery then cannot open there.
+
+### Full-size photos
+
+Full-size photos (`media.viewer-zoom`): **browser equivalent**.
+
+- **The largest size Instagram sends this browser**, usually 1080 pixels wide. Instagram Web does not offer a larger original.
+- **Photos only.** Videos have Instagram's own full-screen control.
+- **Which carousel slide** is decided from the page layout (the slide whose centre is inside the post). This is modeled from Instagram's sliding carousel and not yet verified live.
+
+### Private profile notes
+
+Private profile notes (`profile.notes`): **browser equivalent**.
+
+- **Written in InstaHost, not on Instagram:** the editor is in the dashboard, so Instagram's page never receives the keys.
+- **Shown out of the page's reach:** the note is in a closed shadow root that Instagram's scripts cannot read through the DOM. Anyone looking at the screen still sees it, and it is stored unencrypted in the browser's extension storage, like the rest of InstaHost's history.
+
+### Watchlist
+
+Watchlist (`watchlist.alerts`): **browser equivalent**.
+
+- **Only while Instagram is open.** An extension cannot read Instagram while no Instagram tab is open without keeping your session in its background, so changes are found when you next use Instagram: on a visit to the profile, or in the daily round. There are no system notifications, so no `notifications` permission is needed.
+- **Paced on purpose.** At most 10 profiles per round, about half a minute apart, and the round stops at the first "slow down" answer. With 50 profiles watched, a full pass takes several visits to Instagram.
+- **Only what you can see.** Private profiles you do not follow show only what Instagram shows you. Contact details beyond bio links are not on the web profile. A profile that blocks you, is renamed or is deactivated is reported as "can no longer be found", without guessing which.
+- **Endpoint fields** (`bio_links`, `pronouns`, `is_private`) are modeled, not verified live. A field Instagram stops sending is never reported as a change.
+
+### Direct outside links
+
+Direct outside links (`links.strip-tracking-opened`): **browser equivalent**.
+
+- **Security trade-off:** Instagram's redirect checks outside links against Meta's list of harmful sites before you reach them. Skipping it skips that check. Keep the browser's own protection (Safe Browsing in Chrome, Phishing and Malware Protection in Firefox) on.
+- Only links that go through `l.instagram.com`, `l.facebook.com` or `/linkshim/` are changed. The redirect host is modeled, not verified live.
+
+### Start page
+
+Start page (`nav.launch-tab`): **browser equivalent** of the app's launch tab.
+
+- **Only fresh visits.** It acts only when Instagram is opened at its plain address in a new navigation. Bookmarks to other Instagram pages, reloads, back and forward, and Instagram's own Home button are left alone, so Home stays reachable.
+- **Feed addresses.** The Following and Favorites feeds use Instagram Web's `?variant=following` and `?variant=favorites` addresses. They are modeled, not verified live. If Instagram drops them, Instagram decides what that address shows.
+- **A brief first view.** Instagram starts rendering Home before InstaHost's settings are read, so Home may show for a moment before the chosen page.
+
+### Exact dates
+
+Exact dates (`ui.custom-date-format`): **browser equivalent**.
+
+- **Where it applies:** only times Instagram marks with a `<time datetime>` element. Times written as plain text, if any, keep their wording.
+- **Language and time zone** come from the browser. The two ISO-style formats are the same everywhere. Custom patterns are not offered.
+- **Screen readers** may read Instagram's original age as well as the date, because the original text is hidden visually rather than removed. Instagram's own hover title is unchanged.
+
+### Follower analysis
+
+Follower analysis (`analyzer.followers`): **browser equivalent**.
+
+- **Own account only.** InstaHost reads only the signed-in account's lists, the authorized data PRD asks for, and only on request. Other people's lists, background scans and watchlists are not offered.
+- **Reading, not acting.** RyukGram's batch unfollow and bulk removal would be automated actions on the account (Instagram's terms and CLAUDE.md's out-of-scope automation), so InstaHost links to profiles instead.
+- **Size and pace.** About 3 seconds per 50 accounts, so 2,000 followers take about 2 minutes. Lists over 10,000 are refused. Repeated "slow down" answers stop the scan with a message rather than retrying indefinitely.
+- **Accuracy.** Instagram may omit some accounts from these lists (for example restricted or deactivated ones), so counts can differ slightly from the profile header.
+- **Endpoints** are modeled and unverified live; if they change, the scan stops with "Instagram answered in an unexpected way".
+- **Growth** is measured only at your own scans, so the chart shows the counts on those days, not daily history. Instagram Web offers no follower history to read, and InstaHost does not scan in the background.
+
+### Confirm actions
+
+Confirm actions (`confirm.actions`): **browser equivalent**.
+
+- **English labels.** Like hearts are recognized by their accessible label "Like", and buttons by their text ("Follow", "Follow Back", "Unfollow", "Post"). Other interface languages are not covered yet.
+- **Double-click likes** are caught through the `dblclick` event on a post's photo. Whether Instagram Web likes on that event or on two separate clicks is unverified.
+- **Keyboard.** Enter and Space on a Like or Follow control and Enter in the comment box are caught as well as clicks.
+
+### Disappearing and view-once media
+
+**Incompatible with security and privacy.** InstaHost will not offer anything that defeats view-once or disappearing media, including:
+
+- opening view-once media without it counting as viewed;
+- replaying it after it is consumed;
+- saving or screenshotting it without the sender's notice;
+- catching it while Instagram is closed.
+
+CLAUDE.md requires InstaHost to "Respect account authorization and content access restrictions and disappearing media expectations" and to "Limit archives and downloads to accessible content the user is permitted to retain". The sender chose that their media should vanish. RyukGram (`dm.view-once-limits` and related rows) and Inssist's "Peek at photos and videos sent in DMs anonymously" are noted in FEATURES.md for completeness only.
+
+Asked again on 2026-12-08 ("don't mark seen for one-time or two-time view pictures and videos, and view them anonymously in the browser"), this stays declined for the same reason: it is the first bullet above. Changing it means changing CLAUDE.md first, which is the owner's call.
+
+Ghost mode's "Hide read receipts" can hold back the read signal of a chat containing such media. It never changes how the media itself is opened, counted, kept or replayed.
+
+The same reasoning covers these rows, classified 2026-12-08:
+
+- **Unsent messages:** keeping messages a sender unsent (`dm.keep-deleted`, `dm.background-unsend` and its exclusion list `dm.log-exclusions`). Unsending is the sender withdrawing a message.
+- **Replay limits:** unlimited replays of direct stories (`dm.unlimited-replays`).
+- **Instants:** auto-saving or screenshotting Instants (`instants.auto-save`, `instants.allow-screenshots`). Instants are also app-only.
+
+### Other restrictions InstaHost will not work around
+
+**Incompatible with security and privacy** (CLAUDE.md: "Respect account authorization and content access restrictions"):
+
+- `reels.unlock-password`: opening reels their owner locked behind a password.
+- `stories.reveal-bypass`: removing the Reveal sticker's blur, which asks viewers to reply first.
+- `stories.poll-answers-early` and `stories.viewers-answers`: seeing poll, quiz or slider results that Instagram withholds, or other viewers' answers.
+- `dm.blocked-composer-bypass`: writing in a conversation Instagram has restricted.
+- `adv.account-limit-bypass`: going past Instagram's account limits.
+- `dm.call-recording`: recording calls without the other people knowing. Web calls also open in their own window.
+
+### Mobile-only behaviors
+
+**Unavailable on Instagram Web.** These depend on the iOS app, touch gestures or device features that a browser page does not have. Each FEATURES.md row names the reason and, where one exists, what the web offers instead.
+
+- **Gestures:** long-press download, swipes and holds in Reels and stories, tab swipes and holds, pinch zoom, pull-to-refresh rows. On the web these are buttons, the keyboard or browser zoom and reload.
+- **iOS integration:** the Safari open-in-app extension, the share sheet and photo library, Live Text, Shortcuts, app icons, liquid glass, haptics, the native color picker, app-switcher shroud, notification mirroring and sounds, push delivery checks, device and vendor ID masking, location spoofing.
+- **App internals:** MobileConfig, the app's file sandbox, its media cache, TestFlight popups, Instants, Meta glasses tools.
+- **Capture detection:** pages cannot detect screenshots or recording, so hiding the interface during capture is impossible. For the same reason Instagram Web has no screenshot detection to turn off.
+- **Saved-file encryption:** downloads are written by the browser into the downloads folder, so InstaHost keeps no copy of saved media to encrypt.
+
+### Native on Instagram Web
+
+**Browser equivalent, InstaHost adds nothing:**
+
+- copying caption and comment text (selectable on the web);
+- the story mute button;
+- Instagram's own language setting;
+- extension updates, which browser stores deliver automatically.
+
 ### OLED dark
 
 OLED dark (RyukGram's theme picker): **partial support**.
@@ -81,7 +344,14 @@ OLED dark (RyukGram's theme picker): **partial support**.
   - InstaHost changes only variables the page defines and whose value is already dark and opaque. A wrong guess therefore leaves a surface unchanged rather than breaking it.
   - If none match on a dark page, only the page background turns black, and the console shows one InstaHost warning.
 - **Media is unaffected.** Photos, videos and profile pictures are never recolored.
-- **InstaHost's own pages.** With "Use it in InstaHost too", the popup and dashboard turn pure black only when the device uses dark mode, regardless of Instagram's setting. They follow the profile they show: the popup follows the shown account's profile, and the dashboard follows the profile being edited.
+- **On by default, Full OLED.** OLED dark and black menus and dialogs are on from installation (user direction, 2026-12-07). Both can still be turned off in the dashboard.
+- **InstaHost’s appearance** follows the surface. Settings uses a neobrutalist palette with a warm paper background. The popup, Gallery, and in-page Ghost control use OLED styling.
+
+### Ghost button placement
+
+The Ghost button (`privacy.ghost-button`) has a fixed size in the expanded sidebar and the collapsed rail. It aligns with the More icon and leaves space for native controls. In narrow windows it sits above the bottom tab bar. Pages without detected navigation use the bottom-left corner.
+
+Placement uses Instagram’s navigation markup and the accessible label or icon for More. The two sidebar widths and the transition between them are covered by the synthetic UI audit. Signed-in Instagram layouts still need a live check.
 
 ### links-copy-clean-link
 

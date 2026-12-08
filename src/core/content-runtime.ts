@@ -16,7 +16,8 @@ import { AccountWatcher, detectAccount } from '../instagram/account';
 import { describeError } from './diagnostics';
 import type { FeatureModule } from './feature';
 import { FeatureHost, type FeatureHostOptions } from './feature-host';
-import type { TabStatus } from './messages';
+import type { TabDiagnostics, TabStatus } from './messages';
+import { pageKind } from '../instagram/urls';
 import { recordAccountSeen, watchState, type StateSnapshot, type StateWatch } from './settings/store';
 import type { FeatureMeta } from './settings/types';
 
@@ -89,6 +90,16 @@ export class ContentRuntime {
     this.host.stopAll();
     // InstaHost is unloading: tell page-level helpers that nothing applies any more.
     this.host.idleAll();
+  }
+
+  /** For the dashboard's diagnostic report: statuses and recent entries, no names, addresses or page content. */
+  diagnosticsReport(): TabDiagnostics {
+    return {
+      features: this.host.statuses(),
+      entries: this.host.diagnostics.entries().map((e) => ({ ...e })),
+      accountKnown: (this.#account ?? null) !== null,
+      page: pageKind((this.#doc.defaultView?.location.pathname ?? '')),
+    };
   }
 
   /** For the popup: the account this tab shows, checked now. */

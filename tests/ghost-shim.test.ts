@@ -18,7 +18,7 @@ const BASE = 'https://www.instagram.com/stories/someone/3456/';
 const STORY_BODY = 'av=1&fb_api_req_friendly_name=PolarisStoriesV3SeenMutation&variables=%7B%7D&doc_id=1';
 const DM_BODY = 'fb_api_req_friendly_name=useIGDMarkThreadAsReadMutation&variables=%7B%7D';
 const OTHER_BODY = 'fb_api_req_friendly_name=PolarisFeedTimelineQuery&variables=%7B%7D';
-const ALL_ON: GhostConfig = { storySeen: true, dmRead: true, typing: true };
+const ALL_ON: GhostConfig = { storySeen: true, dmRead: true, typing: true, recentSearch: true };
 const TYPING_FRAME = '{"request_id":7,"type":4,"payload":"{\\"thread_key\\":1,\\"is_typing\\":1}"}';
 
 function makeWorld() {
@@ -177,7 +177,7 @@ describe('fetch', () => {
   });
 
   it('blocks each kind of signal only when its own option is on', async () => {
-    world.configure({ storySeen: true, dmRead: false, typing: false });
+    world.configure({ storySeen: true, dmRead: false, typing: false, recentSearch: false });
     await world.win.fetch('/api/graphql', post(DM_BODY));
     await world.win.fetch('/api/graphql', post(STORY_BODY));
     expect(world.fetch).toHaveBeenCalledTimes(1);
@@ -300,5 +300,23 @@ describe('installation', () => {
     world.doc.addEventListener(PONG_EVENT, () => (answered = true));
     world.doc.dispatchEvent(new CustomEvent(PING_EVENT));
     expect(answered).toBe(true);
+  });
+});
+
+describe('recent searches', () => {
+  const SEARCH = '/api/v1/fbsearch/register_recent_search_click/';
+
+  it('is recognized by its path', () => {
+    expect(classifyHttp({ url: SEARCH, body: 'entity_id=1', friendlyName: null }, BASE)).toBe('recentSearch');
+  });
+
+  it('holds back saving a recent search only when that option is on', async () => {
+    world.configure({ storySeen: false, dmRead: false, typing: false, recentSearch: true });
+    await world.win.fetch(SEARCH, post('entity_id=1&entity_type=user'));
+    expect(world.fetch).not.toHaveBeenCalled();
+    expect(world.blocked).toContain('recentSearch');
+    world.configure({ storySeen: false, dmRead: false, typing: false, recentSearch: false });
+    await world.win.fetch(SEARCH, post('entity_id=1&entity_type=user'));
+    expect(world.fetch).toHaveBeenCalledTimes(1);
   });
 });

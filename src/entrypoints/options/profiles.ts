@@ -10,6 +10,7 @@ import {
   type Directory,
   type ProfileRecord,
 } from '../../core/accounts/directory';
+import { Gallery, IndexedDbBackend } from '../../core/gallery/store';
 import { handle, usedByText } from '../../core/accounts/view';
 import {
   createProfile,
@@ -263,7 +264,10 @@ function accountRow(
         question: `Forget ${handle(username)}? InstaHost deletes what it kept for this account and unlinks it from its profile. The profile stays. The account comes back the next time Instagram shows it, including in a tab that is open now.`,
         confirmLabel: 'Forget account',
         onConfirm: () =>
-          forgetAccount(username.toLowerCase()).then(() => callbacks.announce(`Forgot ${handle(username)}.`)),
+          forgetAccount(username.toLowerCase())
+            // The gallery lives in IndexedDB, not storage.local: forget it too.
+            .then(() => new Gallery(new IndexedDbBackend()).forget(username.toLowerCase()))
+            .then(() => callbacks.announce(`Forgot ${handle(username)}.`)),
         onDone: (saved) => {
           if (saved || !element.isConnected) {
             callbacks.onRemoved();

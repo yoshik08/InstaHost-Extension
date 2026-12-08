@@ -1,12 +1,20 @@
-export type SettingValue = boolean;
+export type SettingValue = boolean | number;
+export interface SettingChoice {
+  value: number;
+  label: string;
+}
+
 export type SettingValues = Readonly<Record<string, SettingValue>>;
 
 export interface SettingDefinition {
   /** Stable id, `<featureId>.<option>`. Never rename: it is the storage key. */
   id: string;
   featureId: string;
-  type: 'toggle';
+  /** 'toggle': on/off. 'choice': one number from `choices`, shown as a select. */
+  type: 'toggle' | 'choice';
   default: SettingValue;
+  /** The allowed values of a 'choice' setting, in display order. */
+  choices?: readonly SettingChoice[];
   label: string;
   /** Plain-language explanation shown in the dashboard and search results. */
   description: string;
@@ -25,7 +33,16 @@ export type FeasibilityClass =
 
 export type VerificationLevel = 'none' | 'fixture-tested' | 'live-verified';
 
-export type CategoryId = 'links' | 'privacy' | 'appearance';
+export type CategoryId =
+  | 'links'
+  | 'privacy'
+  | 'filters'
+  | 'playback'
+  | 'downloads'
+  | 'profiles'
+  | 'messages'
+  | 'safeguards'
+  | 'appearance';
 
 export interface CategoryMeta {
   id: CategoryId;
@@ -43,6 +60,12 @@ export interface FeatureMeta {
   compatibilityNote?: string;
   /** Setting that turns the whole feature on or off. */
   masterSetting: string;
+  /**
+   * Runs whenever InstaHost runs, with no switch of its own; only the global
+   * pause switch stops it. Used when the user made a feature permanent
+   * (OLED dark, 2026-12-07). Its masterSetting is then not a real setting.
+   */
+  alwaysOn?: boolean;
   settings: readonly SettingDefinition[];
   keywords?: readonly string[];
 }
