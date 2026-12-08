@@ -81,7 +81,8 @@ export function unitForControl(control: Element): MediaUnit | null {
  * levels up. Elements with an icon, button or link are never a count.
  */
 export function countSiblingOf(control: Element): Element | null {
-  const ACTION = 'svg, button, a, [role="button"]';
+  // Instagram prints a count inside its own div[role="button"], so that role alone is not an action.
+  const ACTION = 'svg, button, a';
   /** The element after this one in document order, not entering it. */
   const after = (el: Element): Element | null => {
     for (let current: Element | null = el; current; current = current.parentElement) {
@@ -102,6 +103,45 @@ export function countSiblingOf(control: Element): Element | null {
 }
 
 /**
+ * The number printed right beside an action control, found by where it is on
+ * screen instead of how the page nests it: directly under the control in a
+ * column, or directly to its right in a row, and before the next action icon.
+ * `box` is the control's rectangle, taken before anything hides it. Needs a
+ * real layout, so it finds nothing where elements have no size.
+ */
+export function countByPosition(container: Element, control: Element, box: DOMRect): Element | null {
+  if (box.width === 0 && box.height === 0) return null;
+  const REACH = 56;
+  const others = Array.from(container.querySelectorAll('svg')).filter((svg) => !control.contains(svg) && svg.getBoundingClientRect().width > 0);
+  let best: { element: Element; gap: number } | null = null;
+  for (const element of Array.from(container.querySelectorAll('*'))) {
+    if (element.childElementCount > 0 || control.contains(element) || element.closest('[data-instahost]')) continue;
+    if (!DISTRACTIONS.countPattern.test((element.textContent ?? '').trim())) continue;
+    const r = element.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    const midX = r.left + r.width / 2;
+    const midY = r.top + r.height / 2;
+    const below = midX >= box.left - 8 && midX <= box.right + 8 && r.top >= box.bottom - 6 && r.top - box.bottom <= REACH;
+    const beside = midY >= box.top - 8 && midY <= box.bottom + 8 && r.left >= box.right - 6 && r.left - box.right <= REACH;
+    if (!below && !beside) continue;
+    const gap = below ? r.top - box.bottom : r.left - box.right;
+    // Another action's icon in between means the number belongs to that action.
+    const blocked = others.some((svg) => {
+      const s = svg.getBoundingClientRect();
+      return below ? s.top >= box.bottom - 6 && s.top < r.top - 2 && Math.abs(s.left + s.width / 2 - midX) <= box.width : s.left >= box.right - 6 && s.left < r.left - 2 && Math.abs(s.top + s.height / 2 - midY) <= box.height;
+    });
+    if (!blocked && (!best || gap < best.gap)) best = { element, gap };
+  }
+  if (!best) return null;
+  // Take the outermost wrapper that holds only this number, so no empty gap stays behind.
+  let outer: Element = best.element;
+  while (outer.parentElement && outer.parentElement !== container && !outer.parentElement.querySelector('svg') && (outer.parentElement.textContent ?? '').trim() === (best.element.textContent ?? '').trim()) {
+    outer = outer.parentElement;
+  }
+  return outer;
+}
+
+/**
  * Mark a control placed in a vertical action column (the Reels side rail) so
  * it is centered with even spacing like its neighbors. Rows are left alone.
  */
@@ -113,8 +153,12 @@ export function markRail(control: HTMLElement, row: Element, win: Window): void 
     const [first, second] = Array.from(row.children);
     if (first && second) column = second.getBoundingClientRect().top >= first.getBoundingClientRect().bottom - 1 && first.getBoundingClientRect().height > 0;
   }
-  if (column) control.setAttribute('data-rail', 'column');
-  else control.removeAttribute('data-rail');
+  if (column) {
+    control.setAttribute('data-rail', 'column');
+    row.setAttribute('data-ih-rail', '');
+  } else {
+    control.removeAttribute('data-rail');
+  }
 }
 
 function directChildOf(ancestor: Element, node: Element): Element | null {
@@ -139,7 +183,7 @@ export function findActionRow(unit: Element): ActionRowPlacement | null {
   const share = element.querySelector(SELECTORS.shareIcon);
   const shareControl = share ? directChildOf(element, share) : null;
   // Instagram prints Share's count after its icon: go after the count, so it stays with Share.
-  const shareCount = shareControl ? countSiblingOf(shareControl) : null;
+  const shareCount = shareControl ? (countSiblingOf(shareControl) ?? countByPosition(element, shareControl, shareControl.getBoundingClientRect())) : null;
   // Go after the count's own child of the row; fall back to Share when the count is outside the row.
   const afterCount = shareCount ? directChildOf(element, shareCount) : null;
   return { row: element, after: afterCount ?? shareControl };

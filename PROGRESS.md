@@ -18,6 +18,7 @@ Details are in [TESTING.md](TESTING.md). Nothing has been verified on live insta
 
 ## Completed
 
+- **Stray numbers, third attempt (2026-12-08):** the repost count and Share's count are now also found by position (`countByPosition`, `src/instagram/media.ts`), under or beside the button and before the next action icon, so the fix no longer depends on how Instagram nests the markup. Used when the document-order walk finds nothing. Fixture-tested with mocked layout (`tests/count-position.test.ts`, 656 tests pass); still unconfirmed on live Instagram, and no real markup was captured (no browser tool was available).
 - **Live feedback round (2026-12-08, first real Chrome test of the new build):**
   - Save to Gallery confirmed working live: a reel saved and appeared in the Gallery.
   - Still wrong live after the first fix: the repost count stayed behind and Share's count sat after Download. `countSiblingOf` now walks forward in document order instead of assuming the nesting, and the placement uses it. Not yet seen working live (the page may also have needed a reload).
@@ -166,3 +167,7 @@ Older list:
 Not assessed, waiting for a live look: `search.hide-trending`, `search.hide-suggestions` and `comments.hide-sponsored`. It is not yet known whether Instagram Web shows any of them (COMPATIBILITY.md, "Fewer distractions").
 
 Whoever has a signed-in session should first run TESTING.md's "Outstanding live checks". Ghost mode with a second account matters most.
+
+- Numbers glitch, real cause (from a saved reels page): Instagram prints each count in its own `div[role="button"]` next to the icon, and the count finder treated that role as another action and gave up. Fixed in `countSiblingOf`; fixture test `tests/real-rail.test.ts`. Fixture-verified only; the live check is still to do.
+
+- Reels rail spacing: every slot in the rail (native and InstaHost) is now a fixed 60px, and the empty slot left by a hidden Repost is removed. This came from the real rail markup in a saved page. It is fixture-verified only (659 tests pass, typecheck clean). The live check still to do is to look at the rail with Repost hidden on a real reel.

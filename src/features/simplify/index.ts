@@ -13,7 +13,7 @@
  */
 import type { FeatureContext, FeatureModule } from '../../core/feature';
 import { findNavigation } from '../../instagram/account';
-import { countSiblingOf } from '../../instagram/media';
+import { countByPosition, countSiblingOf } from '../../instagram/media';
 import { queryWithin } from '../../instagram/query';
 import { SIMPLIFY as SELECT } from '../../instagram/selectors';
 import { coverStyles, PageCover } from '../../ui/page-cover';
@@ -86,9 +86,13 @@ function startSimplify(ctx: FeatureContext): void {
     for (const icon of queryWithin(root, SELECT.repostIcon)) {
       const control = icon.closest(SELECT.clickable);
       if (control && !control.closest('[data-instahost]') && control.querySelectorAll('svg[aria-label]').length === 1) {
+        // Find the number while the button is still on screen: hiding it moves everything.
+        const box = control.getBoundingClientRect();
+        let row: Element | null = control.parentElement;
+        for (let depth = 0; row && depth < 6 && row.querySelectorAll('svg[aria-label]').length < 3; depth++) row = row.parentElement;
+        const count = countSiblingOf(control) ?? (row ? countByPosition(row, control, box) : null);
         hide(control);
         // The repost count is its own element beside the button; hide it too, or a bare number stays behind.
-        const count = countSiblingOf(control);
         if (count) hide(count);
       }
     }
