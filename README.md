@@ -1,107 +1,235 @@
-# InstaHost
+<p align="center">
+  <img src="public/icon/128.png" width="96" height="96" alt="InstaHost icon">
+</p>
 
-InstaHost is an open source browser extension that customizes Instagram Web in your existing signed-in session.
-It has no account, backend, subscription, analytics, ads or remote code. It never asks for your Instagram password or reads your cookies.
-Settings stay in your browser profile.
+<h1 align="center">InstaHost</h1>
 
-Status: early development (0.1.0). Every feature below works in Chrome and Firefox on test pages but has not yet been verified on live instagram.com. See [TESTING.md](TESTING.md).
+<p align="center">
+  <img alt="Chrome and Firefox" src="https://img.shields.io/badge/Chrome%20%7C%20Firefox-desktop-f5f5f7?style=for-the-badge&labelColor=1c1c1e">
+  <img alt="Manifest V3" src="https://img.shields.io/badge/Manifest-V3-f5f5f7?style=for-the-badge&labelColor=1c1c1e">
+  <img alt="Free, no account" src="https://img.shields.io/badge/price-free-f5f5f7?style=for-the-badge&labelColor=1c1c1e">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-f5f5f7?style=for-the-badge&labelColor=1c1c1e"></a>
+  <img alt="Early development" src="https://img.shields.io/badge/status-0.1.0%20early-ffe366?style=for-the-badge&labelColor=1c1c1e">
+</p>
+
+<p align="center">
+  <a href="#get-started"><b>Get started</b></a>
+  &nbsp;·&nbsp;
+  <a href="#features">Features</a>
+  &nbsp;·&nbsp;
+  <a href="#faq">FAQ</a>
+  &nbsp;·&nbsp;
+  <a href="#limits">Limits</a>
+  &nbsp;·&nbsp;
+  <a href="#build-from-source">Build from source</a>
+</p>
+
+**InstaHost is a free, open source browser extension that customizes Instagram Web in the session you are already signed in to.** Ghost mode, a cleaner feed, downloads into a per-author folder, a private Gallery, video controls, Reel limits and more, all in one place, for Chrome and Firefox on the desktop.
+
+There is no InstaHost account, no backend, no subscription, no analytics and no remote code. It never asks for your Instagram password and never reads your cookies. Everything it keeps stays in your browser profile, separately for each Instagram account you use.
+
+> **Status: early development.** Every feature below works in Chrome and Firefox on test pages and passes 652 automated tests, but **none has been verified on live instagram.com yet**. Instagram's markup and requests are modeled, not captured, so expect rough edges, and check ghost mode with a second account before you rely on it. [TESTING.md](TESTING.md) lists exactly what was and was not checked.
+
+<table>
+  <tr><td><b>Platform</b></td><td>Desktop Chrome and Desktop Firefox 140 or later, both Manifest V3</td></tr>
+  <tr><td><b>Price</b></td><td>Free and MIT-licensed. No ads, no telemetry, no account</td></tr>
+  <tr><td><b>Needs</b></td><td>Instagram open and signed in, in the same browser. InstaHost works on the page you are already using</td></tr>
+  <tr><td><b>Your data</b></td><td>Settings, history and the Gallery live in this browser profile, isolated per Instagram account. Nothing is uploaded</td></tr>
+  <tr><td><b>Permissions</b></td><td><code>storage</code>, <code>downloads</code>, and access to instagram.com and Instagram's media hosts. Nothing else</td></tr>
+  <tr><td><b>Install</b></td><td>From the build output for now: see <a href="#get-started">Get started</a>. Store listings come after live verification</td></tr>
+  <tr><td><b>Tested on</b></td><td>Chrome 156 and Firefox 161 against synthetic Instagram pages. Live Instagram: not yet</td></tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/dashboard.png" alt="InstaHost's settings dashboard: black with indigo panels, bright borders and yellow switches" width="100%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/popup.png" alt="The toolbar popup with the pause switch, search, quick actions and ghost mode" width="22%">
+  <img src="docs/screenshots/gallery.png" alt="The Gallery: collections on the left, files as cards with big thumbnails" width="74%">
+</p>
+
+> Screenshots use InstaHost's synthetic test pages and data, so names and files are made up.
+
+## Why InstaHost
+
+- **Local, per account.** Each Instagram account gets its own settings profile, history and Gallery. Switching accounts switches everything, and nothing leaks across.
+- **Controls where you need them.** Actions sit beside the post, reel, story or chat they act on, and each one can be switched off separately. The popup holds the pause switch, search and your favorites.
+- **Honest about limits.** A feature that Instagram Web cannot support, or that would defeat someone else's privacy choices, says so in the interface and in [COMPATIBILITY.md](COMPATIBILITY.md) instead of showing a switch that does nothing.
+- **Off means off.** Turning a feature off, switching accounts or pressing the global pause switch removes its controls and releases its listeners and pending work at once. A missing control or a failed module leaves Instagram and the rest of InstaHost working.
+- **Built to be fixed.** Selectors, navigation and media discovery live in one place, so a change in Instagram's layout is a one-file fix.
 
 ## Features
 
-| Feature | What it does |
-| --- | --- |
-| Global pause switch | Turns InstaHost off everywhere at once. Every InstaHost control disappears from open Instagram tabs immediately, and the toolbar icon shows `OFF`. |
-| Settings per Instagram account | Each Instagram account you use in this browser gets its own settings profile, so a change made for one account does not affect another. Several accounts can share a profile. InstaHost reads the signed-in username from Instagram's navigation bar, never from your cookies. |
-| Ghost mode | Off by default. Stops this browser from telling others that you viewed their story, read their messages or are typing; each can be turned off separately. The popup shows what was held back on the current tab. **Not yet verified on live Instagram**: check with a second account before relying on it, and see [COMPATIBILITY.md](COMPATIBILITY.md#ghost-mode) for what it cannot hide. Reload Instagram tabs that were open before you installed or updated InstaHost. |
-| Copy clean link | Adds a link button after the Share icon of posts and reels. It copies `https://www.instagram.com/p/<code>/` or `/reel/<code>/` with tracking such as `igsh` and `utm_source` removed. Also available from the popup for the current tab. |
-| OLED dark | Off by default. Turns Instagram's dark mode true black, with an option to make menus and dialogs black too, and an option (on by default) to show InstaHost's own popup and dashboard in black. Turn on Instagram's dark mode first (More → Switch appearance). |
+Every feature has its own switch, and most have options. Features marked *off by default* are opt-in.
 
-The full feature inventory and the status of each feature are in [FEATURES.md](FEATURES.md). Known limitations are in [COMPATIBILITY.md](COMPATIBILITY.md).
+### Privacy
 
-## Build
+- **Ghost mode** *(off by default)*. Stops this browser from telling others that you viewed their story, read their messages or are typing, each separately, plus an option to stop Instagram saving what you open from search to its Recent list. The popup and the **ghost button** in Instagram's sidebar show what was held back on the current tab. It cannot hide everything: see [COMPATIBILITY.md](COMPATIBILITY.md#ghost-mode).
+- **App lock** *(off by default)*. A passcode covers Instagram and InstaHost's own pages until you unlock in the popup. It locks on browser start, on demand and after a time you choose. It hides Instagram from people nearby. It does not protect your account.
+- **Direct outside links** *(off by default)*. Links to other sites skip Instagram's click-recording redirect and lose tracking tags.
+- **Copy clean link.** A button after Share copies `instagram.com/p/…` or `/reel/…` without `igsh` and `utm_source`.
+- **Confirm actions** *(off by default)*. A small question beside the button asks before a like, follow, unfollow, story like, repost, call, comment or accepted follow request.
 
-Requirements: Node.js 22.12 or later on the 22 line, 24, or 26 and later (as required by WXT and Vitest), and npm.
+### Feed and filtering
+
+- **Clean feed.** Removes sponsored posts, suggested posts, "Suggested for you" lists and Meta AI prompts. Optionally the Threads links, live broadcasts in the tray and the blur over sensitive posts. Turning it off brings everything back.
+- **Fewer distractions** *(off by default)*. Hides like and view counts, stops feed videos autoplaying, and can hide the stories tray, the whole Home feed, the Explore grid and profile highlights. A button shows each once.
+- **Hidden words and accounts.** Fold posts and reels that match words or accounts, hide those accounts' stories, and fold posts above or below a like count. Lists are per profile and included in backups.
+- **Simplify Instagram** *(off by default)*. Hides the Reels, Explore and Create entries, the Repost button (and its count) and chat call buttons. Messages-only mode keeps just messages, your profile and More, and can follow a schedule.
+
+### Reels and video
+
+- **Video speed.** A speed button beside the mute button on every video, reel and story: 1×, 1.25×, 1.5×, 2×, 0.5×. Remembered per account.
+- **Video controls.** A seek bar along the bottom of every video, picture-in-picture where the browser allows it, and optionally every new video starting muted, the posting date on each reel, and **the song on each reel** (the credit Instagram gives it, with a click to copy the name).
+- **Reels auto-scroll** *(off by default)*. In the Reels viewer only, moves to the next reel after the current one has played once, twice or three times, skipping sponsored reels. Pausing stops it, and it does nothing on any other page.
+- **Reel limits** *(off by default)*. A daily allowance by time and/or by number of reels, with a weekend allowance, exempt accounts, an optional strict mode, and two weeks of usage history.
+
+### Downloads and Gallery
+
+- **Downloads.** Posts, reels, carousels, stories, highlight covers, profile pictures, voice messages and reel audio. Choose **Download locally** or **Save to Gallery**. Files go to `InstaHost/<username>/` by default, with other naming patterns available, a retrying background download manager and progress on the button.
+- **Gallery.** Your own photos, videos and audio, kept in this browser per Instagram account: collections (a **collection per author** is made automatically when you save from Instagram), tags, search, a viewer, ZIP export, crop and rotate, and passcode-encrypted protected collections. Nothing is uploaded.
+- **Full-size photos.** A button opens a post's photo in full size with zoom, without a download or a request.
+
+### Profiles and analysis
+
+- **Profile tools.** Copy a username, link, name or bio; view or download the full-size picture; exact follower counts; "Follows you"; likes, comments and dates on grid posts; and bulk download of the last 12, 50 or all posts (read slowly, up to 500) or the last 50 tagged posts.
+- **Follower analysis.** Press Scan on your own profile to see who does not follow you back, who you do not follow back, and new or lost followers since the last scan, with growth charts. It only reads. It never follows or unfollows anyone.
+- **Watchlist** *(off by default)* and **Private profile notes.** Watch profiles you choose for changes to name, bio, links, pronouns, privacy or picture, checked gently while Instagram is open. Keep a private note per profile, written in the dashboard.
+
+### Messages
+
+- **Message templates.** Saved replies inserted from a button or Alt+T without sending.
+- **Chat backgrounds** *(off by default)*. Pure black or a quiet gradient, for all chats or one. Only you see it.
+- **Story tools.** Copy a story's link, download it, or open the accounts it mentions, from a button in the corner of the viewer. Video stories can wait at their end.
+
+### Appearance and settings
+
+- **OLED dark.** Turns Instagram's dark mode true black, menus and dialogs included. Always on once Instagram's dark mode is on.
+- **Instagram font, exact dates, start page** *(off by default)*. Another installed font, "Dec 5, 2026" instead of "3d", and Instagram opening on the page you choose.
+- **Dashboard.** Searchable settings with typo-tolerant search, plain-language explanations, keyboard navigation, presets (Private browsing, Focus, Clean feed only), favorites, recently changed settings and compatibility notes. In AMOLED black with a neobrutalist look.
+- **Profiles, backup and restore.** Multiple settings profiles linked to accounts, encrypted or plain backups, and merging a backup into another computer. History is never included.
+- **Troubleshooting report.** A report with versions and feature health, and no account names, addresses or page content, that you can attach to an issue.
+
+The complete inventory and the verification status of every feature are in [FEATURES.md](FEATURES.md).
+
+## Get started
+
+InstaHost is not in the extension stores yet. Build it once, then load the output.
+
+**1. Build.** You need [Node.js](https://nodejs.org/) 22.12 or later (or 24, or 26 and later) and npm.
 
 ```sh
+git clone https://github.com/yoshik08/InstaHost-Extension.git
+cd InstaHost-Extension
 npm ci
 npm run package
 ```
 
-`npm run package` builds both browsers and writes:
+That writes unpacked builds to `.output/chrome-mv3/` and `.output/firefox-mv3/`, and zips beside them.
 
-| Browser | Unpacked build | Package |
-| --- | --- | --- |
-| Chrome | `.output/chrome-mv3/` | `.output/instahost-0.1.0-chrome.zip` |
-| Firefox (Manifest V3) | `.output/firefox-mv3/` | `.output/instahost-0.1.0-firefox.zip` |
-| Firefox add-on review sources | | `.output/instahost-0.1.0-sources.zip` |
+### Chrome
 
-To build without zipping, run `npm run build`. For one browser, run `npm run build:chrome` or `npm run build:firefox`. The Firefox scripts always pass `--mv3`.
+1. Open `chrome://extensions` and turn on **Developer mode** (top right).
+2. Click **Load unpacked** and choose the `.output/chrome-mv3` folder.
+3. Pin InstaHost from the puzzle-piece menu.
+4. Reload any open Instagram tabs.
 
-## Install in Chrome
+To update, rebuild and click the reload icon on the InstaHost card.
 
-1. Run `npm run package`, or extract `instahost-0.1.0-chrome.zip` into a folder.
-2. Open `chrome://extensions`.
-3. Turn on **Developer mode** (top right).
-4. Click **Load unpacked** and select the `.output/chrome-mv3` folder, or the folder you extracted the zip into.
-5. Pin InstaHost from the puzzle-piece menu so its icon stays in the toolbar.
+### Firefox (desktop, version 140 or later)
 
-To update, rebuild and click the reload icon on the InstaHost card in `chrome://extensions`.
+**To try it** (removed when Firefox closes):
 
-## Install in Firefox (desktop, version 140 or later)
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Click **Load Temporary Add-on…** and choose `.output/firefox-mv3/manifest.json`.
 
-**For testing (any Firefox, removed when Firefox closes):**
+**To keep it**, Firefox release builds only keep signed add-ons. Sign `instahost-0.1.0-firefox.zip` through addons.mozilla.org (an unlisted submission stays private; upload `instahost-0.1.0-sources.zip` when it asks for sources), or use Firefox Developer Edition or Nightly with `xpinstall.signatures.required` set to `false` in `about:config`.
 
-1. Run `npm run package`.
-2. Open `about:debugging#/runtime/this-firefox`.
-3. Click **Load Temporary Add-on…** and select `.output/firefox-mv3/manifest.json`, or `.output/instahost-0.1.0-firefox.zip`.
+After installing, open about:addons → InstaHost → **Permissions** and make sure access to `www.instagram.com` is allowed. InstaHost cannot work without it, and the popup offers an **Allow on instagram.com** button when it is missing.
 
-**To keep it installed:**
+### Using it
 
-Firefox release builds only install signed add-ons permanently. Either:
+- **On instagram.com**, controls appear beside what they act on: a link button after Share, a download button, a speed button beside mute, a seek bar under videos, and the ghost button above More in the sidebar. Tab to a control and press Enter to use it.
+- **The toolbar popup** has the pause switch for everything, the current Instagram account and its settings profile, quick actions (copy the current link, ghost mode), and a search box that tolerates typos. Paste an Instagram link or type `@username` there to open it without tracking tags.
+- **The dashboard** (the popup's *All settings*) has every setting with its explanation and how well each browser supports it. Press `/` to search.
 
-- sign `instahost-0.1.0-firefox.zip` through addons.mozilla.org (an "unlisted" submission keeps it private), upload `instahost-0.1.0-sources.zip` when asked for sources, and open the signed `.xpi` in Firefox; or
-- in Firefox Developer Edition or Nightly, set `xpinstall.signatures.required` to `false` in `about:config`, then use about:addons → gear menu → **Install Add-on From File…** and choose the zip.
+## FAQ
 
-**After installing:** open about:addons → InstaHost → **Permissions** and make sure access to `www.instagram.com` is allowed. Firefox lets you withhold it, and InstaHost cannot work on Instagram without it. The popup offers an **Allow on instagram.com** button when it is missing.
+**Does it work with my Instagram account without logging in somewhere else?**
+Yes. InstaHost runs inside the Instagram tab you already have open. It has no login of its own and never sees your password or cookies.
 
-## Use
+**Is it safe? Can Instagram ban me?**
+InstaHost never likes, follows, comments or messages for you. It does make read requests to Instagram's web endpoints in your session for downloads, follower scans and the watchlist, one at a time, slowly, only on request or while Instagram is open, and it backs off when Instagram says to slow down. Instagram's terms restrict unofficial tools, so use it at your own risk.
 
-- **On instagram.com**:
-  - A link button appears after the Share icon of each post, and in the action column of reels in the Reels tab.
-  - Click it, or focus it with Tab and press Enter, to copy the clean link. The icon briefly turns into a check mark.
-  - Screen readers hear "Clean link copied".
-- **Toolbar popup**:
-  - **Run InstaHost on Instagram** pauses or resumes everything.
-  - **Instagram account** shows the account of the Instagram tab you are on, or the account seen most recently. **Settings profile** chooses which profile that account uses.
-  - **Copy clean link** copies the current tab's post or reel link, and shows the link first.
-  - **Ghost mode** turns ghost mode on or off for the shown account's profile. On an Instagram tab it shows how many story views, read receipts and typing signals were held back there.
-  - **Find a setting** searches all settings and tolerates typos.
-  - **Open dashboard** opens the settings dashboard.
-- **Dashboard** (also via the extension's Options):
-  - Press `/` to search, and Escape to clear.
-  - Each feature shows what it does, how well it is supported in each browser, and its options. Options that depend on another setting say so.
-  - Under Copy clean link, **Try a link** shows the clean version of any link you paste. Under OLED dark, a preview shows the difference and follows its options.
-  - **Editing settings for** at the top chooses which settings profile the switches change.
-  - **Profiles and accounts** lists the Instagram accounts InstaHost has seen and the profile each uses. It also creates, renames and deletes profiles. **Forget** removes an account and anything InstaHost kept for it.
+**Does ghost mode really hide me?**
+It holds back the signals that tell others you viewed a story, read a message or were typing, from this browser. It has **not** been checked against a second account on live Instagram, and it cannot hide everything (for example, anything you do on another device). Read [COMPATIBILITY.md](COMPATIBILITY.md#ghost-mode) before relying on it.
 
-## Develop
+**Can it recognize a song that has no credit?**
+No. It shows the song or original sound Instagram names for the reel. Recognizing uncredited audio needs a recognition service or a fingerprint database, and InstaHost sends nothing to third parties.
+
+**Can it open view-once messages without the sender knowing?**
+No, and it will not. View-once and disappearing media carry the sender's choice that they vanish and that they will know when it is opened. InstaHost does not defeat that. See [COMPATIBILITY.md](COMPATIBILITY.md#disappearing-and-view-once-media).
+
+**Does it work on a phone or in Firefox for Android?**
+No. InstaHost targets desktop Chrome and Firefox.
+
+**Does it send my data anywhere?**
+No. There is no telemetry and no backend. Besides Instagram itself, the only thing it fetches is Instagram's own media files, when you download or save to the Gallery.
+
+**Why is some text English only?**
+Controls that find buttons by their label (Like, Share, Repost…) currently match English labels. Localization is planned.
+
+## Limits
+
+- **Nothing is verified on live Instagram yet.** Selectors, labels and request shapes are modeled. The first real-world checks found layout problems that were then fixed, and more are likely. The checks still owed are listed in [TESTING.md](TESTING.md#outstanding-live-checks).
+- **Behaviors Instagram Web cannot support** (app gestures, iOS integrations, haptics, app icons, device identifiers, screenshot detection) are not offered. About seventy are listed with reasons in [COMPATIBILITY.md](COMPATIBILITY.md).
+- **Behaviors that defeat other people's privacy choices** (view-once and disappearing media, keeping unsent messages, revealing hidden poll answers, call recording) are declined on purpose.
+- **Firefox needs a signed build to stay installed** across restarts.
+- **Bulk downloads** stop at 500 posts and read about 12 posts every 3 seconds.
+- A local change such as hiding a count or a post changes only what you see. It is not a privacy guarantee for your account.
+
+## Privacy and safety
+
+- InstaHost keeps your settings, settings profiles, the Instagram usernames you used in this browser, and what you choose to save (history, Gallery, notes, watchlist). All of it stays in this browser profile, separated by account. **Forget** on an account removes everything kept for it.
+- The Gallery's protected collections and encrypted backups use passcode-derived keys. The app lock hides the interface; it is not encryption of your Instagram session.
+- Diagnostic reports hold versions and feature health, never account names, addresses, message text or page content.
+- No telemetry, no analytics, no ads, no remote code. The Firefox manifest declares that no data is collected.
+- Requests InstaHost makes are bounded and paced, with backoff when Instagram rate limits.
+
+## Build from source
 
 | Task | Command |
 | --- | --- |
+| Install dependencies | `npm ci` |
 | Run in a development browser with live reload | `npm run dev` (Chrome) or `npm run dev:firefox` |
+| Build both browsers | `npm run build` |
+| Build and zip both browsers | `npm run package` |
 | Type check | `npm run typecheck` |
-| Tests | `npm test` (use this rather than `npx vitest`; see TESTING.md) |
+| Tests (652 in 58 files) | `npm test` (use this, not `npx vitest`; see [TESTING.md](TESTING.md)) |
 | Lint the Firefox build | `npm run lint:firefox` |
-| Smoke test the packages in the installed Chrome and Firefox | `npm run smoke` |
+| Smoke test the packages in installed Chrome and Firefox | `npm run smoke` |
+| Audit the UI (names, focus, contrast, overflow) | `npm run ui-audit` |
+| Synthetic performance run | `npm run perf` |
 | Type check, test and package | `npm run check` |
 
-Read [ARCHITECTURE.md](ARCHITECTURE.md) before adding a feature. [PROGRESS.md](PROGRESS.md) names the next task.
+Built with TypeScript, [WXT](https://wxt.dev/) and Vitest. Read [ARCHITECTURE.md](ARCHITECTURE.md) before adding a feature: each feature declares its settings, dependencies, capability detection, start and cleanup, and shares the selectors, navigation and media discovery in `src/instagram/`.
 
-## Privacy
+## Project documents
 
-- Permissions: `storage`, plus access to `https://www.instagram.com/*` only.
-- No network requests are made by InstaHost. Ghost mode only holds back some of the requests Instagram's own page makes; it never sends any.
-- No telemetry.
-- Stored in this browser profile only: your settings, settings profiles, and the usernames of the Instagram accounts you used here, with when each was last seen. Nothing else is kept today.
-- Per-account settings only separate InstaHost's own settings. They do not change what other people can see on Instagram.
-- The Firefox manifest declares that no data is collected.
+| Document | What is in it |
+| --- | --- |
+| [PRD.md](PRD.md) | Product scope and the release acceptance checks |
+| [FEATURES.md](FEATURES.md) | Every tracked behavior: source, feasibility, implementation, verification |
+| [COMPATIBILITY.md](COMPATIBILITY.md) | Browser and Instagram limitations and the supported alternatives |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Engineering decisions and why |
+| [TESTING.md](TESTING.md) | Commands, coverage, known issues and outstanding live checks |
+| [PROGRESS.md](PROGRESS.md) | What is done, blockers and the next task |
+| [PLANS.md](PLANS.md) | The five-part plan from here to a store release |
+| [DESIGN.md](DESIGN.md), [PRODUCT.md](PRODUCT.md) | The visual system and the product principles |
+| [RyukGramAudit.md](RyukGramAudit.md) | The feature audit of the iOS tweak RyukGram that seeded the inventory |
+
+InstaHost reimplements behavior for the browser independently; it contains no code from RyukGram or SCInsta.
+
+## License
+
+[MIT](LICENSE). InstaHost is an independent project and is not affiliated with, endorsed by or sponsored by Instagram or Meta.
