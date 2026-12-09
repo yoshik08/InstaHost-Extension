@@ -27,7 +27,7 @@ export interface BackupData {
   lists?: Record<string, Partial<Record<ListName, string[]>>>;
 }
 
-export const LIST_NAMES: readonly ListName[] = ['hiddenWords', 'hiddenAccounts', 'dmTemplates', 'reelExempt'];
+export const LIST_NAMES: readonly ListName[] = ['hiddenWords', 'hiddenAccounts', 'dmTemplates', 'reelExempt', 'ghostStoryAllow', 'ghostChatAllow', 'pinnedRecipients'];
 
 interface PlainFile {
   format: typeof BACKUP_FORMAT;

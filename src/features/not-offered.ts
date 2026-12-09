@@ -23,6 +23,27 @@ export const NOT_OFFERED_KIND_TEXT: Record<NotOfferedKind, string> = {
 
 export const NOT_OFFERED: readonly NotOffered[] = [
   {
+    id: 'live.anonymous',
+    name: 'Watch lives anonymously',
+    kind: 'web',
+    reason: 'Watching a live on the web means joining it, and the broadcaster sees who joined. Holding that back would stop the video.',
+    keywords: ['live', 'lives', 'anonymous live', 'watch live', 'broadcast'],
+  },
+  {
+    id: 'dm.unsent-indicator',
+    name: 'Show that someone unsent a message',
+    kind: 'privacy',
+    reason: 'Knowing that a message was unsent means keeping what the sender took back. InstaHost does not keep it.',
+    keywords: ['unsent', 'unsend indicator', 'deleted message', 'removed message'],
+  },
+  {
+    id: 'profile.local-spoofs',
+    name: 'Fake follower counts or profile details',
+    kind: 'privacy',
+    reason: 'A convincing fake profile or follower count shown only to you works as a tool for misleading screenshots, so InstaHost does not make one.',
+    keywords: ['fake followers', 'spoof', 'fake stats', 'fake username', 'fake bio', 'prank'],
+  },
+  {
     id: 'dm.view-once-limits',
     name: 'Replay or save view-once photos and videos',
     kind: 'privacy',

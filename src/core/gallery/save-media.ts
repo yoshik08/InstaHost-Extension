@@ -3,7 +3,8 @@ import { Gallery, MAX_FILE_BYTES, MAX_ITEMS_PER_ACCOUNT } from './store';
 
 const FILE_TIMEOUT_MS = 25_000;
 const SAVE_TIMEOUT_MS = 120_000;
-const MEDIA_TYPES = /^(image|video)\//;
+/** Photos, videos and audio (a reel's sound from the audio button, gallery.audio-download). */
+const MEDIA_TYPES = /^(image|video|audio)\//;
 /** Types for the few answers that name none (or a generic one), by file extension. */
 const TYPE_BY_EXTENSION: Record<string, string> = {
   jpg: 'image/jpeg',
@@ -14,6 +15,9 @@ const TYPE_BY_EXTENSION: Record<string, string> = {
   mp4: 'video/mp4',
   webm: 'video/webm',
   mov: 'video/quicktime',
+  m4a: 'audio/mp4',
+  mp3: 'audio/mpeg',
+  aac: 'audio/aac',
 };
 const GENERIC_TYPES = new Set(['', 'application/octet-stream', 'binary/octet-stream']);
 

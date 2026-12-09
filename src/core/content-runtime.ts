@@ -14,6 +14,7 @@
  */
 import { AccountWatcher, detectAccount } from '../instagram/account';
 import { describeError } from './diagnostics';
+import { selectorHealth } from '../instagram/selector-health';
 import type { FeatureModule } from './feature';
 import { FeatureHost, type FeatureHostOptions } from './feature-host';
 import type { TabDiagnostics, TabStatus } from './messages';
@@ -99,6 +100,7 @@ export class ContentRuntime {
       entries: this.host.diagnostics.entries().map((e) => ({ ...e })),
       accountKnown: (this.#account ?? null) !== null,
       page: pageKind((this.#doc.defaultView?.location.pathname ?? '')),
+      selectors: selectorHealth(this.#doc),
     };
   }
 

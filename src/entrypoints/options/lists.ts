@@ -25,6 +25,15 @@ export const EXEMPT_LISTS: ListSpec[] = [
   { name: 'reelExempt', label: 'Accounts that don’t count', hint: 'Reels from these accounts never use up your allowance. One username per line.', placeholder: '@cooking.school', limit: LIST_LIMIT },
 ];
 
+export const GHOST_LISTS: ListSpec[] = [
+  { name: 'ghostStoryAllow', label: 'Accounts that see my story views', hint: 'Opening these accounts’ stories adds you to their viewer list as usual. One username per line.', placeholder: '@best.friend', limit: LIST_LIMIT },
+  { name: 'ghostChatAllow', label: 'Chats that get read receipts', hint: 'One-to-one chats with these accounts send read receipts as usual. One username per line.', placeholder: '@family', limit: LIST_LIMIT },
+];
+
+export const PINNED_LISTS: ListSpec[] = [
+  { name: 'pinnedRecipients', label: 'Pinned people', hint: 'These accounts come first in Instagram’s Share list when they are in it. One username per line, in the order you want.', placeholder: '@best.friend', limit: 20 },
+];
+
 export const TEMPLATE_LISTS: ListSpec[] = [
   { name: 'dmTemplates', label: 'Templates', hint: 'One message per line.', placeholder: 'Thanks, talk soon!\nI will get back to you tomorrow.', limit: TEMPLATE_LIMIT },
 ];

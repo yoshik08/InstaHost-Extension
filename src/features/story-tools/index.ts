@@ -9,16 +9,21 @@
  *   by the id in the URL; in highlights, whose URL has no item id, the
  *   full-size photo or direct video file the viewer shows.
  */
+import { browser } from 'wxt/browser';
+import { storage } from 'wxt/utils/storage';
 import type { FeatureContext, FeatureModule } from '../../core/feature';
+import { SAVE_TO_GALLERY, type GallerySaveRequest, type GallerySaveResult } from '../../core/downloads/protocol';
+import { accountDataKey } from '../../core/settings/store';
 import { DownloadClient } from '../../core/downloads/client';
 import { isAllowedMediaUrl } from '../../core/downloads/protocol';
 import { extensionFor, MediaApi, MediaApiError, pageFetch, type MediaFile } from '../../instagram/media-api';
-import { STORIES } from '../../instagram/selectors';
+import { GHOST_PAGE, STORIES } from '../../instagram/selectors';
 import { writeClipboardText } from '../../ui/clipboard';
 import { INJECTED_CONTROL_STYLES } from '../../ui/control-styles';
 import { createIcon } from '../../ui/icons';
 import { PageMenu, type PageMenuItem } from '../../ui/page-menu';
-import { DOWNLOADS, STORY_TOOLS } from '../catalog';
+import { DOWNLOADS, GHOST_MODE, STORY_TOOLS } from '../catalog';
+import { releaseHeld } from '../ghost-mode/page';
 import { safePart } from '../downloads';
 
 export const CONTROL_NAME = 'story-tools';
@@ -108,7 +113,12 @@ const TEXT = {
   failed: "Couldn't download this story",
   notFound: "This story can't be downloaded here",
   rateLimited: 'Instagram asked to slow down. Try again in a minute',
+  seenSent: 'Marked as seen',
+  seenNothing: 'Nothing held back for this story yet. Instagram reports a view as you move on; try again after the next story.',
 } as const;
+
+/** Wait after a like or reply before moving on, so Instagram finishes its own request first. */
+export const ADVANCE_DELAY_MS = 600;
 
 function startStoryTools(ctx: FeatureContext): void {
   const { doc, scope, values, nav } = ctx;
@@ -116,6 +126,39 @@ function startStoryTools(ctx: FeatureContext): void {
   const downloadOn = values[STORY_TOOLS.download] === true;
   const mentionsOn = values[STORY_TOOLS.mentions] === true;
   const holdOn = values[STORY_TOOLS.holdAtEnd] === true;
+  const advanceOn = values[STORY_TOOLS.advance] === true;
+  if (advanceOn) {
+    // After a like or a reply, press Instagram's own Next control (stories.advance-after-seen, -after-reply).
+    const next = () =>
+      scope.timeout(() => {
+        if (!storyFromPath(nav.url.pathname)) return;
+        const control = doc.querySelector(GHOST_PAGE.storyNext)?.closest<HTMLElement>('button, [role="button"]');
+        control?.click();
+      }, ADVANCE_DELAY_MS);
+    scope.listen(
+      doc,
+      'click',
+      (event) => {
+        if (!storyFromPath(nav.url.pathname)) return;
+        const control = (event.target as Element | null)?.closest?.('button, [role="button"]');
+        if (!control || control.closest('[data-instahost]')) return;
+        // The Like heart (not Unlike: taking a like back is not a reason to move on).
+        if (control.querySelector(GHOST_PAGE.storyLikeIcon) && control.querySelectorAll('svg[aria-label]').length === 1) next();
+      },
+      { capture: true },
+    );
+    scope.listen(
+      doc,
+      'keydown',
+      (event) => {
+        const key = event as KeyboardEvent;
+        if (key.key !== 'Enter' || key.shiftKey || key.isComposing || !storyFromPath(nav.url.pathname)) return;
+        const field = (key.target as Element | null)?.closest?.(GHOST_PAGE.storyReplyField);
+        if (field && (field.textContent?.trim() || (field as HTMLTextAreaElement).value?.trim())) next();
+      },
+      { capture: true },
+    );
+  }
   if (holdOn) {
     // A video story pauses just before its end, so the viewer waits instead of moving on.
     // Photo stories run on Instagram's own timer, which a page cannot hold.
@@ -136,8 +179,11 @@ function startStoryTools(ctx: FeatureContext): void {
       { capture: true },
     );
   }
-  if (!copyOn && !downloadOn && !mentionsOn) return;
+  const archiveOn = values[STORY_TOOLS.archiveOwn] === true && ctx.account !== null;
+  if (!copyOn && !downloadOn && !mentionsOn && !archiveOn) return;
   const api = new MediaApi({ fetch: pageFetch() });
+  if (archiveOn) startArchive(ctx, api);
+  if (!copyOn && !downloadOn && !mentionsOn) return;
   const downloads = new DownloadClient(scope);
   const menu = new PageMenu(doc, scope, 'story-menu');
 
@@ -169,6 +215,11 @@ function startStoryTools(ctx: FeatureContext): void {
     const list: PageMenuItem[] = [];
     if (copyOn) list.push({ id: 'copy', label: 'Copy story link', disabled: storyLink(ref) === null });
     if (downloadOn) list.push({ id: 'download', label: 'Download story' });
+    // With Ghost mode holding story views back, send this one's on request (stories.manual-seen).
+    const ghost = ctx.state().values;
+    if (ref.kind === 'story' && ghost[GHOST_MODE.enabled] === true && ghost[GHOST_MODE.storySeen] === true) {
+      list.push({ id: 'seen', label: 'Mark as seen', detail: 'tell the owner you viewed it' });
+    }
     if (mentionsOn && ref.kind === 'story' && mentions?.pk === ref.pk) {
       for (const user of mentions.users) list.push({ id: `mention:${user}`, label: `Open @${user}`, detail: 'mentioned' });
     }
@@ -234,6 +285,8 @@ function startStoryTools(ctx: FeatureContext): void {
       if (ok) scope.timeout(() => menu.close(true), 700);
     } else if (id === 'download') {
       void download(ref);
+    } else if (id === 'seen' && ref.kind === 'story') {
+      tell(releaseHeld(doc, 'storySeen', ref.pk) ? TEXT.seenSent : TEXT.seenNothing);
     } else if (id.startsWith('mention:')) {
       const user = id.slice('mention:'.length);
       if (/^[a-z0-9._]{1,30}$/.test(user)) doc.defaultView?.location.assign(`/${user}/`);
@@ -279,6 +332,66 @@ function startStoryTools(ctx: FeatureContext): void {
   };
   scope.add(nav.subscribe(update));
   update();
+}
+
+/** Stories already in the Gallery, by media id, for one account. */
+export function archiveKey(account: string) {
+  return accountDataKey(account, 'storyArchive');
+}
+export const ARCHIVE_LIMIT = 2000;
+export const ARCHIVE_COLLECTION = 'my-stories';
+
+/**
+ * Keep my stories (stories.own-archive): each of your own stories you look at
+ * is saved once to the Gallery, through the same background save as
+ * Downloads' "Save to Gallery". One media request per new story.
+ */
+function startArchive(ctx: FeatureContext, api: MediaApi): void {
+  const { scope, nav } = ctx;
+  const account = ctx.account!;
+  const key = archiveKey(account);
+  let archived: Set<string> | null = null;
+  const busy = new Set<string>();
+
+  const check = async () => {
+    const ref = storyFromPath(nav.url.pathname);
+    if (!ref || ref.kind !== 'story' || ref.username !== account) return;
+    if (!archived) {
+      const stored = await storage.getItem<unknown>(key);
+      archived = new Set(Array.isArray(stored) ? stored.filter((id): id is string => typeof id === 'string' && /^\d{1,25}$/.test(id)) : []);
+    }
+    const pk = ref.pk;
+    if (scope.disposed || archived.has(pk) || busy.has(pk)) return;
+    // The Gallery save goes through Downloads; with Downloads off it would be refused, so ask Instagram for nothing.
+    if (ctx.state().values[DOWNLOADS.enabled] !== true) return;
+    busy.add(pk);
+    try {
+      const info = await api.mediaInfoByPk(pk);
+      if (scope.disposed || info.files.length === 0) return;
+      const many = info.files.length > 1;
+      const request: GallerySaveRequest = {
+        type: SAVE_TO_GALLERY,
+        account,
+        collection: ARCHIVE_COLLECTION,
+        files: info.files.map((file, index) => ({ url: file.url, filename: `${safePart(account)}_story_${pk}${many ? `_${index + 1}` : ''}.${safePart(file.ext)}` })),
+      };
+      const result = (await browser.runtime.sendMessage(request)) as GallerySaveResult | undefined;
+      if (scope.disposed) return;
+      if (result && result.saved === request.files.length) {
+        archived.add(pk);
+        const list = [...archived].slice(-ARCHIVE_LIMIT);
+        await storage.setItem(key, list);
+      } else {
+        ctx.warn(`story tools: archive save failed (${result?.error ?? 'no answer'})`);
+      }
+    } catch (error) {
+      if (!scope.disposed) ctx.warn(`story tools: archive lookup failed (${error instanceof MediaApiError ? error.code : 'unexpected'})`);
+    } finally {
+      busy.delete(pk);
+    }
+  };
+  scope.add(nav.subscribe(() => void check()));
+  void check();
 }
 
 export const storyToolsModule: FeatureModule = {

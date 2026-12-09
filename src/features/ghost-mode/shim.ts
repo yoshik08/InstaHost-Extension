@@ -31,12 +31,20 @@ import {
   BLOCKED_EVENT,
   CONFIG_EVENT,
   parseConfig,
+  parseRelease,
   PING_EVENT,
   PONG_EVENT,
+  RELEASE_EVENT,
+  RELEASED_EVENT,
   type GhostConfig,
 } from './protocol';
 
 export const HOLD_MAX_MS = 15_000;
+/** Held-back signals kept for "Mark as seen" and "Mark as read": the newest few, for a while. */
+export const HELD_KEEP = 20;
+export const HELD_KEEP_MS = 30 * 60_000;
+/** Address and body text kept per held signal, for matching only. */
+const HELD_TEXT_MAX = 16 * 1024;
 
 const INSTALLED = Symbol.for('instahost.ghost-shim');
 
@@ -140,12 +148,25 @@ export interface GhostShim {
   readonly config: GhostConfig | null;
   /** Signals waiting for the config. */
   readonly waiting: number;
+  /** Held-back signals that can still be sent on request. */
+  readonly kept: number;
 }
 
 interface XhrInfo {
+  method: string;
   url: string;
   async: boolean;
   friendlyName: string | null;
+  headers: Array<[string, string]>;
+}
+
+/** A held-back signal that can be sent later, as Instagram made it. */
+interface Kept {
+  category: GhostCategory;
+  at: number;
+  /** Address and body, for matching a story's or chat's id. */
+  text: string;
+  send(): void;
 }
 
 function headerFrom(headers: HeadersInit | undefined, name: string): string | null {
@@ -180,6 +201,35 @@ export function installGhostShim(win: ShimWindow, options: { holdMaxMs?: number 
   const inert = () => config !== null && !anyEnabled(config);
   const report = (category: GhostCategory) =>
     safe(() => doc.dispatchEvent(new win.CustomEvent(BLOCKED_EVENT, { detail: category })));
+
+  /* Held-back signals, kept so one can be sent on request. Typing frames are not kept. */
+  let kept: Kept[] = [];
+  const keep = (category: GhostCategory, text: string, send: () => void) => {
+    const now = Date.now();
+    kept = kept.filter((k) => now - k.at < HELD_KEEP_MS);
+    kept.push({ category, at: now, text: text.slice(0, HELD_TEXT_MAX), send });
+    if (kept.length > HELD_KEEP) kept.splice(0, kept.length - HELD_KEEP);
+  };
+  doc.addEventListener(RELEASE_EVENT, (event) => {
+    let sent = false;
+    let category: GhostCategory | null = null;
+    safe(() => {
+      const request = parseRelease((event as CustomEvent).detail);
+      if (!request) return;
+      category = request.category;
+      const now = Date.now();
+      for (let i = kept.length - 1; i >= 0; i--) {
+        const entry = kept[i]!;
+        if (entry.category !== request.category || now - entry.at >= HELD_KEEP_MS) continue;
+        if (request.match && !entry.text.includes(request.match)) continue;
+        kept.splice(i, 1);
+        entry.send();
+        sent = true;
+        break;
+      }
+    });
+    safe(() => doc.dispatchEvent(new win.CustomEvent(RELEASED_EVENT, { detail: JSON.stringify({ category, sent }) })));
+  });
 
   /** Run `fn` once the config is known, or after holdMaxMs without one. */
   const whenKnown = (fn: () => void) => {
@@ -221,7 +271,7 @@ export function installGhostShim(win: ShimWindow, options: { holdMaxMs?: number 
         headerFrom(init?.headers, FRIENDLY_NAME_HEADER) ?? request?.headers.get(FRIENDLY_NAME_HEADER) ?? null;
       let body = init?.body !== undefined && init.body !== null ? syncText(init.body) : null;
       if (body === null && request && init?.body === undefined) body = await request.clone().text();
-      return classifyHttp({ url, friendlyName, body }, win.location.href);
+      return { category: classifyHttp({ url, friendlyName, body }, win.location.href), text: `${url} ${body ?? ''}` };
     };
     win.fetch = function fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
       const pass = () => Reflect.apply(originalFetch, win, [input, init]) as Promise<Response>;
@@ -235,15 +285,17 @@ export function installGhostShim(win: ShimWindow, options: { holdMaxMs?: number 
       return classifyFetch(input, init, url)
         .catch(() => null)
         .then(
-          (category) =>
+          (found) =>
             new Promise<Response>((resolve, reject) => {
-              if (!category) {
+              const category = found?.category ?? null;
+              if (!found || !category) {
                 pass().then(resolve, reject);
                 return;
               }
               whenKnown(() => {
                 if (isBlocked(category)) {
                   report(category);
+                  keep(category, found.text, () => void pass().catch(() => undefined));
                   resolve(fakeResponse());
                 } else {
                   pass().then(resolve, reject);
@@ -277,7 +329,7 @@ export function installGhostShim(win: ShimWindow, options: { holdMaxMs?: number 
 
     proto.open = function (this: XMLHttpRequest, ...args: unknown[]) {
       safe(() =>
-        info.set(this, { url: String(args[1]), async: args.length < 3 || args[2] !== false, friendlyName: null }),
+        info.set(this, { method: String(args[0]), url: String(args[1]), async: args.length < 3 || args[2] !== false, friendlyName: null, headers: [] }),
       );
       return Reflect.apply(open, this, args);
     } as typeof proto.open;
@@ -286,6 +338,7 @@ export function installGhostShim(win: ShimWindow, options: { holdMaxMs?: number 
       safe(() => {
         const entry = info.get(this);
         if (entry && String(name).toLowerCase() === FRIENDLY_NAME_HEADER) entry.friendlyName = String(value);
+        if (entry && entry.headers.length < 50) entry.headers.push([String(name), String(value)]);
       });
       return Reflect.apply(setRequestHeader, this, [name, value]);
     };
@@ -305,9 +358,19 @@ export function installGhostShim(win: ShimWindow, options: { holdMaxMs?: number 
         category = null;
       }
       if (!category || !entry) return pass();
+      const text = `${entry.url} ${syncText(body) ?? ''}`;
       const decide = () => {
         if (isBlocked(category)) {
           report(category);
+          // Sent later on request with a fresh request, through the original methods (never held again).
+          keep(category, text, () =>
+            safe(() => {
+              const again = new Xhr();
+              Reflect.apply(open, again, [entry.method, entry.url, true]);
+              for (const [name, value] of entry.headers) Reflect.apply(setRequestHeader, again, [name, value]);
+              Reflect.apply(send, again, [body]);
+            }),
+          );
           finishAsLoaded(this);
         } else {
           pass();
@@ -334,15 +397,20 @@ export function installGhostShim(win: ShimWindow, options: { holdMaxMs?: number 
         category = null;
       }
       if (!category) return pass();
+      const text = `${String(url)} ${syncText(data) ?? ''}`;
+      const hold = (category: GhostCategory) => {
+        report(category);
+        keep(category, text, () => void safe(() => pass()));
+      };
       if (config === null) {
         whenKnown(() => {
-          if (isBlocked(category)) report(category);
+          if (isBlocked(category)) hold(category);
           else pass();
         });
         return true;
       }
       if (isBlocked(category)) {
-        report(category);
+        hold(category);
         return true;
       }
       return pass();
@@ -382,6 +450,9 @@ export function installGhostShim(win: ShimWindow, options: { holdMaxMs?: number 
     },
     get waiting() {
       return waiters.size;
+    },
+    get kept() {
+      return kept.length;
     },
   };
   Object.defineProperty(host, INSTALLED, { value: shim });

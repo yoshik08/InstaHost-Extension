@@ -1,0 +1,34 @@
+# Changelog
+
+## 0.1.0 (first release candidate, 2026-12-09)
+
+First version for the Chrome Web Store and addons.mozilla.org. Everything below is tested on synthetic pages in Chrome 156 and Firefox 161. **None of it has been verified on live instagram.com yet**: see "Not verified yet" at the end.
+
+### Privacy
+- Ghost mode: hold back story views, read receipts and typing, each on its own, and stop Instagram saving what you open from search. Send one on purpose with **Mark as seen** (Story tools) or **Mark as read** (in a chat), or let chosen people see you.
+- App lock: a passcode over Instagram and InstaHost's own pages.
+- Direct outside links, Copy clean link, Confirm actions (likes, follows, unfollows, comments, reposts, calls, follow requests, voice messages).
+
+### Feed and filtering
+- Clean feed: sponsored, suggested posts and reels, suggested accounts, Meta AI, optional Threads links, lives, AI-labelled posts and sensitive covers.
+- Fewer distractions, Hidden words and accounts with like thresholds, Simplify Instagram (sidebar entries and order, Repost, Save and Share buttons, call buttons, Messages-only mode with schedules, Reels scroll lock).
+
+### Video and Reels
+- Video speed, Video controls (seek bar, picture in picture, K/M/J/L keys, start muted, reel date, the song on a reel), Reels auto-scroll, Reel limits.
+
+### Downloads and Gallery
+- Downloads for posts, reels, carousels, stories, highlight covers, profile pictures, voice messages and reel audio, locally or to the Gallery. Gallery: collections, tags, search, ZIP export, crop and rotate, protected collections, your own stories kept on request.
+
+### Profiles and messages
+- Profile tools, Follower analysis with growth charts, Watchlist, private notes, Find in lists, Follow requests log, Notification history.
+- Message templates, Chat backgrounds, Chat tools (hidden chats, pinned people in the Share list, folded reels, Notes row).
+
+### Appearance and settings
+- OLED dark (always on with Instagram's dark mode), Accent color, Instagram font, Exact dates, Start page.
+- Dashboard with typo-tolerant search, presets, favorites, recently changed settings, live previews and compatibility notes. Settings profiles per account, backups (optionally encrypted), a troubleshooting report, keyboard shortcuts (Alt+Shift+P, Alt+Shift+G).
+
+### Not verified yet
+- No feature has been checked on live instagram.com. The selectors, labels and request names InstaHost relies on are modeled from public sources and saved pages. See TESTING.md, "Outstanding live checks".
+- Ghost mode has not been checked with a second account.
+- Labels are matched in English only; other Instagram languages leave some features inactive (COMPATIBILITY.md, "Languages").
+- Firefox: settings after a browser restart need a signed build to confirm.

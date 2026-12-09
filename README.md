@@ -64,7 +64,7 @@ Every feature has its own switch, and most have options. Features marked *off by
 
 ### Privacy
 
-- **Ghost mode** *(off by default)*. Stops this browser from telling others that you viewed their story, read their messages or are typing, each separately, plus an option to stop Instagram saving what you open from search to its Recent list. The popup and the **ghost button** in Instagram's sidebar show what was held back on the current tab. It cannot hide everything: see [COMPATIBILITY.md](COMPATIBILITY.md#ghost-mode).
+- **Ghost mode** *(off by default)*. Stops this browser from telling others that you viewed their story, read their messages or are typing, each separately, plus an option to stop Instagram saving what you open from search to its Recent list. The popup and the **ghost button** in Instagram's sidebar show what was held back on the current tab. It cannot hide everything: see [COMPATIBILITY.md](COMPATIBILITY.md#ghost-mode). When you choose, **Mark as seen** (in Story tools) and **Mark as read** (in a chat) send the one signal InstaHost held back, and lists of people can still see your views and read receipts.
 - **App lock** *(off by default)*. A passcode covers Instagram and InstaHost's own pages until you unlock in the popup. It locks on browser start, on demand and after a time you choose. It hides Instagram from people nearby. It does not protect your account.
 - **Direct outside links** *(off by default)*. Links to other sites skip Instagram's click-recording redirect and lose tracking tags.
 - **Copy clean link.** A button after Share copies `instagram.com/p/…` or `/reel/…` without `igsh` and `utm_source`.
@@ -72,15 +72,15 @@ Every feature has its own switch, and most have options. Features marked *off by
 
 ### Feed and filtering
 
-- **Clean feed.** Removes sponsored posts, suggested posts, "Suggested for you" lists and Meta AI prompts. Optionally the Threads links, live broadcasts in the tray and the blur over sensitive posts. Turning it off brings everything back.
-- **Fewer distractions** *(off by default)*. Hides like and view counts, stops feed videos autoplaying, and can hide the stories tray, the whole Home feed, the Explore grid and profile highlights. A button shows each once.
+- **Clean feed.** Removes sponsored posts, suggested posts and reels, "Suggested for you" lists and Meta AI prompts, and optionally posts Instagram labels "AI info". Optionally the Threads links, live broadcasts in the tray and the blur over sensitive posts. Turning it off brings everything back.
+- **Fewer distractions** *(off by default)*. Hides like and view counts, stops feed videos autoplaying, and can hide the stories tray, the whole Home feed, the Explore grid, profile highlights and "Followed by …" lines. A button shows each once.
 - **Hidden words and accounts.** Fold posts and reels that match words or accounts, hide those accounts' stories, and fold posts above or below a like count. Lists are per profile and included in backups.
-- **Simplify Instagram** *(off by default)*. Hides the Reels, Explore and Create entries, the Repost button (and its count) and chat call buttons. Messages-only mode keeps just messages, your profile and More, and can follow a schedule.
+- **Simplify Instagram** *(off by default)*. Hides the Reels, Explore and Create entries, the Repost, Save and Share buttons and chat call buttons, reorders the sidebar, and can lock scrolling in Reels. Messages-only mode keeps just messages, your profile and More, and can follow a schedule.
 
 ### Reels and video
 
 - **Video speed.** A speed button beside the mute button on every video, reel and story: 1×, 1.25×, 1.5×, 2×, 0.5×. Remembered per account.
-- **Video controls.** A seek bar along the bottom of every video, picture-in-picture where the browser allows it, and optionally every new video starting muted, the posting date on each reel, and **the song on each reel** (the credit Instagram gives it, with a click to copy the name).
+- **Video controls.** Keyboard shortcuts (K pause, M mute, J and L skip 5 seconds), a seek bar along the bottom of every video, picture-in-picture where the browser allows it, and optionally every new video starting muted, the posting date on each reel, and **the song on each reel** (the credit Instagram gives it, with a click to copy the name).
 - **Reels auto-scroll** *(off by default)*. In the Reels viewer only, moves to the next reel after the current one has played once, twice or three times, skipping sponsored reels. Pausing stops it, and it does nothing on any other page.
 - **Reel limits** *(off by default)*. A daily allowance by time and/or by number of reels, with a weekend allowance, exempt accounts, an optional strict mode, and two weeks of usage history.
 
@@ -94,19 +94,23 @@ Every feature has its own switch, and most have options. Features marked *off by
 
 - **Profile tools.** Copy a username, link, name or bio; view or download the full-size picture; exact follower counts; "Follows you"; likes, comments and dates on grid posts; and bulk download of the last 12, 50 or all posts (read slowly, up to 500) or the last 50 tagged posts.
 - **Follower analysis.** Press Scan on your own profile to see who does not follow you back, who you do not follow back, and new or lost followers since the last scan, with growth charts. It only reads. It never follows or unfollows anyone.
+- **Find in lists.** A search box above followers, following, likes and story viewer lists.
+- **Follow requests log** and **Notification history** *(off by default)*. A private list of the requests you send, with a note when one is no longer pending, and the notifications you have seen, searchable in the dashboard.
 - **Watchlist** *(off by default)* and **Private profile notes.** Watch profiles you choose for changes to name, bio, links, pronouns, privacy or picture, checked gently while Instagram is open. Keep a private note per profile, written in the dashboard.
 
 ### Messages
 
 - **Message templates.** Saved replies inserted from a button or Alt+T without sending.
+- **Chat tools.** Hide chosen chats from your inbox and the Share list (in this browser only), pin people to the top of the Share list, fold reels people send you, and hide the Notes row.
 - **Chat backgrounds** *(off by default)*. Pure black or a quiet gradient, for all chats or one. Only you see it.
-- **Story tools.** Copy a story's link, download it, or open the accounts it mentions, from a button in the corner of the viewer. Video stories can wait at their end.
+- **Story tools.** Copy a story's link, download it, or open the accounts it mentions, from a button in the corner of the viewer. Video stories can wait at their end, the viewer can move on after a like or reply, and your own stories can be kept in your Gallery.
 
 ### Appearance and settings
 
 - **OLED dark.** Turns Instagram's dark mode true black, menus and dialogs included. Always on once Instagram's dark mode is on.
+- **Accent color** *(off by default)*. Your color for Instagram's buttons, links and, optionally, sidebar icons.
 - **Instagram font, exact dates, start page** *(off by default)*. Another installed font, "Dec 5, 2026" instead of "3d", and Instagram opening on the page you choose.
-- **Dashboard.** Searchable settings with typo-tolerant search, plain-language explanations, keyboard navigation, presets (Private browsing, Focus, Clean feed only), favorites, recently changed settings and compatibility notes. In AMOLED black with a neobrutalist look.
+- **Dashboard.** Searchable settings with typo-tolerant search, plain-language explanations, keyboard navigation, presets (Private browsing, Focus, Clean feed only), favorites, recently changed settings and compatibility notes, and live previews of appearance choices. In AMOLED black with a neobrutalist look.
 - **Profiles, backup and restore.** Multiple settings profiles linked to accounts, encrypted or plain backups, and merging a backup into another computer. History is never included.
 - **Troubleshooting report.** A report with versions and feature health, and no account names, addresses or page content, that you can attach to an issue.
 
@@ -147,11 +151,29 @@ To update, rebuild and click the reload icon on the InstaHost card.
 
 After installing, open about:addons → InstaHost → **Permissions** and make sure access to `www.instagram.com` is allowed. InstaHost cannot work without it, and the popup offers an **Allow on instagram.com** button when it is missing.
 
+### Building from source (add-on reviewers)
+
+The sources zip (`instahost-0.1.0-sources.zip`) holds everything needed. With Node.js 26.13.0 and npm 11.20.0 (any Node 22.12+ works):
+
+```sh
+npm ci
+npm run build:firefox   # or build:chrome
+```
+
+The output is `.output/firefox-mv3/` (or `.output/chrome-mv3/`). The code is TypeScript bundled by WXT and Vite, with no remote code. Checks: `npm run typecheck`, `npm test`, `npm run lint:firefox`.
+
 ### Using it
 
 - **On instagram.com**, controls appear beside what they act on: a link button after Share, a download button, a speed button beside mute, a seek bar under videos, and the ghost button above More in the sidebar. Tab to a control and press Enter to use it.
 - **The toolbar popup** has the pause switch for everything, the current Instagram account and its settings profile, quick actions (copy the current link, ghost mode), and a search box that tolerates typos. Paste an Instagram link or type `@username` there to open it without tracking tags.
 - **The dashboard** (the popup's *All settings*) has every setting with its explanation and how well each browser supports it. Press `/` to search.
+- **Keyboard shortcuts:** Alt+Shift+P pauses or resumes InstaHost, Alt+Shift+G turns Ghost mode on or off. Change them in `chrome://extensions/shortcuts` or Firefox's *Manage Extension Shortcuts*.
+
+## Privacy, changes and store material
+
+- [PRIVACY.md](PRIVACY.md): what InstaHost stores (only in your browser), the requests it makes (only to Instagram and its media servers), and what it never does.
+- [CHANGELOG.md](CHANGELOG.md): what is in each version, and what is not verified yet.
+- [docs/store/](docs/store/listing.md): store descriptions, permission justifications and screenshots made from synthetic pages (`node scripts/store-screenshots.mjs`).
 
 ## FAQ
 

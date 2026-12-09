@@ -25,6 +25,8 @@ Commands come from `package.json` and the npm lockfile (`package-lock.json`). Al
 | UI audit (accessibility and layout, installed browsers) | `npm run ui-audit` (after `npm run build`) | 2026-12-08, latest run (after App lock, Gallery, Watchlist and Instagram font): 0 issues on 11 surfaces in Chrome and 9 in Firefox. The added surfaces are the Gallery (wide and narrow), the image viewer, the locked popup and the Instagram lock cover (screenshot). Earlier the same day, after Start page, Exact dates and the growth charts: Chrome 0 issues, Firefox 0 issues. The dashboard's Tab walk had reached its 160-stop cap, so its last controls went unchecked. The cap is now 300, and the full walk of 173 stops passes in both layouts. Earlier: Chrome: 0 issues on 9 surfaces, re-run after each dashboard change on 2026-12-08. The narrow layout twice overflowed and was fixed: a long URL in a description (now wraps), and a choice select widened by its option labels (now a fixed, shrinkable width). Firefox: 0 issues; focus visibility and the narrow layout not verifiable in this harness (see "UI audit"). Screenshots and `report.json` in `.output/ui-audit/<browser>/`. |
 | Synthetic performance comparison (Chrome) | `npm run perf` (after `npm run build`; `PERF_ROUNDS` sets the rounds) | See "Performance (synthetic)" below |
 | Everything except smoke | `npm run check` | typecheck + tests + package |
+| Smoke test an unpacked store zip (P4 clean install) | `npm run package`, unzip each zip into a new folder, then `SMOKE_CHROME_EXTENSION=<folder> node scripts/smoke-browsers.mjs chrome` and `SMOKE_FIREFOX_EXTENSION=<folder> node scripts/smoke-browsers.mjs firefox` | 2026-12-09: Chrome 96 of 96, Firefox 93 of 93 plus 1 not verifiable |
+| Store screenshots | `node scripts/store-screenshots.mjs` (after `npm run build`) | writes six 1280×800 PNGs to `docs/store/screenshots/` from synthetic pages |
 | Regenerate icons | `npm run icons` | writes `public/icon/*.png` |
 | Development mode with live reload | `npm run dev`, `npm run dev:firefox` | not run |
 
@@ -35,6 +37,55 @@ Commands come from `package.json` and the npm lockfile (`package-lock.json`). Al
   - Until 2026-12-07 it corrected only the working directory. The CLI path, resolved from the script's own location, kept the lower-case spelling, which caused the intermittent "no tests" runs recorded earlier.
   - Confirmed by reverting only the CLI-path correction: every suite failed again. With the fix, 6 of 6 runs from a lower-case working directory passed.
 - `npm run smoke` needs Node 22.18+ or 23.6+ (built-in TypeScript type stripping, used to import the fixture module). It drives the locally installed browsers through `puppeteer-core`. `CHROME_PATH` and `FIREFOX_PATH` override the default Windows install paths. It never contacts Instagram: requests to `https://www.instagram.com/` are answered with the markup from `tests/fixtures/instagram.ts` (a profile page at `/smoke.someone/`, `{}` for `/api/` paths), and all other requests are aborted. Downloads are therefore checked only up to the media-info request.
+
+## Results by layer, 2026-12-09 (PLANS.md P2)
+
+Run on Windows 11 with Node 26.13.0, headless Chrome 156.0.8078.48 and headless Firefox 161.0.1, on the working tree after P1 and P2. Instagram was never contacted. Live results are kept apart: nothing below is a live result.
+
+**Commands and results**
+
+| Command | Result |
+| --- | --- |
+| `npm run typecheck` | pass, 0 errors |
+| `npm test` | 757 tests in 65 files pass (after the review fixes and selector health) |
+| `npm run build` | Chrome and Firefox MV3 builds ok; both manifests carry the three keyboard commands |
+| `npm run lint:firefox` | 0 errors, 0 notices, 1 known warning (Firefox for Android minimum version) |
+| `node scripts/smoke-browsers.mjs chrome` | 100 of 100 checks pass (latest run, with every step below) |
+| `node scripts/smoke-browsers.mjs firefox` | 97 of 97 checks pass, plus 1 not verifiable (restart persistence, as before) |
+| `npm run ui-audit` | 0 errors in Chrome and Firefox; the 5 "info" rows are the known Firefox focus and narrow-layout limits |
+| `npm run perf` (20 and 80 rounds) | see "Performance (synthetic)", 2026-12-09 |
+
+**Fixture tests (Vitest, synthetic markup)** for the features added in P1: see the coverage table rows dated 2026-12-09. P2 also added the tests PLANS.md asked for on 2026-12-08: the auto-scroll scroller path (`tests/reel-autoscroll.test.ts`, "where it scrolls": own scroller, page scroll, fallback, nested units, last reel), the seek bar in a real pointer event order (`tests/video-controls.test.ts`), rail marking (`tests/real-rail.test.ts`, `markRail`), and Save to Gallery with a redirect, a generic content type, whole and partial 206 answers, audio, expired links and SVG (`tests/gallery-save-media.test.ts`). Each was checked by putting the old behavior back: the auto-scroll change failed 2 tests, the seek-bar change 1, the audio change 1.
+
+**Browser smoke steps (installed builds, synthetic pages)** added 2026-12-09, each passing in both browsers:
+
+| Step | What it proves in the real browser |
+| --- | --- |
+| Accent color | the attribute is set live, `--ig-primary-button` computes to the chosen color, the dashboard preview follows, off restores |
+| Clean feed: AI posts | an "AI info" post is hidden live (computed `display: none`), others stay, off shows it |
+| Find in lists | a named search box appears over an account dialog; typed keys narrow the rows; Escape clears |
+| Simplify: sidebar order | "Messages first" gives the Messages entry a computed CSS order of -10; Instagram's order restores |
+| Video controls: keyboard | M mutes and unmutes the video in view |
+| Chat tools | "Hide this chat" by keyboard stores the chat for the account and hides its inbox row with the note; forgetting it shows the row |
+| Ghost mode: Mark as read | a read-receipt request made in the page world is held (it never reaches the network), and "Mark as read" sends exactly one request |
+| Chat backgrounds | a chat gets the pure black background live; off removes it |
+| Notification history | a notifications panel is stored for the account and listed in Your history |
+| Follow requests log | Follow turning into Requested is stored as pending and listed in Your history |
+| Reels auto-scroll | a real clip recorded in the page plays to its end, and the next reel is scrolled to the top |
+| Song on a reel | the credited song from a synthetic media answer shows on the reel after it plays, named; off removes it |
+| PRD check 3 | three rounds of client-side feed → reels → messages → feed leave one control per post, none left over, and the action looks up the post now shown |
+| Story tools: Mark as seen | a held story view is sent only when "Mark as seen" is chosen from the story menu |
+| Ghost mode: read on reply | sending a message releases that chat's held read receipt |
+| Chat tools: pins, folded reels, Notes row | a pinned person's row is drawn first in a flex Share list; a shared reel folds and Show brings it back; the Notes row is hidden while inbox rows stay |
+| Simplify: Save, Share, scroll lock | Save and Share leave posts while Like stays; the wheel and the down arrow are stopped on Reels |
+
+Two existing steps failed first, and both were out-of-date checks, not code bugs: the dashboard palette check still expected the paper colors the dashboard had before its AMOLED redesign of 2026-12-08, and the Save to Gallery step expected the old file name and the `redirect: 'error'` option that the 2026-12-08 fix removed. Both checks were updated. Three new steps failed first because of the harness: reading storage before the Follow button had settled, a video placed outside the viewport, and page-world overrides that InstaHost's isolated world cannot see (auto-scroll now uses a real recorded clip).
+
+**UI audit surfaces** added 2026-12-09, 0 errors in both browsers: the dashboard with every Options panel open (live previews and the new lists), a chat with "Hide this chat" and "Mark as read", the inbox's hidden-chats line, Find in lists over a followers dialog with text typed, and the follow-request note on a profile. The audit's profile page first showed the wrong signed-in account; that fixture was fixed.
+
+**Not covered by any browser step yet:** the browser-level keyboard shortcuts (the harness cannot press them), the story archive, the local seen and read marks, and Find in lists' row counts beyond one dialog. They are fixture-tested.
+
+**Live (signed-in Instagram):** none on 2026-12-09. See "Outstanding live checks".
 
 ## Automated coverage
 
@@ -57,7 +108,8 @@ Commands come from `package.json` and the npm lockfile (`package-lock.json`). Al
 | Fewer distractions | `tests/distractions.test.ts` | Count texts recognized and other short texts refused; off by default; counts beside icons, the likes line and "Liked by" hidden, a caption number and the post left alone; reels column counts and later reels; stories tray on Home only, also when it loads later, profile highlights untouched; Explore note with a named section, "Show Explore this time" reveals and focuses the grid until the next navigation; Explore search and tag pages untouched; a feed video that starts by itself pauses, one started by a click in its post plays and may restart, a recycled video asks again; reels, clicks in another post and the autoplay option off are respected; each option on its own; off and the kill switch restore everything and release observers and navigation listeners; independent of Clean feed's hiding in both directions; Home feed note with show-once, off by default; highlights row hidden without the post grid |
 | Video speed | `tests/video-speed.test.ts` | Speed steps; one named button per video in its wrapper, no duplicates; click changes every video and never reaches Instagram's handler; new videos and source swaps get the speed; remembered per confirmed account only; nothing stored without an account or with remembering off; off removes buttons and restores 1× |
 | Confirm actions | `tests/confirm-actions.test.ts` | Off by default; like held until confirmed and done exactly once; the question names the action; Cancel and Escape undo and return focus; follow, unfollow; story likes as their own option; double click on a photo; comments by button and Enter only when on; reposts and calls; follow-request accepts only in a request row and only when chosen, other Confirm buttons untouched; only chosen actions asked; off and pause remove everything |
-| Video controls | `tests/video-controls.test.ts` | Reel date text, pill after play, one request per reel, off by default, removed when off; time format; one named seek bar per video, hidden without a timeline; follows playback, seeks when dragged and holds still under the pointer; arrow keys ±5 s, Home and End, keys never reach Instagram; pointer events kept from Instagram while clicks elsewhere on the video pass; seek bar off on its own; picture in picture hidden where unsupported, named button in the shared strip after the speed button, opens, re-enables a disabled player, shows pressed, closes; speed button and strip survive turning picture in picture off; always-mute off by default, mutes each new source once and respects an unmute; off and pause remove everything and release scopes; later videos |
+| Video controls | `tests/video-controls.test.ts` | Reel date text, pill after play, one request per reel, off by default, removed when off; time format; one named seek bar per video, hidden without a timeline; follows playback, seeks when dragged and holds still under the pointer; arrow keys ±5 s, Home and End, keys never reach Instagram; pointer events kept from Instagram while clicks elsewhere on the video pass; seek bar off on its own; picture in picture hidden where unsupported, named button in the shared strip after the speed button, opens, re-enables a disabled player, shows pressed, closes; speed button and strip survive turning picture in picture off; always-mute off by default, mutes each new source once and respects an unmute; off and pause remove everything and release scopes; later videos |
+
 | Song on a reel | `tests/reel-music.test.ts`, `tests/media-api.test.ts` | Credit parsing (song, original sound, post music, bad shapes, control characters, length); off by default makes no request; one request serves date and song; no credit shows nothing and asks once; refused request leaves the reel alone; click copies and does not reach the page; recycled player; off, feature off and kill switch remove it and release scopes. Fixture only: no smoke step, field names not captured live |
 | Downloads: media lookup | `tests/media-api.test.ts` | DASH audio track (best bandwidth, `&amp;` unescaped, single videos only); shortcode ↔ media id (incl. long private codes), largest photo and video version, carousel order, empty answers, full-size profile picture, extensions; one same-origin request with the web app id per item, in-flight sharing, bounded cache, 429 pause for every request and recovery, sign-in, missing and network errors |
 | Downloads: background manager | `tests/download-manager.test.ts` | Completion and per-file progress, at most 3 at once across jobs, network retry with backoff then failure after 3 attempts, no retry for expired links, cancel (active cancelled, queued never started, one report), cancel from the browser's download list, refused downloads, recovery after a background restart; only https Instagram media hosts and traversal-free relative names accepted, file count bounded |
@@ -93,6 +145,11 @@ Commands come from `package.json` and the npm lockfile (`package-lock.json`). Al
 | Not offered | `tests/not-offered.test.ts` | Searches for well-known left-out behaviors find their explanation; real settings are not crowded out; every listed id is classified in FEATURES.md |
 | Chat backgrounds | `tests/chat-backgrounds.test.ts` | Conversation from the path; off by default; default background in conversations only; per-chat choice from the button, stored for the account; other chats keep the default; cleanup |
 | Popup quick action | `tests/popup-quick-action.test.ts` | Ready, paused, disabled, no host access, not a post |
+| P1 1b extensions (2026-12-09) | `tests/cheap-extensions.test.ts` | Clean feed suggested reels (posts and rows) and AI-labelled posts, captions mentioning the words untouched, later posts, off and kill switch; "Hide who you know" (recognition, facepile with avatars, "liked this" line, post kept, kill switch); sidebar order (list child, orders, notifications by icon, missing profile entry, off and pause); keyboard shortcuts (key map, typing targets, current video, play, mute, skip, on, off, kill switch); voice-message confirmation in chats only; Accent color rules, attribute, every color, off, kill switch, late sidebar tint, scopes |
+| Live previews (2026-12-09) | `tests/live-previews.test.ts` | Accent, font, date and chat background previews follow values and say when off |
+| Ghost mode additions (2026-12-09) | `tests/ghost-extras.test.ts` | Story owner, thread id, chat peer, tray owner; exceptions config; release request validation; shim keeps and sends held fetch (matched by id, once), XHR (method, headers, body), beacon (bound of 20, newest), nothing kept while off; exceptions for stories and chats (late chat header, live list edit, option off); Mark as read button (nothing held, sent, only this chat, removed off chat, absent when receipts not held or option off); read on reply (Send click, Enter, Shift+Enter ignored); chats opened shown as read per account; watched stories dimmed except exceptions, kill switch, scopes; Story tools Mark as seen and its absence when views are not held; move on after like and after a reply with text only |
+| P1 1c features (2026-12-09) | `tests/larger-features.test.ts` | Chat tools (validation, Share dialog and usernames, hide and show a chat, inbox line and reveal, Share list hiding and pins, per account, no account, folded reels and Show, Notes row in Messages, off, kill switch, scopes); Find in lists (profile links, accents, rows, minimum size, named box, filtering, later rows, Escape and key isolation, cleanup); Follow requests log (bounds and order, button account on profiles and rows, header state, logging only when Requested, off by default, no account, ended note, accepted, Forget, warning off); Simplify Save and Share hiding (not in the sidebar) and Reels scroll lock (wheel, keys, typing, other pages, off); browser shortcuts (pause, Ghost mode for the last account's profile, dashboard, unknown) |
+| Story archive and Notification history (2026-12-09) | `tests/archive-and-notifications.test.ts` | Own story saved once to my-stories and remembered across restarts; others' stories, off and no account never saved; failed saves retried later; notification text without ages, dedupe, bound of 500, search; panel by heading never the sidebar; off by default, rows loaded later, per account, last batch written on stop, nothing without an account |
 
 Each of these behaviors was also checked by temporarily breaking it in the source and confirming the matching tests failed:
 
@@ -234,6 +291,22 @@ The packaged zips are archives of the same two directories. Installing from the 
 
 ## Performance (synthetic)
 
+**2026-12-09 (after P1 and P2), headless Chrome 156.0.8078.48.** This machine was under heavy load during the run (other applications running), so absolute times are about twice those of 2026-12-08: the paused mode's median round went from 27 to 49–54 ms and its layout time from 102 to 186–232 ms. Compare modes within the same run, not across days.
+
+| Rounds | Mode | Median round | Worst round | Script | Layout | Heap growth | DOM nodes after | Event listeners after |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20 | Paused | 51 ms | 75 ms | 7 ms | 215 ms | 60 KB | 2,665 | 10 |
+| 20 | Active, defaults | 72 ms | 127 ms | 231 ms | 250 ms | 371 KB | 3,442 | 133 |
+| 20 | Active, 29 features on | 80 ms | 156 ms | 344 ms | 242 ms | 503 KB | 3,537 | 168 |
+| 80 (before the fix below) | Active, defaults | 71 ms | 259 ms | 1,225 ms | 1,545 ms | 411 KB | 3,442 | 133 |
+| 80 (before the fix below) | Active, 29 features on | 76 ms | 306 ms | 1,553 ms | 1,588 ms | 586 KB | 3,537 | 168 |
+
+- Nodes and listeners are identical at 20 and 80 rounds in every mode, so nothing grows with use. There are 35 more listeners than on 2026-12-08 (133 against 98 with defaults); they are document-level and constant, and at least part of them belong to features and options on by default since then (Chat tools, Find in lists, keyboard shortcuts). Which listener belongs to which feature was not counted.
+- **Found and fixed (P3):** turning off the five features added in P1 did not lower script time, but turning off Downloads or Copy clean link did. Their button placement read layout (`getBoundingClientRect`, `getComputedStyle`) right after inserting the previous post's button, forcing one layout per post. Placement now reads every post's row first and inserts afterwards (`isRailColumn` and `applyRail` in `src/instagram/media.ts`). In the same run before and after, the worst round with defaults fell from 215–273 ms to 127–137 ms and layout time from 347–543 ms to 237–250 ms; with every feature on, the worst round fell from 271–306 ms to 156–187 ms.
+- Chat tools and Notification history also skip their per-batch work when there is nothing to do (no hidden chat or pin, no "Notifications" text in the added content).
+
+**2026-12-08:**
+
 Run 2026-12-08 with `npm run perf` in headless Chrome 156 on this Windows machine. Each mode ran twice; the table shows the first run of each. Instagram was not contacted.
 
 **Workload, per round:**
@@ -282,20 +355,26 @@ These remain PRD check 8's live part.
 
 ## PRD core release acceptance checks
 
-Status as of 2026-12-08, version 0.1.0 working tree. "Synthetic" means the smoke test page above, not instagram.com.
+**Status as of 2026-12-09 (PLANS.md P4), version 0.1.0.** Artifacts: `.output/instahost-0.1.0-chrome.zip` (220.0 kB) and `.output/instahost-0.1.0-firefox.zip` (220.1 kB), rebuilt and re-tested after the review fixes, each unpacked into a new folder and installed in a new, clean browser profile (`SMOKE_CHROME_EXTENSION` and `SMOKE_FIREFOX_EXTENSION`). Browsers: headless Chrome 156.0.8078.48 and headless Firefox 161.0.1. "Synthetic" means the smoke test's fixture pages, not instagram.com. Live results are a separate column, and none exist yet.
 
-| # | Check | Chrome | Firefox |
-| --- | --- | --- | --- |
-| 1 | Clean install; popup and dashboard open without errors | pass (synthetic, clean temporary profile) | partial: installs and renders; console errors not observable, needs a manual Browser Console check |
-| 2 | Keyboard settings change takes effect on Instagram and persists after restart | pass on synthetic page; live pending | effect pass on synthetic page; restart persistence pending (needs signed build) |
-| 3 | Feed → reels → messages navigation without duplicate controls or stale actions | fixture-tested only; live pending | fixture-tested only; live pending |
-| 4 | Account switch keeps settings and history isolated | pass on synthetic page (settings); per-account history (downloads, visits, Reels usage, follower snapshots) fixture-tested; live pending | pass on synthetic page (settings); history fixture-tested; live pending |
-| 5 | Permitted media download, completion, cancellation or failure recovery | partial: button and media lookup smoke-tested; completion, cancel, retry and failure fixture-tested (manager and feature); a real download pending live (the harness may not contact Instagram's CDN) | same as Chrome |
-| 6 | Feed filter on and off restores content | pass on synthetic page (Clean feed, sponsored post, keyboard toggle); live pending | pass on synthetic page (Clean feed, sponsored post, keyboard toggle); live pending |
-| 7 | Kill switch removes injected controls; native interactions still work | pass on synthetic page (controls, OLED colors, ghost mode signals); live pending | pass on synthetic page (controls, OLED colors, ghost mode signals); live pending |
-| 8 | Extended browsing with and without the extension; scrolling and observer counts | synthetic: run (see "Performance (synthetic)"), no growth in listeners, nodes or heap across 20 and 40 rounds; scrolling frame rate and live pending | not run |
+| # | Check | Chrome (packaged, synthetic) | Firefox (packaged, synthetic) | Live instagram.com |
+| --- | --- | --- | --- | --- |
+| 1 | Clean install; popup and dashboard open without errors | pass: installs from the zip's contents, popup and dashboard render, no console or page errors | pass with a limit: installs as a temporary add-on, popup and dashboard render; this harness cannot read Firefox's extension-page console, so the Browser Console check stays manual | pending |
+| 2 | Keyboard settings change takes effect and persists after a restart | pass: keyboard change removes post buttons live; the setting survives a browser restart | effect pass; restart persistence pending (temporary add-ons are removed on restart; needs a signed build) | pending |
+| 3 | Feed → reels → messages without duplicate controls or stale actions | pass: three rounds of client-side navigation leave one control per post, none left over, and the action looks up the post now shown | pass (same step) | pending |
+| 4 | Account switch keeps settings and history isolated | pass: settings follow each account; per-account history is fixture-tested | pass (same) | pending |
+| 5 | Permitted download, completion, cancellation or failure recovery | partial: the button, destination menu, media lookup and Save to Gallery (a synthetic file into the real IndexedDB) pass; completion, cancel, retry and failure are fixture-tested; a real file from Instagram's CDN cannot be fetched offline | partial (same) | pending |
+| 6 | Feed filter on and off restores content | pass: Clean feed's sponsored post, and "Hide posts marked as AI", hide and return live | pass (same) | pending |
+| 7 | Kill switch removes controls; native interactions still work | pass: controls, styles and OLED colors go, Instagram's Share still receives clicks, ghost mode releases | pass (same) | pending |
+| 8 | Extended browsing with and without the extension; scrolling and observer counts | synthetic: nodes and listeners identical at 20 and 80 rounds; a forced-layout cost found and fixed (see "Performance (synthetic)"); frame rate not measured | not run: `scripts/perf.mjs` reads Chrome's DevTools metrics, which Firefox's WebDriver BiDi does not offer | pending |
 
-**Release readiness: not ready.** No check has been run on live Instagram. Check 5 lacks a real download, check 8 is synthetic and Chrome-only, and Firefox restart persistence needs a signed build.
+**Other P4 items:**
+- `npm run typecheck`, `npm test` (757), `npm run lint:firefox` (0 errors), `npm run ui-audit` (0 errors in both), `npm run perf`: pass on 2026-12-09.
+- Permissions: `storage`, `downloads`, `https://www.instagram.com/*`, `https://*.cdninstagram.com/*`, `https://*.fbcdn.net/*`, each justified in ARCHITECTURE.md ("Permissions") and used. Nothing added in P1. The source has no cookie access, no `eval`, `new Function` or remote scripts; remote addresses appear only in comments. Diagnostic warnings of the new features carry no content.
+- Store material: PRIVACY.md, CHANGELOG.md (with "Not verified yet"), `docs/store/listing.md` (descriptions, single purpose, permission justifications, data usage, reviewer notes), six 1280×800 screenshots from synthetic pages in `docs/store/screenshots/`, icons at 16, 32, 48, 96 and 128 px, the sources zip and README build steps for reviewers.
+- **Blocked:** a signed Firefox build. Signing on addons.mozilla.org needs the owner's AMO account and API keys, and it is an outward-facing submission. Firefox restart persistence (check 2) waits for it.
+
+**Release readiness: not ready.** Every check on synthetic pages passes or is recorded as partial with the reason. PRD and PLANS.md P5 require live verification, and none has been done.
 
 ## Known issues
 
@@ -331,3 +410,6 @@ These need a signed-in Instagram account in each browser, and two accounts for i
 4. Firefox: open the Browser Console (Ctrl+Shift+J) with the popup and dashboard open and confirm no InstaHost errors. In the same session, Tab through the popup and the dashboard and confirm the lilac focus ring on every stop (the UI audit cannot observe focus in Firefox), and narrow the dashboard window below 760px to check the wrapped layout.
 5. Firefox: install a signed build (AMO unlisted signing) or use Developer Edition with `xpinstall.signatures.required=false`. Change a setting, restart and confirm it persisted.
 6. PRD checks 3, 7 and 8 on instagram.com in both browsers.
+7. Features and options added 2026-12-09 (P1), each fixture-tested only. Every "Remaining manual checks" line in FEATURES.md for `theme.accent`, `theme.live-previews`, `dm.chat-tools`, `profile.list-filter`, `profile.follow-requests`, `notif.history`, `adv.keyboard-shortcuts`, and the 2026-12-09 additions to `privacy.ghost-mode`, `stories.tools`, `filter.clean-feed`, `filter.distractions`, `nav.simplify`, `reels.video-controls` and `confirm.actions`. Most important: whether Instagram's mark-read and story-seen requests carry the thread and media ids that "Mark as read" and "Mark as seen" match on (Network panel, with Ghost mode on); and whether the sidebar and Share list are flex containers (Sidebar order, pinned people).
+8. The quickest first look (2026-12-09): with InstaHost on, open the feed, a reel, a profile, Messages, a chat, a story and the Notifications panel on instagram.com, then copy the dashboard's Troubleshooting report. Each tab's "Page structure" section counts what every selector and label matches, with no names, addresses or text, so it can be shared. A 0 where the page clearly has the thing (for example `label "Sponsored": 0` beside a sponsored post) names the selector to fix.
+9. Rows marked "not assessed, needs a live look" in FEATURES.md (29 on 2026-12-09): look at Instagram Web for each and either add the label to `src/instagram/selectors.ts` or move the row to "Dropped" with the reason.

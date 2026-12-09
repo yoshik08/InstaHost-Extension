@@ -50,6 +50,13 @@ export function formatReport(input: ReportInput): string {
     const notable = tab.entries.filter((e) => e.event !== 'started' && e.event !== 'stopped');
     lines.push(`  Warnings and failures (${notable.length} of the last ${tab.entries.length} events):`);
     for (const e of notable.slice(-40)) lines.push(`    ${time(e.at, base)} ${e.source} ${e.event}${e.detail ? `: ${e.detail}` : ''}`);
+    if (tab.selectors?.length) {
+      lines.push('  Page structure (counts of matching elements only):');
+      for (const line of tab.selectors) {
+        const name = String(line.name).replace(/[\r\n]/g, ' ').slice(0, 80);
+        lines.push(`    ${name}: ${Number.isFinite(line.count) ? line.count : '?'}`);
+      }
+    }
   });
   if (!input.tabs.length) lines.push('', 'No Instagram tab answered. Open instagram.com, wait for it to load, and read the report again.');
   return lines.join('\n');

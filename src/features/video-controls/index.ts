@@ -485,6 +485,94 @@ function startVideoControls(ctx: FeatureContext): void {
     scope.add(dom.subscribe(process));
     if (doc.body) process([doc.body]);
   }
+
+  // Keyboard shortcuts: one listener on the document, acting on the video being watched.
+  if (values[VIDEO_CONTROLS.keys] === true) {
+    scope.listen(
+      doc,
+      'keydown',
+      (event) => {
+        const key = event as KeyboardEvent;
+        const action = shortcutFor(key);
+        if (!action || isTypingTarget(key.target)) return;
+        const video = currentVideo(doc, win);
+        if (!video) return;
+        key.preventDefault();
+        key.stopPropagation();
+        runShortcut(video, action);
+      },
+      { capture: true },
+    );
+  }
+}
+
+export type ShortcutAction = 'toggle-play' | 'toggle-mute' | 'back' | 'forward';
+
+/** K, M, J and L without modifiers; anything else is left to Instagram and the browser. */
+export function shortcutFor(event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey' | 'repeat'>): ShortcutAction | null {
+  if (event.ctrlKey || event.metaKey || event.altKey) return null;
+  switch (event.key.toLowerCase()) {
+    case 'k':
+      return event.repeat ? null : 'toggle-play';
+    case 'm':
+      return event.repeat ? null : 'toggle-mute';
+    case 'j':
+      return 'back';
+    case 'l':
+      return 'forward';
+    default:
+      return null;
+  }
+}
+
+/** Text fields, message boxes and InstaHost's own inputs keep every key. */
+export function isTypingTarget(target: EventTarget | null): boolean {
+  if (!target || typeof (target as Element).closest !== 'function') return false;
+  const element = target as Element;
+  if (element.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="textbox"]')) return true;
+  return (element as HTMLElement).isContentEditable === true;
+}
+
+/**
+ * The video being watched: a playing one in view, else the one with the
+ * largest visible area. Videos with no size (hidden players) are skipped.
+ */
+export function currentVideo(doc: Document, win: Window): HTMLVideoElement | null {
+  let best: HTMLVideoElement | null = null;
+  let bestScore = 0;
+  for (const video of Array.from(doc.querySelectorAll<HTMLVideoElement>('video'))) {
+    if (video.closest('[data-instahost]')) continue;
+    const rect = video.getBoundingClientRect();
+    const width = Math.max(0, Math.min(rect.right, win.innerWidth) - Math.max(rect.left, 0));
+    const height = Math.max(0, Math.min(rect.bottom, win.innerHeight) - Math.max(rect.top, 0));
+    const area = width * height;
+    if (area <= 0) continue;
+    const score = area * (video.paused ? 1 : 4);
+    if (score > bestScore) {
+      best = video;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+export function runShortcut(video: HTMLVideoElement, action: ShortcutAction): void {
+  switch (action) {
+    case 'toggle-play':
+      if (video.paused) void video.play()?.catch(() => undefined);
+      else video.pause();
+      break;
+    case 'toggle-mute':
+      video.muted = !video.muted;
+      break;
+    case 'back':
+    case 'forward': {
+      const duration = Number.isFinite(video.duration) ? video.duration : Infinity;
+      const next = video.currentTime + (action === 'back' ? -5 : 5);
+      video.currentTime = Math.max(0, Math.min(duration, next));
+      break;
+    }
+  }
 }
 
 export const videoControlsModule: FeatureModule = {

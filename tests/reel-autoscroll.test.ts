@@ -109,3 +109,74 @@ describe('Reels auto-scroll', () => {
     expect(getLiveScopeCount()).toBe(baseline);
   });
 });
+
+/** PLANS.md P2 item 2: the scroller path fixed on 2026-12-08 (never parked above the first reel). */
+describe('Reels auto-scroll: where it scrolls', () => {
+  const rect = (top: number, height = 800) => () => ({ top, bottom: top + height, left: 0, right: 400, width: 400, height, x: 0, y: top, toJSON: () => ({}) }) as DOMRect;
+  const loop = (id: string) => {
+    const clock = playable(video(id));
+    tick(video(id), clock, 9.6);
+    tick(video(id), clock, 0.2);
+  };
+  const defined: Array<[object, string]> = [];
+  const define = (target: object, name: string, value: unknown) => {
+    Object.defineProperty(target, name, { configurable: true, get: () => value });
+    defined.push([target, name]);
+  };
+  afterEach(() => {
+    for (const [target, name] of defined.splice(0)) delete (target as Record<string, unknown>)[name];
+    vi.restoreAllMocks();
+  });
+
+  it('scrolls the reels’ own scroller by the next reel’s offset, and nothing else', () => {
+    const scroller = document.querySelector<HTMLElement>('.scroller')!;
+    scroller.style.overflowY = 'auto';
+    define(scroller, 'scrollHeight', 3000);
+    define(scroller, 'clientHeight', 800);
+    scroller.scrollTop = 50;
+    scroller.getBoundingClientRect = rect(100);
+    reel('R3').getBoundingClientRect = rect(900);
+    const scrollTo = vi.fn();
+    scroller.scrollTo = scrollTo as never;
+    const pageScroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    host.apply(state());
+    loop('R1');
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(scrollTo.mock.calls[0]![0]).toMatchObject({ top: 850 });
+    expect(pageScroll).not.toHaveBeenCalled();
+    expect(scrolled).toEqual([]);
+  });
+
+  it('scrolls the page when the page itself scrolls and no container does', () => {
+    const root = document.scrollingElement ?? document.documentElement;
+    define(root, 'scrollHeight', 5000);
+    define(root, 'clientHeight', 800);
+    reel('R3').getBoundingClientRect = rect(1200);
+    const pageScroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    host.apply(state());
+    loop('R1');
+    expect(pageScroll).toHaveBeenCalledTimes(1);
+    expect(pageScroll.mock.calls[0]![0]).toMatchObject({ top: window.scrollY + 1200 });
+    expect(scrolled).toEqual([]);
+  });
+
+  it('falls back to scrollIntoView when nothing scrolls', () => {
+    host.apply(state());
+    loop('R1');
+    expect(scrolled).toEqual(['R3']);
+  });
+
+  it('treats a unit nested inside the playing reel as the same reel, and never moves from the last reel', () => {
+    // A Like heart inside each player makes the player its own unit, nested in the reel item.
+    for (const id of ['R1', 'R2', 'R3']) {
+      reel(id).querySelector('.player')!.insertAdjacentHTML('beforeend', '<div role="button"><svg aria-label="Like"></svg></div>');
+      reel(id).querySelector<HTMLElement>('.player')!.scrollIntoView = vi.fn(() => void scrolled.push(`${id}-player`));
+    }
+    host.apply(state({ [REEL_AUTOSCROLL.skipSponsored]: false }));
+    loop('R1');
+    expect(scrolled).toEqual(['R2']);
+    scrolled.length = 0;
+    loop('R3');
+    expect(scrolled).toEqual([]);
+  });
+});

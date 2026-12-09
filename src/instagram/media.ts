@@ -146,13 +146,26 @@ export function countByPosition(container: Element, control: Element, box: DOMRe
  * it is centered with even spacing like its neighbors. Rows are left alone.
  */
 export function markRail(control: HTMLElement, row: Element, win: Window): void {
+  applyRail(control, row, isRailColumn(row, win));
+}
+
+/**
+ * Whether an action row is a vertical column (the Reels side rail). Reads
+ * layout only, so callers placing many controls can ask for every row first
+ * and insert afterwards, instead of forcing a layout for each control.
+ */
+export function isRailColumn(row: Element, win: Window): boolean {
   const direction = win.getComputedStyle(row).flexDirection;
-  let column = direction === 'column' || direction === 'column-reverse';
-  if (!column) {
-    // A plain block column: the first two children sit one under the other.
-    const [first, second] = Array.from(row.children);
-    if (first && second) column = second.getBoundingClientRect().top >= first.getBoundingClientRect().bottom - 1 && first.getBoundingClientRect().height > 0;
-  }
+  if (direction === 'column' || direction === 'column-reverse') return true;
+  // A plain block column: the first two children sit one under the other.
+  const [first, second] = Array.from(row.children).filter((child) => !child.matches('[data-instahost], [data-instahost-control]'));
+  if (!first || !second) return false;
+  const a = first.getBoundingClientRect();
+  return a.height > 0 && second.getBoundingClientRect().top >= a.bottom - 1;
+}
+
+/** Mark a control as placed in a rail column or not; writes only. */
+export function applyRail(control: HTMLElement, row: Element, column: boolean): void {
   if (column) {
     control.setAttribute('data-rail', 'column');
     row.setAttribute('data-ih-rail', '');

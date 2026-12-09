@@ -273,6 +273,14 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   5. Use Instagram normally for a few minutes with ghost mode on (feed, stories, messages, reels) and confirm nothing breaks and no errors repeat in the console.
 - Known limitations: see [COMPATIBILITY.md](COMPATIBILITY.md#ghost-mode).
 - Added 2026-12-08: option `ghostMode.recentSearch` ("Don't save my searches", off by default). It holds back `/api/v1/fbsearch/register_recent_search_click/` (REST path, modeled and unverified), so profiles, tags and places opened from search are not added to Instagram's Recent list (`search.no-recent`). It is not a signal to other people, so the ghost button's status line names it only while it is held back.
+- Additions 2026-12-09 (`src/features/ghost-mode/page.ts`, shim changes in `shim.ts`):
+  - The shim keeps the last 20 held-back HTTP signals for 30 minutes and, on request (`RELEASE_EVENT`), sends the newest one whose address or body contains a given id, as Instagram made it (fetch, XHR with its method and headers, beacon). Typing frames are not kept.
+  - "Let chosen people see me" (`ghostMode.exceptions`, on): lists `ghostStoryAllow` and `ghostChatAllow` per settings profile; the config sent to the shim follows the page (`effectiveConfig`). Limit: a signal Instagram sends late, after you moved to another page, follows the new page.
+  - "Mark as read" button in chats (`ghostMode.chatButton`, on), "Mark a chat read when I reply" (`ghostMode.readOnReply`, off), "Show chats I opened as read" (`ghostMode.localRead`, on), "Show stories I watched as seen" (`ghostMode.dimWatched`, on); Story tools' "Mark as seen".
+  - Fixture-tested (`tests/ghost-extras.test.ts`, 17 tests). Live: pending; whether Instagram's mark-read and story-seen bodies carry the thread and media ids that matching relies on is modeled.
+- Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): a read-receipt request made in the page world is held, and "Mark as read" sends exactly one request.
+- Review fix 2026-12-09: exceptions read the chat's other person without the inbox column, its Notes or your own account (`threadPeer`), so an exception cannot apply to the wrong chat.
+- Browser smoke-tested 2026-12-09 (headless Chrome 156.0.8078.48 and Firefox 161.0.1, synthetic pages): "Mark a chat read when I reply" releases the chat's held read receipt when a message is sent.
 
 ### privacy.ghost-button: Ghost button on Instagram
 
@@ -338,6 +346,8 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Known limitations: see [COMPATIBILITY.md](COMPATIBILITY.md#clean-feed).
 - Added 2026-12-08: `cleanFeed.sensitive` (off), for `media.skip-sensitive-covers`. It presses Instagram's own reveal button ("See post", "See photo", "See video", "See reel") only when a whole-text "Sensitive content" label sits within four levels of it, never beyond the button's own post. Each button is pressed once per feature run. Instagram's own Sensitive content setting still decides what is shown at all. English labels only.
 - Added 2026-12-08: `cleanFeed.lives` (off), for `filter.lives`. It hides stories-tray items that carry a whole-text "LIVE" badge (English). Lives elsewhere, such as a live banner in the feed, are not recognized yet.
+- Additions 2026-12-09 (PLANS.md P1 1b): "Hide suggested reels" (`cleanFeed.suggestedReels`, on) hides posts and rows headed "Suggested reels" or "Reels for you"; "Hide posts marked as AI" (`cleanFeed.aiPosts`, off) hides posts with Instagram's "AI info" label. Labels in `CLEAN_FEED` in `src/instagram/selectors.ts`, modeled. Fixture-tested (`tests/cheap-extensions.test.ts`); live check pending.
+- Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): "Hide posts marked as AI" hides an "AI info" post live and leaves others; off shows it.
 
 ### filter.distractions: Fewer distractions (counts, autoplay, stories tray, Explore grid)
 
@@ -376,6 +386,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - Open Explore: confirm the note appears and "Show Explore this time" brings the grid back.
   - Turn the feature off and confirm everything returns without a reload.
 - Known limitations: see [COMPATIBILITY.md](COMPATIBILITY.md#fewer-distractions).
+- Addition 2026-12-09: "Hide who you know" (`distractions.socialContext`, off) hides "Followed by …" and "… liked this" lines and the avatars beside them, never the post or profile. Fixture-tested (`tests/cheap-extensions.test.ts`); live check pending.
 
 ### reels.playback-speed: Video speed
 
@@ -425,6 +436,8 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - Live Chrome: pending. Live Firefox: pending.
 - Remaining manual checks: on a reel, a feed video and a video story, drag the seek bar and use the arrow keys. The video jumps, and the story neither pauses nor advances. In Chrome, open and close picture in picture. Turn on "Start every video muted", unmute a reel, scroll to the next, and confirm it starts muted.
 - Known limitations: see [COMPATIBILITY.md](COMPATIBILITY.md#video-controls).
+- Addition 2026-12-09: "Keyboard shortcuts" (`videoControls.keys`, on): K pause or play, M mute, J and L 5 seconds back or forward, on the video being watched (a playing video in view first, else the largest visible one). Keys in text fields and message boxes are never taken. Fixture-tested (`tests/cheap-extensions.test.ts`); live check pending: Instagram's own mute icon may not follow M.
+- Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): M mutes and unmutes the video in view; the song pill shows a synthetic credit after the reel plays and goes when turned off.
 
 ### dl.posts: Downloads
 
@@ -457,6 +470,8 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - Live Chrome: pending. Live Firefox: pending.
 - Remaining manual checks (PRD check 5, both browsers): download a photo post, a video reel and a 3-item carousel. Confirm the files open and have the expected names. Cancel a carousel midway and confirm the button returns to idle. Go offline mid-download and confirm the retry, then the failure message. Confirm the media-info endpoint and field names match `MEDIA_API` and `parseMediaInfo`.
 - Known limitations: see [COMPATIBILITY.md](COMPATIBILITY.md#downloads).
+- Addition 2026-12-09 (`gallery.audio-download`): the audio button opens the destination menu ("Save audio": Download locally, Save to Gallery).
+- P2 and P3, 2026-12-09: Save to Gallery refused audio (only photo and video types were allowed), so the reel audio button's Save to Gallery would have failed; fixed, with tests. Button placement now reads every post's row before inserting (one layout per batch instead of one per post), with a batch test. Both smokes pass after the change.
 
 ### profile.tools: Profile tools
 
@@ -525,6 +540,11 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Remaining manual checks: turn on each option and confirm only the chosen sidebar entries disappear, in the wide sidebar, the icon rail and the narrow bottom bar. Open a chat and confirm the call buttons are gone. With Messages-only mode on, open Home and confirm the note, that "Open messages" opens the inbox without a reload, and that "Show this page" works once.
 - Known limitations: see [COMPATIBILITY.md](COMPATIBILITY.md#simplify-instagram).
 - Added 2026-12-08: `simplify.repostButton` (off) hides controls whose only labelled icon is "Repost" (`feed.hide-repost-button`).
+- Addition 2026-12-09: "Sidebar order" (`simplify.navOrder`, Instagram's order) moves chosen entries to the top with CSS `order` on the entry list's children; four orders. Entries by href, the profile by the confirmed account. Fixture-tested (`tests/cheap-extensions.test.ts`); live check pending: the sidebar's list must be a flex container for the order to show.
+- Additions 2026-12-09: "Hide the Save button", "Hide the Share button" (`simplify.saveButton`, `simplify.shareButton`, off), "Lock scrolling in Reels" (`simplify.lockReels`, off). Fixture-tested (`tests/larger-features.test.ts`).
+- Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): "Messages first" gives the Messages entry a computed CSS order of -10; Instagram's order restores it.
+- Review fix 2026-12-09: the Reels scroll lock leaves the wheel to a panel that scrolls on its own and holds no video, such as comments.
+- Browser smoke-tested 2026-12-09 (headless Chrome 156.0.8078.48 and Firefox 161.0.1, synthetic pages): Save and Share leave posts while Like stays; "Lock scrolling in Reels" stops the wheel and the down arrow on Reels.
 
 ### reels.limits: Reel limits
 
@@ -586,6 +606,9 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - Live Chrome: pending. Live Firefox: pending.
 - Remaining manual checks: open a story and confirm the address carries the media id (`/stories/<name>/<id>/`). Copy its link, download a photo and a video story, open a highlight and download a photo item. Confirm the button does not cover the reply box or the viewer's own controls in a narrow window.
 - Known limitations: see [COMPATIBILITY.md](COMPATIBILITY.md#story-tools).
+- Additions 2026-12-09: "Mark as seen" in the menu while Ghost mode holds story views; "Move on after a like or reply" (`storyTools.advance`, off); "Keep my stories in the Gallery" (`storyTools.archiveOwn`, off): one media request and one Gallery save per own story, remembered per account (`accountDataKey(account, 'storyArchive')`). Fixture-tested (`tests/ghost-extras.test.ts`, `tests/archive-and-notifications.test.ts`).
+- Review fix 2026-12-09: the story archive makes no request while Downloads is off (the Gallery save would be refused).
+- Browser smoke-tested 2026-12-09 (headless Chrome 156.0.8078.48 and Firefox 161.0.1, synthetic pages): a held story view is sent only when "Mark as seen" is chosen.
 
 ### filter.content: Hidden words and accounts
 
@@ -672,6 +695,92 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - Live Chrome: pending. Live Firefox: pending.
 - Remaining manual checks: with each font on the feed, a profile and Messages, confirm that text stays readable, nothing overlaps, and icons are unchanged.
 
+### theme.accent: Accent color
+
+- Source: v1.6.0 "theme colors for the app, tabs and profiles" (`theme.colors`); v1.3.0 to v1.6.0 custom icons (`theme.icons`, tint only); PRD Appearance.
+- Feasibility: partial support. Instagram Web names its button, link and badge colors in CSS variables, which a stylesheet can set; tab bar opacity, keyboard colors and icon replacement are not offered.
+- Behavior:
+  - With the feature on, one `data-instahost-accent` attribute on `<html>` selects one of seven colors (Violet by default). The stylesheet sets `--ig-primary-button`, its hover, `--ig-link`, `--ig-colors-button-primary-background` and `--ig-badge`, also inside Instagram's dark-mode scopes. Variables the page does not define do nothing.
+  - "Tint the sidebar icons" marks the navigation bar from `findNavigation()` and draws its icons in the color; a replaced or late sidebar is marked when it appears.
+  - Off and the kill switch remove both attributes, restoring Instagram's colors.
+- Options: `accentColor.enabled` (off), `accentColor.color` (Violet), `accentColor.icons` (off)
+- Implementation: implemented 2026-12-09 (`src/features/accent-color/`, variables in `ACCENT_VARIABLES` in `src/instagram/selectors.ts`); a live preview in the dashboard.
+- Verification:
+  - Fixture-tested: `tests/cheap-extensions.test.ts` ("Accent color": rules per color and dark scopes, off by default, attribute, every color in the stylesheet, off and kill switch, late sidebar, icons option off, scopes released); `tests/live-previews.test.ts` (preview).
+  - Live Chrome: pending. Live Firefox: pending. The variable names are modeled on the `--ig-*` names the OLED theme relies on and are not captured.
+- Remaining manual checks: with each color, confirm that the Follow button, links and the notification badge change, that text on the buttons stays readable, and that off restores Instagram's blue.
+- Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): the attribute is set live, `--ig-primary-button` computes to violet, the dashboard preview follows, off restores.
+
+### theme.live-previews: Live previews in the dashboard
+
+- Source: v1.6.0 "live previews for story and chat buttons"; PRD Interface ("live previews").
+- Feasibility: browser equivalent. The dashboard draws samples of what a choice changes, before Instagram is opened.
+- Behavior: Copy clean link (try a link), Accent color (sample button, link and icon), Instagram font (sample caption), Exact dates (a sample age and its date) and Chat backgrounds (two sample bubbles) follow the profile's values as they change, and say plainly when the feature is off. Previews never touch Instagram.
+- Implementation: implemented 2026-12-09 (`src/entrypoints/options/previews.ts`, wired through `PREVIEWS` in `main.ts`).
+- Verification: fixture-tested (`tests/live-previews.test.ts`). The UI audit has not yet covered the new previews (P2).
+- Remaining manual checks: none on Instagram; look at the previews in the dashboard in both browsers.
+
+### dm.chat-tools: Chat tools
+
+- Source: v1.3.0 to v1.5.0 hidden chats (`privacy.hidden-chats`, `share.hide-hidden-chats`), v1.3.0 share-sheet pins (`share.pin-recipients`), v1.4.0 hide reels in chats (`dm.hide-reels-in-chats`), v0 hide the Notes tray (`notes.hide-tray`); PRD Messages.
+- Feasibility: browser equivalent. Hiding and ordering what this browser shows is possible; hiding a chat in the account itself is not.
+- Behavior:
+  - Hidden chats: a "Hide this chat" button in each chat (aria-pressed, "Show this chat in the inbox" once hidden) stores the thread id and the other person's username per Instagram account (`accountDataKey(account, 'hiddenChats')`, up to 200). Inbox rows linking to a hidden thread get `data-instahost-hidden-chat`; a line at the top of the list says how many are hidden, with Show for the visit. In the Share dialog, rows showing a hidden person's username are hidden too.
+  - Pinned people: rows of the Share dialog whose username is on the profile's "Pinned people" list (dashboard, up to 20) get `data-instahost-pin` and a negative CSS order in list order.
+  - Fold reels: in a chat, each link to a reel is hidden and preceded by "Reel folded by InstaHost" with Show.
+  - Notes row: in Messages, the element holding "Your note" (up to five levels, never one that holds inbox rows) is hidden.
+  - Off and the kill switch remove every attribute, note and button.
+- Options: `chatTools.enabled` (on), `chatTools.hiddenChats` (on), `chatTools.pinned` (on), `chatTools.foldReels` (off), `chatTools.hideNotes` (off); list `pinnedRecipients` per settings profile, in backups.
+- Implementation: implemented 2026-12-09 (`src/features/chat-tools/`, selectors in `CHAT_TOOLS`, address helpers in `src/instagram/direct.ts`).
+- Verification: fixture-tested (`tests/larger-features.test.ts`, "Chat tools": validation, Share dialog recognition, hide and show from the chat, inbox note and reveal, Share list hiding and pinning, per-account isolation, nothing without an account, folding and Show, Notes row in Messages only, off and kill switch, scopes released). Live Chrome and Firefox: pending.
+- Remaining manual checks: on instagram.com, hide a chat and confirm it leaves the inbox and the Share list and comes back with Show; pin someone and open Share on a post (the list must reorder, which needs a flex container); fold a shared reel; hide the Notes row.
+- Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): "Hide this chat" by keyboard stores the chat for the account and hides its inbox row with the note; forgetting it shows the row.
+- Review fixes 2026-12-09: the chat's other person skips the inbox column, Notes and your own account; Share rows match any username-like text, so a lower-case name above the username no longer misleads. Regression tests in `tests/larger-features.test.ts` and `tests/ghost-extras.test.ts`.
+- Browser smoke-tested 2026-12-09 (headless Chrome 156.0.8078.48 and Firefox 161.0.1, synthetic pages): a pinned person's row is drawn first in a flex Share list; a shared reel folds and Show brings it back; the Notes row hides while inbox rows stay.
+
+### profile.list-filter: Find in lists
+
+- Source: v1.3.0 and v1.3.2 "filter, sort and search follower lists" (`profile.follower-lists`), v1.3.2 and v1.3.3 story viewer tools (`stories.viewers-tools`, search part); PRD Profiles.
+- Feasibility: partial support. Instagram loads these lists page by page as you scroll, so only loaded rows can be searched; sorting would mean moving Instagram's nodes and is not offered.
+- Behavior: a dialog showing at least three distinct profile links gets a search box ("Find in this list (InstaHost)") above its rows. Rows whose text (username and name, accents ignored) does not contain the query get `data-instahost-filtered`; rows loaded later are checked as they arrive; a status says "Showing 3 of 24 loaded". Keys typed in the box never reach Instagram; Escape clears the box first, then closes the dialog as usual.
+- Options: `listFilter.enabled` (on)
+- Implementation: implemented 2026-12-09 (`src/features/list-filter/`, `ACCOUNT_LIST` selectors).
+- Verification: fixture-tested (`tests/larger-features.test.ts`, "Find in lists"). Live: pending.
+- Remaining manual checks: open Followers, Following, a post's likes and your story's viewers; type part of a name; scroll to load more.
+- Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): the named box appears over an account dialog, typed keys narrow the rows, Escape clears.
+
+### profile.follow-requests: Follow requests log
+
+- Source: v1.3.2 follow requests log (`profile.follow-requests-log`), v1.5.0 declined warning (`profile.declined-warning`); PRD Profiles.
+- Feasibility: browser equivalent. The web shows "Requested" on a pending request's button, which is all this needs; Instagram never says whether a request was declined, withdrawn or expired.
+- Behavior: a click on Follow (or Follow Back) whose button reads "Requested" 1.5 s later logs that account as pending, for the confirmed Instagram account (`accountDataKey(account, 'followRequests')`, up to 300). Opening that profile later settles it: "Following" marks it accepted, "Follow" marks it no longer pending and, with the warning on, shows a note with the request's date and Forget. Your history lists the requests.
+- Options: `followRequests.enabled` (off), `followRequests.warning` (on)
+- Implementation: implemented 2026-12-09 (`src/features/follow-requests/`, `FOLLOW_STATE` selectors, list in `src/entrypoints/options/history.ts`).
+- Verification: fixture-tested (`tests/larger-features.test.ts`, "Follow requests log"). Live: pending; the "Requested" label is modeled.
+- Remaining manual checks: follow a private test account, confirm the log entry; decline from the other account and reopen the profile to see the note.
+- Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): Follow turning into Requested is stored as pending and listed in Your history. The "Message beside Follow" misreading found in P2 is fixed (only "Following" means accepted) with a regression test.
+
+### notif.history: Notification history
+
+- Source: v1.4.5 searchable notification history (`notif.history`); PRD Advanced "Notification history".
+- Feasibility: browser equivalent. Notifications are read from Instagram's own panel while it is open; nothing is requested.
+- Behavior: while a panel headed "Notifications" is on screen (never the sidebar entry), each row around one account's profile link is kept as text without its age, with when it was first seen, per account (`accountDataKey(account, 'notificationHistory')`, up to 500), written at most once a second. The dashboard's Your history lists them with a search box (every word must appear, accents ignored) and Clear.
+- Options: `notificationHistory.enabled` (off)
+- Implementation: implemented 2026-12-09 (`src/features/notification-history/`, `NOTIFICATIONS` selectors).
+- Verification: fixture-tested (`tests/archive-and-notifications.test.ts`). Live: pending; the panel heading and row structure are modeled.
+- Remaining manual checks: open Notifications, scroll, and confirm the dashboard list matches; confirm the sidebar is never read as a notification.
+- Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): a notifications panel is stored for the account and listed in Your history.
+- Review fix 2026-12-09: a row's text leaves out its buttons and age, so a notification is kept once when Follow becomes Following. Regression test in `tests/archive-and-notifications.test.ts`.
+
+### adv.keyboard-shortcuts: Keyboard shortcuts
+
+- Source: PRD Advanced "Keyboard shortcuts".
+- Feasibility: direct support. Manifest `commands` work in Chrome and Firefox, and the browser lets people change the keys.
+- Behavior: Alt+Shift+P pauses or resumes InstaHost (the kill switch); Alt+Shift+G turns Ghost mode on or off for the settings profile of the account seen last; "Open InstaHost settings" has no default key. In the page, Video controls adds K, M, J and L for the video being watched (`reels.video-controls`), Message templates Alt+T.
+- Implementation: implemented 2026-12-09 (`src/core/commands.ts`, `src/core/shortcuts.ts`, background `commands.onCommand`).
+- Verification: fixture-tested (`tests/larger-features.test.ts`, "Keyboard shortcuts"); both built manifests carry the three commands. Pressing the keys in a real browser: pending (the smoke harness cannot send browser-level shortcuts).
+- Remaining manual checks: press each shortcut in Chrome and Firefox; check chrome://extensions/shortcuts and Firefox's Manage Extension Shortcuts list them.
+
 ### adv.diagnostics: Troubleshooting report
 
 - Source: v1.3.2, v1.4.5 and v1.5.1 "File logging, crash logging, logs from other accounts" (`adv.logs`); CLAUDE.md "keep secrets and message content out of diagnostic logs".
@@ -689,6 +798,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - Fixture-tested: `tests/diagnostics-report.test.ts` (browser naming, page kinds, formatting of running, failed and unsupported features and warnings, the no-tab message, and a real content runtime's report holding no account name or address).
   - Browser smoke-tested 2026-12-08 in Chrome 156 and Firefox 161: the report read the synthetic Instagram tab ("Tab 1: home page, account confirmed", the running features) and contained neither the account name nor an Instagram address.
   - Live Chrome: pending. Live Firefox: pending.
+- Addition 2026-12-09 (for PLANS.md P5): "Page structure (counts of matching elements only)" in each tab's section: how many elements match each selector and English label in `src/instagram/selectors.ts` (posts, icons, navigation entries, tray items, labels such as Sponsored or Requested, theme and accent variables, whether the sidebar list is flex). Numbers only, computed when the report is read (`src/instagram/selector-health.ts`). Fixture-tested (`tests/diagnostics-report.test.ts`: counts on a fixture page, no names, addresses or post codes in the text); the smoke's troubleshooting step still passes in both browsers.
 
 ### privacy.app-lock: App lock
 
@@ -913,6 +1023,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - Live Chrome: pending. Live Firefox: pending.
 - Remaining manual checks: turn it on, watch a reel to its end, and confirm the next one comes into view and starts. Confirm that pausing stops it, and that a sponsored reel is skipped. Check whether scrolling the unit into view is how Instagram's viewer moves to the next reel, or whether it needs its own scroller.
 - Known limitations: Instagram's viewer may snap-scroll inside its own container. If `scrollIntoView` does not move it, auto-scroll does nothing and needs a live fix. Sponsored reels are recognized in English only.
+- Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): a real clip recorded in the page plays to its end, and the next reel is scrolled to the top.
 
 ### core.quick-access: Quick access (presets, favorites, recently changed)
 
@@ -963,6 +1074,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - Live Chrome: pending. Live Firefox: pending.
 - Remaining manual checks: turn it on, open a chat, and confirm the background shows behind the messages rather than being covered by Instagram's own pane colors. Set a per-chat background, then reload and confirm it is kept.
 - Known limitations: Instagram's inner containers may paint their own background over `main`. If so, the target element needs a live fix in one place (`apply` in the module).
+- Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): a chat gets the pure black background live; off removes it.
 
 ### confirm.actions: Confirm actions
 
@@ -996,6 +1108,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - Live Chrome: pending. Live Firefox: pending.
 - Remaining manual checks (English interface): like a post, a reel and a story; follow and unfollow from a profile; double-click a photo; post a comment by Enter. Each must ask first and act exactly once after confirming. Confirm that Unlike is not asked.
 - Known limitations: English labels only (see COMPATIBILITY.md). Whether Instagram Web's double-click like uses a `dblclick` event is unverified; if it does not, double-click likes are not caught.
+- Addition 2026-12-09: "Confirm voice messages" (`confirmActions.voice`, off) asks before the microphone button in a chat starts recording; only on `/direct/` pages. Fixture-tested; label modeled.
 
 ### theme.oled: OLED dark
 
@@ -1052,7 +1165,7 @@ Rows already decided as never-build, and rows cut as low value, are listed under
 | links.copy-story | Copy story links. Implemented in `stories.tools` | v1.6.0, PRD |
 | links.clipboard-open | Open an Instagram link or username from the clipboard via Search. Browser equivalent in `links.open-from-popup` (paste into the popup's search) | v1.2.2, v1.6.0 |
 | links.profile-copy-url | Tracking removal applied to the profile "Copy URL" action. Browser equivalent in `profile.tools`: "Copy profile link" copies `https://www.instagram.com/<name>/` with nothing else | v1.3.0 |
-| links.audio-page | Reels audio page: copy link, download, share, save | v1.3.0 |
+| links.audio-page | Reels audio page: copy link, download, share, save. **Not assessed, needs a live look** at the web audio page; the reel audio button already saves a reel's own sound | v1.3.0 |
 
 ### Feed, Explore and search
 
@@ -1061,20 +1174,19 @@ Rows already decided as never-build, and rows cut as low value, are listed under
 | feed.hide-stories-tray | Hide the stories tray. Implemented in `filter.distractions` | v0 |
 | feed.hide-feed | Hide the whole feed. Implemented in `filter.distractions` (Home feed option) | v0 |
 | feed.hide-suggested-posts | Remove suggested posts. Implemented in `filter.clean-feed` | v0 |
-| feed.hide-suggested-reels | Remove suggested reels | v0 |
+| feed.hide-suggested-reels | Remove suggested reels. **Implemented in `filter.clean-feed`** ("Hide suggested reels", on): posts and rows of reels headed "Suggested reels" or "Reels for you"; suggested reels labelled "Suggested for you" were already covered by suggested posts. Labels modeled, English only; fixture-tested (`tests/cheap-extensions.test.ts`) | v0 |
 | feed.hide-threads-posts | Remove Threads posts and promotion. Threads links and promotions implemented in `filter.clean-feed` | v0, PRD |
 | feed.disable-autoplay | Turn off autoplay. Feed videos implemented in `filter.distractions` | v0 |
 | feed.hide-counts | Hide like, comment and share counts. Implemented in `filter.distractions`, except comment counts in "View all" links | v1.2.0 |
 | feed.hide-repost-button | Hide the repost button. Implemented in `nav.simplify` (opt-in) | v1.1.5.1 |
-| feed.hide-social-context | Hide the social-context overlay | v1.3.0 |
-| feed.grid-layout | Grid feed with hold menu (like, follow, profile, expand, share, copy link) | v1.3.3, PRD |
-| feed.reels-in-place | Play feed reels in place | v1.4.0 |
+| feed.hide-social-context | Hide the social-context overlay. **Implemented in `filter.distractions`** ("Hide who you know", opt-in): "Followed by alex and 3 others" and "alex liked this" lines with the avatars beside them. Modeled, English only; fixture-tested (`tests/cheap-extensions.test.ts`) | v1.3.0 |
+| feed.grid-layout | Grid feed with hold menu (like, follow, profile, expand, share, copy link). **Not assessed, needs a live look** at the web feed's container before a CSS grid can be tried; the hold menu is a touch gesture | v1.3.3, PRD |
 | feed.engagement-filters | Feed engagement filters. Browser equivalent in `filter.content`: like-count ceiling and floor for posts | v1.4.5 |
 | explore.hide-grid | Hide the Explore grid. Implemented in `filter.distractions` | v0 |
 | search.no-recent | Don't save recent searches. Implemented as a Ghost mode option (`privacy.ghost-mode`, off by default) | v0 |
 | search.hide-trending | Hide trending searches. Not assessed: InstaHost has no evidence yet that Instagram Web shows trending searches; needs a live look | v0 |
 | search.hide-suggestions | Hide search suggestions. Not assessed: what the web search panel suggests needs a live look | v1.4.5, PRD |
-| comments.download-gif | Download GIF comments | v1.1.5.1 |
+| comments.download-gif | Download GIF comments. **Not assessed, needs a live look:** how Instagram Web renders GIF comments, and from which host, is unknown; a non-Instagram host would need a new permission | v1.1.5.1 |
 | comments.hide-sponsored | Hide sponsored posts between comments. Not assessed: needs a live look at whether web comment lists carry them | v1.5.1 |
 
 ### Content filtering
@@ -1082,18 +1194,18 @@ Rows already decided as never-build, and rows cut as low value, are listed under
 | ID | Behavior | Source |
 | --- | --- | --- |
 | filter.ads | Hide ads and sponsored content, configurable per surface. Feed part implemented in `filter.clean-feed`; stories, reels, Explore and shopping not started | v0, v1.3.0, v1.6.0, PRD |
-| filter.ai-posts | Filter AI posts | v1.6.0 |
+| filter.ai-posts | Filter AI posts. **Implemented in `filter.clean-feed`** ("Hide posts marked as AI", opt-in): posts carrying Instagram's "AI info" label; unlabelled AI content cannot be recognized. Modeled, English only; fixture-tested | v1.6.0 |
 | filter.reels | Content filter for reels. Implemented in `filter.content` ("Also in Reels") | v1.6.0, PRD |
 | filter.stories | Content filter for stories. Hidden accounts implemented in `filter.content` (tray and viewer); words not possible (story text is not in the page) | v1.6.0, PRD |
 | filter.hidden-words | Hidden words. Implemented in `filter.content` (posts and reels; comments not yet) | v1.6.0, PRD |
 | filter.hidden-accounts | Hidden accounts. Implemented in `filter.content` | v1.6.0, PRD |
 | filter.engagement-thresholds | Engagement thresholds. Browser equivalent in `filter.content`: "Hide posts with more likes than" (10,000 to 1,000,000) and "with fewer likes than" (10 to 1,000); views and comments not used | v1.6.0, PRD |
-| filter.music-cards | Hide music cards | v1.6.0, PRD |
-| filter.trending-cards | Hide trending cards | v1.6.0, PRD |
-| filter.suggested-cards | Hide suggested cards | v1.6.0 |
-| filter.surveys | Block surveys and survey cards | v1.3.3, v1.6.0, PRD |
+| filter.music-cards | Hide music cards. **Not assessed, needs a live look:** no music card is known in Instagram Web's feed; the clean-feed heading mechanism can take the label once seen | v1.6.0, PRD |
+| filter.trending-cards | Hide trending cards. **Not assessed, needs a live look:** no trending card is known in Instagram Web's feed | v1.6.0, PRD |
+| filter.suggested-cards | Hide suggested cards. **Implemented by `filter.clean-feed`'s "Hide suggested accounts"**: the "Suggested for you" cards of people to follow are the suggested cards Instagram Web shows | v1.6.0 |
+| filter.surveys | Block surveys and survey cards. **Not assessed, needs a live look:** whether Instagram Web shows feed surveys, and with which label, is unknown | v1.3.3, v1.6.0, PRD |
 | filter.suggested-accounts | Hide suggested accounts and users. Feed and side column implemented in `filter.clean-feed` | v0, v1.3.2, PRD |
-| filter.suggested-chats | Hide suggested chats | v0 |
+| filter.suggested-chats | Hide suggested chats. **Not assessed, needs a live look:** the web inbox is not known to suggest chats; the share sheet's "Suggested" list is needed to send, so it is not hidden | v0 |
 | filter.meta-ai | Remove Meta AI, per surface, including the share sheet and Restyle. Buttons and prompts labelled Meta AI implemented in `filter.clean-feed` | v0, v1.5.0, v1.5.1, v1.6.0, PRD |
 | filter.threads-button | Hide the Threads button. Implemented in `filter.clean-feed` | v1.4.0 |
 | filter.shop-button | Hide the Shop button. Not assessed: no Shop entry is known on current Instagram Web; needs a live look | v1.5.0 |
@@ -1105,10 +1217,10 @@ Rows already decided as never-build, and rows cut as low value, are listed under
 | --- | --- | --- |
 | reels.persistent-scrubber | Scrubber that stays visible. Implemented in `reels.video-controls` (seek bar) | v0, PRD |
 | reels.no-auto-unmute | No auto-unmute. Implemented in `reels.video-controls` (start every video muted) | v0 |
-| reels.pause-play | Better pause/play with auto-unmute | v1.1.4 |
-| reels.hide-header | Hide the header | v0 |
-| reels.hide-blend | Hide the Blend button | v0 |
-| reels.disable-scrolling | Disable scrolling | v0 |
+| reels.pause-play | Better pause/play with auto-unmute. **Browser equivalent in `reels.video-controls`** ("Keyboard shortcuts", on): K pauses or plays the video being watched, M mutes, J and L skip 5 seconds; never while typing. Auto-unmute on play is not reproduced. Fixture-tested | v1.1.4 |
+| reels.hide-header | Hide the header. **Not assessed, needs a live look:** Instagram Web's Reels page is not known to have the app's header bar | v0 |
+| reels.hide-blend | Hide the Blend button. **Not assessed, needs a live look:** Blend is not known on Instagram Web | v0 |
+| reels.disable-scrolling | Disable scrolling. **Implemented in `nav.simplify`** ("Lock scrolling in Reels", opt-in): wheel and arrow, page and space keys no longer move to another reel; Instagram's own up and down buttons still work. fixture-tested 2026-12-09 | v0 |
 | reels.limit-count | Reel count limit. Implemented in `reels.limits` | v0, v1.4.5, PRD |
 | reels.limit-time | Reel limit by time. Implemented in `reels.limits` | v1.4.5, PRD |
 | reels.limit-weekday | Reel limits by weekday. Partial in `reels.limits`: weekdays and weekends, not each day | v1.5.0, PRD |
@@ -1116,16 +1228,17 @@ Rows already decided as never-build, and rows cut as low value, are listed under
 | reels.usage-dashboard | Usage dashboard with strict mode. Implemented in `reels.limits` (dashboard "Your history", 14 days) | v1.4.5, PRD |
 | reels.auto-scroll | Auto-scroll reels. Implemented in `reels.auto-scroll` (assessed above) | v1.2.2, PRD |
 | reels.auto-scroll-skip-sponsored | Auto-scroll skips sponsored reels. Implemented in `reels.auto-scroll` | v1.4.5, PRD |
-| reels.playback-menu | Reels playback menu and redesigned controls | v1.3.3, v1.4.5, PRD |
+| reels.playback-menu | Reels playback menu and redesigned controls. **Browser equivalent in `reels.playback-speed` and `reels.video-controls`:** speed button, seek bar, picture in picture and keyboard shortcuts beside each video; no separate menu | v1.3.3, v1.4.5, PRD |
 | reels.engagement-filters | Reel engagement filters. Partial in `filter.content`: the like thresholds apply to reels with "Also in Reels"; view counts are not used | v1.3.3, PRD |
 | reels.hold-controls-pip | Hold controls with picture-in-picture. Picture-in-picture button implemented in `reels.video-controls`; hold gesture not reproduced | v1.4.0, PRD |
 | reels.remember-speed | Remembered playback speed. Implemented in `reels.playback-speed` | v1.4.5, PRD |
-| reels.hide-friend-avatars | Hide friends' avatars on Reels | v1.3.0 |
-| reels.carousel-bulk-download | Bulk download for photo-carousel reels | v1.3.0 |
+| reels.hide-friend-avatars | Hide friends' avatars on Reels. **Partial in `filter.distractions`** ("Hide who you know"): "alex liked this" lines and their avatars are hidden wherever they appear; the Reels markup itself needs a live look | v1.3.0 |
+| reels.carousel-bulk-download | Bulk download for photo-carousel reels. **Implemented in `dl.posts`:** a carousel saves every item it has in one job | v1.3.0 |
 | reels.author-date | Reel dates shown by the author. Implemented in `reels.video-controls` (opt-in date pill) | v1.6.0 |
-| reels.music-info | Recognize the music of a reel or video. **Partial, implemented in `reels.video-controls`** (opt-in song pill): shows the song or original sound Instagram credits and copies its name. Recognizing uncredited audio is not offered (COMPATIBILITY.md, "Video controls") | owner request 2026-12-08 |
+| reels.music-info | Recognize the music of a reel or video. **Partial, implemented in `reels.video-controls`** (opt-in song pill): shows the song or original sound Instagram credits and copies its name. Recognizing uncredited audio is not offered (COMPATIBILITY.md, "Video controls") | owner request 2026-12-08 |
+
 | dl.author-folders | Folder per author for downloads and the Gallery. **Implemented** (2026-12-08, owner request): downloads default to `InstaHost/<username>/<date>_<code>` (audio too); Save to Gallery files into a collection named for the author, made on first use. Fixture-tested (`tests/author-folders.test.ts`); not seen live | owner request 2026-12-08 |
-| reels.series-download | Download every episode of a series | v1.6.0 |
+| reels.series-download | Download every episode of a series. **Not assessed, needs a live look:** series are not known on Instagram Web | v1.6.0 |
 
 ### Downloads and media
 
@@ -1139,7 +1252,7 @@ Rows already decided as never-build, and rows cut as low value, are listed under
 | dl.buttons | Download buttons on feed, reels and stories. Feed and reels implemented in `dl.posts`; stories not started | v1.1.4 |
 | dl.hud | Non-blocking download progress pill. Browser equivalent in `dl.posts`: progress shows on the button itself | v1.1.4, PRD |
 | dl.album | Optional named album. **Partial:** browsers have no photo albums; `dl.posts` offers an "InstaHost" folder inside the downloads folder (on or off), not named albums | v1.1.5.1, v1.3.0 |
-| dl.hd | HD downloads up to 1080p, full resolution, higher-quality CDN images. `dl.posts` always saves the largest version offered | v1.2.0, v1.3.0, v1.4.0, PRD |
+| dl.hd | HD downloads up to 1080p, full resolution, higher-quality CDN images. **Implemented in `dl.posts`:** always saves the largest photo and video version Instagram offers this account. Higher-quality video tracks that Instagram serves only as separate DASH video and audio are not combined, because InstaHost does not re-encode or mux (COMPATIBILITY.md, "Downloads") | v1.2.0, v1.3.0, v1.4.0, PRD |
 | dl.audio-only | Audio-only quality option. Implemented in `dl.posts` (audio button on reels, opt-in) | v1.2.2, PRD |
 | dl.manager | Download manager with parallel queue (rebuilt in v1.3.3). Implemented in `dl.posts` (3 at once) | v1.3.0, v1.3.3, PRD |
 | dl.progress | Live progress percentage. Partial in `dl.posts`: files done of total; no byte percentage (would need polling) | v1.3.0, PRD |
@@ -1159,13 +1272,13 @@ Rows already decided as never-build, and rows cut as low value, are listed under
 
 | ID | Behavior | Source |
 | --- | --- | --- |
-| gallery.local | On-device Gallery for photos, videos and audio, with per-account storage and a Save to Gallery choice on posts and Reels. A signed-in CDN check is pending. | v1.3.0, PRD |
+| gallery.local | On-device Gallery for photos, videos and audio, with per-account storage and a Save to Gallery choice on posts and Reels. A signed-in CDN check is pending.. **Implemented in `gallery.local`** (assessed above) | v1.3.0, PRD |
 | gallery.send | Send from the gallery or photo library. Browser equivalent, native: Instagram Web's message box has its own file picker | v1.3.0 |
 | gallery.import | Import your own files. Implemented in `gallery.local`: Add files or drop them on the Gallery page; export as ZIP | v1.3.3, PRD |
 | gallery.limits | Gallery media limits. Implemented in `gallery.local`: 500 MB per file and 5,000 items per account, refused with the reason | v1.4.5 |
 | gallery.multi-select | Multi-select in the picker. Implemented in `gallery.local`: select items to move, export or delete together | v1.5.0 |
 | gallery.audio-categories | Audio categories. Browser equivalent in `gallery.local`: audio files go in collections and get tags, like photos and videos | v1.5.0 |
-| gallery.audio-download | Audio download | v1.6.0 |
+| gallery.audio-download | Audio download. **Implemented in `dl.posts`** (2026-12-09): the reel audio button opens the same menu as the download button, with Download locally and Save to Gallery; audio is filed in the author's collection. Fixture-tested (`tests/downloads.test.ts`) | v1.6.0 |
 | gallery.locked-folders | Passcode-locked folders. Implemented in `gallery.local`: protected collections, encrypted with AES-256-GCM from a PBKDF2 passcode key | v1.6.0, PRD |
 | gallery.free-crop | Free crop in the video editor. Partial in `gallery.local`: photos can be cropped (free, square, 4:5, 16:9) and rotated, saved as a copy; videos are not edited | v1.6.0, PRD |
 
@@ -1174,54 +1287,47 @@ Rows already decided as never-build, and rows cut as low value, are listed under
 | ID | Behavior | Source |
 | --- | --- | --- |
 | stories.block-seen | Story seen-receipt blocking. Implemented as part of `privacy.ghost-mode` (assessed above) | v0, v1.1.4, PRD |
-| stories.keep-unseen-visual | Keep stories visually unseen | v1.1.4 |
-| stories.keep-seen-local | Keep stories marked seen locally | v1.2.2 |
-| stories.manual-seen | Manual mark-as-seen with allow-list | v1.1.4 |
+| stories.keep-unseen-visual | Keep stories visually unseen. **Not assessed, needs a live look:** whether Instagram Web keeps a story ring colored when Ghost mode holds the seen signal back, or greys it locally anyway | v1.1.4 |
+| stories.keep-seen-local | Keep stories marked seen locally. **Implemented in `privacy.ghost-mode`** ("Show stories I watched as seen", on while story views are held): tray items of accounts whose stories you opened in the last day are dimmed, per account. fixture-tested 2026-12-09 | v1.2.2 |
+| stories.manual-seen | Manual mark-as-seen with allow-list. **Implemented:** "Mark as seen" in the Story tools menu sends the view Ghost mode held back for that story; the allow-list is `privacy.block-lists` ("Accounts that see my story views"). fixture-tested 2026-12-09 (`tests/ghost-extras.test.ts`) | v1.1.4 |
 | stories.no-auto-advance | No story auto-advance. Partial in `stories.tools` (video stories pause just before their end; photo stories still advance) | v1.1.4, PRD |
-| stories.advance-after-seen | Move to the next story after marking seen or liking | v1.1.5.1 |
-| stories.advance-after-reply | Auto-advance after a reply | v1.2.0 |
+| stories.advance-after-seen | Move to the next story after marking seen or liking. **Implemented in `stories.tools`** ("Move on after a like or reply", opt-in): presses Instagram's Next control 0.6 s after a like. fixture-tested 2026-12-09 | v1.1.5.1 |
+| stories.advance-after-reply | Auto-advance after a reply. **Implemented in `stories.tools`** (same option): after Enter in the reply field with text. fixture-tested 2026-12-09 | v1.2.0 |
 | stories.view-mentions | View story mentions and a mentions button. Implemented in `stories.tools` (mentions listed in the story menu) | v1.2.0, v1.3.0 |
-| stories.hide-suggested | Hide suggested stories | v1.2.0 |
-| stories.hide-midcards | Hide story midcards | v1.3.0 |
-| stories.viewers-tools | Filter, sort, pin and search story viewers | v1.3.2, v1.3.3, PRD |
-| stories.own-archive | Archive of every story you post, thumbnails-only mode | v1.3.3, v1.5.1, PRD |
-| stories.stats | Story stats, views chart and audience list | v1.4.0, PRD |
-| stories.playback | Story playback speed, seek and pause. Speed in `reels.playback-speed`, seek in `reels.video-controls`; pause is Instagram's own | v1.4.0, PRD |
+| stories.hide-suggested | Hide suggested stories. **Not assessed, needs a live look:** suggested stories are not known on Instagram Web | v1.2.0 |
+| stories.hide-midcards | Hide story midcards. **Not assessed, needs a live look:** midcards are not known on Instagram Web | v1.3.0 |
+| stories.viewers-tools | Filter, sort, pin and search story viewers. **Partial in `profile.list-filter`** (Find in lists): the viewer list is searchable like other account lists; sorting and pinning viewers are not offered. Whether the web viewer list is a dialog of profile links needs a live look | v1.3.2, v1.3.3, PRD |
+| stories.own-archive | Archive of every story you post, thumbnails-only mode. **Partial in `stories.tools`** ("Keep my stories in the Gallery", opt-in): each of your own stories you look at in this browser is saved once to the Gallery's "my-stories" collection; stories never opened here are not archived, and there is no thumbnails-only mode. fixture-tested 2026-12-09 (`tests/archive-and-notifications.test.ts`) | v1.3.3, v1.5.1, PRD |
+| stories.stats | Story stats, views chart and audience list. **Not assessed, needs a live look** at what the web story viewer shows its owner; the audience list itself is searchable with `profile.list-filter` | v1.4.0, PRD |
+| stories.playback | Story playback speed, seek and pause. **Implemented:** speed in `reels.playback-speed`, seek in `reels.video-controls`, K to pause or play in `reels.video-controls` keyboard shortcuts; Instagram's own pause stays | v1.4.0, PRD |
 | stories.pip | PiP in stories. Implemented in `reels.video-controls` | v1.5.0 |
-| stories.backgrounds | Solid or gradient story backgrounds | v1.4.5, PRD |
-| stories.hide-comments | Hide story comments | v1.6.0, PRD |
-| live.anonymous | Watch lives anonymously | v1.2.2 |
-| live.toggle-comments | Toggle live comments | v1.2.2 |
-| notes.hide-tray | Hide the Notes tray | v0 |
-| notes.copy | Copy notes and download their media | v1.2.0 |
+| stories.hide-comments | Hide story comments. **Not assessed, needs a live look:** whether Instagram Web shows comments on stories is unknown | v1.6.0, PRD |
+| live.toggle-comments | Toggle live comments. **Not assessed, needs a live look** at the web live viewer | v1.2.2 |
+| notes.hide-tray | Hide the Notes tray. **Implemented in `dm.chat-tools`** ("Hide the Notes row", opt-in): the row holding "Your note" in Messages. Label modeled, English; fixture-tested 2026-12-09 | v0 |
+| notes.copy | Copy notes and download their media. **Not assessed, needs a live look** at how the web inbox shows a note | v1.2.0 |
 
 ### Messages
 
 | ID | Behavior | Source |
 | --- | --- | --- |
-| dm.keep-own-unsends | Keep messages you unsend yourself | v1.3.3 |
-| dm.manual-seen | Mark messages seen manually | v0 |
-| dm.mark-seen-local | Mark chats seen locally only | v1.3.3 |
+| dm.keep-own-unsends | Keep messages you unsend yourself. **Not assessed, needs a live look** at the web message menu's Unsend flow; only your own message text would be kept | v1.3.3 |
+| dm.manual-seen | Mark messages seen manually. **Implemented in `privacy.ghost-mode`** ("Mark as read" button in chats, on while read receipts are held): sends the read receipt held back for that chat. fixture-tested 2026-12-09 | v0 |
+| dm.mark-seen-local | Mark chats seen locally only. **Partial in `privacy.ghost-mode`** ("Show chats I opened as read"): inbox rows of chats opened in this browser lose their bold unread text; Instagram's unread dot is not recognized yet (live look). fixture-tested 2026-12-09 | v1.3.3 |
 | dm.read-receipt-modes | Read receipt modes. Toggle mode implemented as part of `privacy.ghost-mode` (partial support); button mode not started | v1.1.5.1, PRD |
-| dm.auto-seen-triggers | Auto-seen while typing, on story like, on interaction, on reply or reaction | v1.1.5.1, v1.2.0 |
+| dm.auto-seen-triggers | Auto-seen while typing, on story like, on interaction, on reply or reaction. **Partial in `privacy.ghost-mode`** ("Mark a chat read when I reply", opt-in): after you send a message; typing, likes and reactions as triggers are not offered. fixture-tested 2026-12-09 | v1.1.5.1, v1.2.0 |
 | dm.no-typing | No typing status. Implemented as part of `privacy.ghost-mode` (assessed above) | v0, PRD |
 | dm.disappearing-media | Download and mark disappearing DM media, overlay controls. Downloading disappearing media is **incompatible with security and privacy**; marking and overlay controls are unassessed | v1.1.5.1, v1.2.2 |
 | dm.templates | Saved message templates for DMs, stored locally per account. Implemented (assessed above), stored per settings profile | Inssist ("DM templates") |
 | dm.auto-save-people | Auto-save from chosen people. The view-once part is **incompatible with security and privacy**; saving permanent media is unassessed | v1.6.0 |
 | dm.voice-download | Download DM voice notes with options. Implemented in `dl.posts` when the voice note plays from a direct media file; no options | v1.1.5.1, v1.3.0, PRD |
-| dm.unsent-indicator | Unsent-message indicator and pill | v1.1.5.1 |
 | dm.backgrounds | Per-chat backgrounds, bubble tint, video/GIF backgrounds, background editor. Partial in `dm.chat-backgrounds`: preset backgrounds for all chats or per chat; no bubble tint, images, videos or editor | v1.3.0, v1.3.2, v1.3.3, v1.6.0, PRD |
 | dm.hide-call-buttons | Hide call buttons. Implemented in `nav.simplify` | v1.2.0, PRD |
-| dm.read-notification | Notify when someone reads your message | v1.3.2 |
-| dm.favorite-gifs | Pinned favorite GIFs, copy GIF link | v1.3.2, v1.3.3, PRD |
-| dm.active-status-dot | Toggle active status from the inbox dot; temporarily go offline | v1.3.3, v1.6.0 |
-| dm.hide-reels-in-chats | Hide reels in chats | v1.4.0 |
-| dm.notifications-per-chat | Notification controls per chat | v1.6.0, PRD |
-| dm.hide-story-rings | Hide story rings in the inbox | v1.6.0 |
-| dm.hide-friends-map | Hide the friends map | v0 |
-| share.pin-recipients | Pin recipients in the share sheet | v1.3.0, PRD |
-| share.hide-send-to-group | Hide the "send to group" row, optional confirm | v1.3.0 |
-| share.hide-hidden-chats | Hide hidden chats from the share sheet | v1.5.0 |
+| dm.favorite-gifs | Pinned favorite GIFs, copy GIF link. **Not assessed, needs a live look** at the web GIF picker | v1.3.2, v1.3.3, PRD |
+| dm.hide-reels-in-chats | Hide reels in chats. **Implemented in `dm.chat-tools`** ("Fold reels sent to me", opt-in): a one-line note with Show replaces each shared reel. fixture-tested 2026-12-09 | v1.4.0 |
+| dm.hide-story-rings | Hide story rings in the inbox. **Not assessed, needs a live look:** whether the web inbox draws story rings around avatars is unknown | v1.6.0 |
+| share.pin-recipients | Pin recipients in the share sheet. **Implemented in `dm.chat-tools`** ("Pinned people in the Share list", list in the dashboard, up to 20): pinned rows get a CSS order. Live look needed: the list must be a flex container. fixture-tested 2026-12-09 | v1.3.0, PRD |
+| share.hide-send-to-group | Hide the "send to group" row, optional confirm. **Not assessed, needs a live look** at the web Share dialog | v1.3.0 |
+| share.hide-hidden-chats | Hide hidden chats from the share sheet. **Implemented in `dm.chat-tools`**: a hidden one-to-one chat's person is left out of the Share list (matched by username). fixture-tested 2026-12-09 | v1.5.0 |
 | msg.messages-only | Messages-only mode, switch without restart, reworked page. Implemented in `nav.simplify` (browser equivalent: covered pages, trimmed sidebar) | v1.2.0, v1.4.0, v1.5.0, PRD |
 | msg.messages-only-schedules | Messages-only schedules. Implemented in `nav.simplify`: "When Messages-only mode applies" (always, work hours, school hours, evenings and nights, weekends) | v1.5.0, PRD |
 | msg.hide-tabbar | Hide the tab bar in Messages-only mode. Partial in `nav.simplify`: the sidebar keeps Messages, profile and More so navigation stays possible | v1.2.2 |
@@ -1235,12 +1341,11 @@ Rows already decided as never-build, and rows cut as low value, are listed under
 | profile.photo-zoom | Full-screen profile photo zoom. Browser equivalent in `profile.tools` ("View profile picture", zoom up to 6×) | v1.2.0 |
 | profile.full-counts | Full follower and post counts. Implemented in `profile.tools` | v1.3.0, PRD |
 | profile.grid-overlays | Views, likes and date overlays on grid cards. Implemented in `profile.tools` (opt-in) | v1.3.0, PRD |
-| profile.follower-lists | Filter, sort and search follower lists | v1.3.0, v1.3.2, PRD |
+| profile.follower-lists | Filter, sort and search follower lists. **Partial in `profile.list-filter`** (Find in lists): a search box over followers, following, likes and viewer lists, matching username and name; loaded rows only; sorting not offered. fixture-tested 2026-12-09 | v1.3.0, v1.3.2, PRD |
 | profile.visit-history | Visited-profiles tracker, private history with notes. Tracker and dashboard list implemented in `profile.tools`; notes not started | v1.3.0, v1.4.5, PRD |
-| profile.follow-requests-log | On-device log of follow requests | v1.3.2, PRD |
-| profile.declined-warning | Warn when following someone who declined you before | v1.5.0 |
+| profile.follow-requests-log | On-device log of follow requests. **Implemented in `profile.follow-requests`** (opt-in): requests you send from this browser, per account, with pending, accepted or no longer pending, listed in Your history. fixture-tested 2026-12-09 | v1.3.2, PRD |
+| profile.declined-warning | Warn when following someone who declined you before. **Browser equivalent in `profile.follow-requests`** ("Tell me when a request ended"): a note on the profile of someone whose request is no longer pending. Instagram does not say "declined", so neither does the note. fixture-tested 2026-12-09 | v1.5.0 |
 | profile.hide-highlights | Hide the highlights row. Implemented in `filter.distractions` | v1.3.2 |
-| profile.local-spoofs | Local-only fake stats, username, picture, post/view counts, bio, daily growth | v1.2.2, v1.4.0, v1.4.5, v1.5.0, v1.5.1, PRD |
 | analyzer.scan | Follower/following scans with batch actions, background scans. Scans implemented in `analyzer.followers` (own account, on request); batch actions not offered (automated actions on the account, out of scope as with Inssist's autopilot); background scans not offered | v1.2.2, v1.3.2, PRD |
 | analyzer.snapshots | Analyzer snapshots and rollback of a bad scan. Snapshots implemented in `analyzer.followers` (last 3); rollback not started | v1.3.0, v1.6.0, PRD |
 | analyzer.growth | Growth page. Browser equivalent in `analyzer.followers`: new and lost followers between scans, and Followers and Following charts across up to 200 scans in the dashboard's Your history | v1.6.0, PRD |
@@ -1251,22 +1356,20 @@ Rows already decided as never-build, and rows cut as low value, are listed under
 
 | ID | Behavior | Source |
 | --- | --- | --- |
-| nav.tab-order | Tab reordering, custom tab order, custom tabs | v0, v1.3.2, v1.5.0, PRD |
+| nav.tab-order | Tab reordering, custom tab order, custom tabs. **Partial in `nav.simplify`** ("Sidebar order"): four orders that move Messages, Notifications, Profile or Reels and Explore to the top; free drag reordering and custom tabs are not offered. Fixture-tested | v0, v1.3.2, v1.5.0, PRD |
 | nav.hide-tabs | Hide Feed, Explore, Reels, Create and Messages tabs. Reels, Explore and Create implemented in `nav.simplify`; Feed and Search only through Messages-only mode; hiding Messages not offered (it is the remaining way in) | v0, v1.2.0, PRD |
 | nav.launch-tab | Choose the launch tab. Browser equivalent in `nav.launch-tab` (Start page) | v1.2.0 |
-| nav.home-shortcut | Home shortcut button | v1.3.0 |
 | theme.oled | OLED dark with Full OLED (assessed above) | v1.2.2, v1.3.0, PRD |
 | theme.light-dark | Light and Dark choices of the theme picker. Browser equivalent: Instagram Web's own Switch appearance setting; InstaHost adds nothing | v1.3.0, PRD |
 | theme.force | Force the chosen theme regardless of Instagram's setting. Feasibility unassessed: needs a live check of how Instagram Web applies its dark mode | v1.2.2, v1.3.0 |
 | theme.keyboard | Keyboard theme picker and OLED keyboard. Unavailable on Instagram Web: the device keyboard is not part of the page | v1.2.2, v1.3.0 |
-| theme.colors | Theme colors for the app, tabs and profiles; tab bar color and opacity; keyboard color | v1.6.0, PRD |
+| theme.colors | Theme colors for the app, tabs and profiles; tab bar color and opacity; keyboard color. **Partial in `theme.accent`** (Accent color): seven colors for Instagram's buttons, links and badges; tab bar opacity and keyboard colors not offered (the keyboard is not part of the page) | v1.6.0, PRD |
 | theme.fonts | Import and download fonts, custom fonts for post and reel text, emoji fonts. Partial in `theme.fonts` (Instagram font): five installed font stacks for Instagram's text; importing fonts and emoji fonts not offered | v1.4.0, v1.4.5, v1.5.0, v1.6.0, PRD |
-| theme.icons | Custom tab icons, custom button icons, action-button icon pickers | v1.3.0, v1.3.3, v1.6.0, PRD |
-| theme.live-previews | Live previews for story and chat buttons | v1.6.0, PRD |
-| ui.post-reel-buttons | Reorderable and hideable Post/Reel buttons | v1.4.0, PRD |
-| ui.context-actions | Context-aware action buttons with per-context default tap action | v1.2.0 |
+| theme.icons | Custom tab icons, custom button icons, action-button icon pickers. **Partial in `theme.accent`** ("Tint the sidebar icons"): sidebar icons in the accent color; replacing icons is not offered | v1.3.0, v1.3.3, v1.6.0, PRD |
+| theme.live-previews | Live previews for story and chat buttons. **Implemented in the dashboard** (2026-12-09): live previews beside Copy clean link, Accent color, Instagram font, Exact dates and Chat backgrounds follow each choice at once. Fixture-tested (`tests/live-previews.test.ts`) | v1.6.0, PRD |
+| ui.post-reel-buttons | Reorderable and hideable Post/Reel buttons. **Partial in `nav.simplify`:** Repost, Save and Share can each be hidden; reordering is not offered. fixture-tested 2026-12-09 | v1.4.0, PRD |
 | ui.custom-date-format | Custom date formats. Browser equivalent in `ui.custom-date-format` (Exact dates): four formats, recent ages optional | v1.2.0 |
-| notif.history | Searchable notification history | v1.4.5, PRD |
+| notif.history | Searchable notification history. **Browser equivalent in `notif.history`** (opt-in): notifications shown in Instagram's panel are kept per account, up to 500, and searchable in Your history. fixture-tested 2026-12-09 | v1.4.5, PRD |
 
 ### Confirmations
 
@@ -1278,19 +1381,19 @@ Rows already decided as never-build, and rows cut as low value, are listed under
 | confirm.unfollow | Confirm unfollows (upstream known issue on Instagram 446+). Implemented in `confirm.actions` | v1.2.0, PRD |
 | confirm.repost | Confirm reposts. Implemented in `confirm.actions` | v0, PRD |
 | confirm.call | Confirm calls. Implemented in `confirm.actions` | v0, PRD |
-| confirm.voice-message | Confirm voice messages. Not assessed: on Instagram Web the microphone button starts a recording and sending is a separate step; needs a live look at the send control | v0, PRD |
+| confirm.voice-message | Confirm voice messages. **Implemented in `confirm.actions`** ("Confirm voice messages", opt-in): asks before the microphone button in a chat starts a recording. The button's label ("Voice Clip") is modeled; fixture-tested | v0, PRD |
 | confirm.follow-request-accept | Confirm follow-request accepts. Implemented in `confirm.actions` (opt-in) | v0 |
 | confirm.comment | Confirm comments. Implemented in `confirm.actions` | v0, PRD |
 | confirm.story-like | Confirm story likes. Implemented in `confirm.actions` | v1.2.2 |
-| confirm.emoji-reaction | Confirm emoji reactions and reactions before sending | v1.2.2, v1.4.0, PRD |
+| confirm.emoji-reaction | Confirm emoji reactions and reactions before sending. **Not assessed, needs a live look** at the web reaction tray in chats and the quick reactions in stories | v1.2.2, v1.4.0, PRD |
 
 ### Privacy and security
 
 | ID | Behavior | Source |
 | --- | --- | --- |
-| privacy.block-lists | Per-chat and per-story block lists, exclusion by username, per-account lists | v1.1.5.1, v1.2.2, v1.3.0, PRD |
+| privacy.block-lists | Per-chat and per-story block lists, exclusion by username, per-account lists. **Partial in `privacy.ghost-mode`** ("Let chosen people see me"): two lists per settings profile, "Accounts that see my story views" and "Chats that get read receipts" (one-to-one chats, by the other person's username); group chats and per-story lists are not offered. fixture-tested 2026-12-09 | v1.1.5.1, v1.2.2, v1.3.0, PRD |
 | privacy.app-lock | App-wide passcode lock; locks on stories archive, notifications and follow requests. Browser equivalent in `privacy.app-lock`: one lock over Instagram tabs and every InstaHost page; separate locks per surface are not offered | v1.3.0, v1.6.0, PRD |
-| privacy.hidden-chats | Hidden chats and their management | v1.3.0, v1.3.3, PRD |
+| privacy.hidden-chats | Hidden chats and their management. **Browser equivalent in `dm.chat-tools`** ("Hidden chats"): hide a chat from its own button, a line in the inbox shows them for the visit, per account. Only this browser hides them (COMPATIBILITY.md). fixture-tested 2026-12-09 | v1.3.0, v1.3.3, PRD |
 
 ### Advanced, settings and maintenance
 
@@ -1306,88 +1409,169 @@ Rows already decided as never-build, and rows cut as low value, are listed under
 | adv.storage-page | Unified storage page. **Partial:** the dashboard's "Your history" shows and clears per-account data (visits, Reels usage, downloads); settings data is under Profiles and accounts | v1.6.0, PRD |
 | adv.logs | File logging, crash logging, logs from other accounts. Browser equivalent in `adv.diagnostics`: a content-free report from open Instagram tabs, copied or saved on request; nothing is logged to disk | v1.3.2, v1.4.5, v1.5.1, PRD |
 | adv.experimental | Experimental features menu, feature flags with bulk toggling, sorting and presets. Presets and bulk changes: browser equivalent in `core.quick-access`; Instagram's internal feature flags are app-only (see `adv.mobileconfig`) | v1.2.2, v1.5.1, v1.6.0, PRD |
-| adv.localization | Translation layer, languages, language switcher with import/export | v1.2.0, v1.2.2, v1.3.0, v1.5.0 |
+| adv.localization | Translation layer, languages, language switcher with import/export. **Partial, recorded in COMPATIBILITY.md ("Languages"):** InstaHost's own text is English only; addresses and paths it relies on work in every Instagram language, but labels it matches (Sponsored, Follow, Requested and others in `src/instagram/selectors.ts`) are English, so those features need Instagram in English for now | v1.2.0, v1.2.2, v1.3.0, v1.5.0 |
 
 ## Dropped from the inventory (2026-12-08)
 
 The inventory above had 322 rows before this cleanup and 202 after. Nothing here is lost: the rows keep their IDs, so references in COMPATIBILITY.md and the code still resolve. Moving a row here changes only where it is listed. Restore a row to its section if a live look shows it is worth building.
 
-### Decided not to build (70)
+### Decided not to build (81)
 
 Already classified as unavailable on Instagram Web, incompatible with security and privacy, native to Instagram Web, or not offered. The text is unchanged. [COMPATIBILITY.md](COMPATIBILITY.md) holds the limitations.
 
 | ID | Behavior and classification | Source | Was listed under |
 | --- | --- | --- | --- |
-| links.open-in-app | Safari extension that opens instagram.com links in the app, with banner and auto-open. **Unavailable on Instagram Web:** a Safari extension that hands links to the iOS app; on the web the link already opens Instagram | v1.2.0, v1.4.5, v1.5.0 | Links and sharing |
-| feed.refresh-controls | Feed refresh controls. **Unavailable on Instagram Web:** pull-to-refresh is an app gesture; the browser's reload is the web equivalent | v1.2.0 | Feed, Explore and search |
-| comments.copy-text | Copy comment text. **Browser equivalent, native:** Instagram Web lets you select and copy comment text; InstaHost adds nothing | v1.1.5.1 | Feed, Explore and search |
-| media.copy-caption | Copy post captions. **Browser equivalent, native:** captions are selectable text on Instagram Web; InstaHost adds nothing. Profile bios: `profile.tools` | v0 | Feed, Explore and search |
-| filter.testflight-popup | Hide the TestFlight popup. **Unavailable on Instagram Web:** TestFlight is iOS beta distribution; the web has no such popup | v1.3.0 | Content filtering |
-| reels.playback-sync | Playback toggle kept in sync while holding or zooming. **Unavailable on Instagram Web:** concerns the app's hold and pinch-zoom gestures | v1.1.4 | Reels |
-| reels.confirm-refresh | Confirmation before refresh. **Unavailable on Instagram Web:** pull-to-refresh is an app gesture; on the web refresh is the browser's reload | v0 | Reels |
-| reels.tab-refresh | Reels-tab refresh behavior. **Unavailable on Instagram Web:** app tab-bar refresh behavior | v1.2.0 | Reels |
-| reels.swipe-left-profile | Swipe a reel left to open the profile. **Unavailable on Instagram Web:** touch swipe gesture; on the web the author name links to the profile | v1.3.0 | Reels |
-| reels.unlock-password | Unlock password-locked reels. **Incompatible with security and privacy:** opens content its owner locked behind a password (CLAUDE.md: respect content access restrictions) | v1.1.5.1 | Reels |
-| dl.long-press | Download by long-press, with finger count and hold duration. **Unavailable on Instagram Web:** touch gesture with finger count; the download buttons of `dl.posts` and `stories.tools` replace it | v0, v1.1.4 | Downloads and media |
-| dl.destination | Save via share sheet or straight to the photo library. **Unavailable on Instagram Web:** the iOS share sheet and photo library; browsers save to the downloads folder | v1.1.4 | Downloads and media |
-| dl.hd-encoding | Advanced HD encoding panel. **Unavailable on Instagram Web:** InstaHost saves Instagram's files as served and does not re-encode video | v1.3.0 | Downloads and media |
-| dl.raw-photo | Raw photo quality option. **Unavailable on Instagram Web:** Instagram Web is not served raw photo files; `dl.posts` saves the largest version offered | v1.2.2 | Downloads and media |
-| media.landscape-expanded | Landscape for expanded media. **Unavailable on Instagram Web:** device orientation; the browser window decides the layout | v1.5.1 | Downloads and media |
-| gallery.open-from-dm-tab | Hold the DM tab to open the gallery. **Unavailable on Instagram Web:** app tab-bar hold gesture | v1.3.0 | Gallery |
-| gallery.live-text | Live Text in the viewer. **Unavailable on Instagram Web:** iOS Live Text | v1.6.0 | Gallery |
-| stories.mute-toggle | Story mute toggle. **Browser equivalent, native:** the web story viewer has its own mute button; `reels.video-controls` can also start every video muted | v1.1.5.1 | Stories and notes |
-| stories.poll-answers-early | See poll/slider/quiz answers early. **Incompatible with security and privacy:** shows results Instagram withholds until you answer (respect content access restrictions) | v1.2.2 | Stories and notes |
-| stories.viewers-answers | See viewers' poll/quiz/slider answers. **Incompatible with security and privacy:** reveals other viewers' answers beyond what Instagram shows the account | v1.6.0 | Stories and notes |
-| stories.reveal-bypass | Bypass the Reveal sticker blur. **Incompatible with security and privacy:** removes a blur the owner set so viewers must reply first (respect content access restrictions) | v1.3.0 | Stories and notes |
-| stories.refresh-tray-only | Refresh only the stories tray. **Unavailable on Instagram Web:** app pull-to-refresh behavior | v1.3.3 | Stories and notes |
-| stories.hold-jump-person | Hold previous/next to jump between people. **Unavailable on Instagram Web:** touch hold gesture; the web viewer's previous and next arrows are native | v1.6.0, PRD | Stories and notes |
-| stories.meta-glasses-tools | Meta glasses editing tools. **Unavailable on Instagram Web:** Meta glasses editing is an app feature | v1.6.0 | Stories and notes |
-| stories.swipe-down-close | Swipe down to close the viewer. **Unavailable on Instagram Web:** touch gesture; Escape and the close button close the web viewer natively | v1.2.2 | Stories and notes |
-| instants.disable-creation | Turn off Instant creation. **Unavailable on Instagram Web:** Instants exist only in the mobile app | v0 | Stories and notes |
-| instants.send-from-album | Send Instants from the album, including gallery videos. **Unavailable on Instagram Web:** Instants exist only in the mobile app | v1.3.0, v1.3.3 | Stories and notes |
-| instants.action-button | Instants action button. **Unavailable on Instagram Web:** Instants exist only in the mobile app | v1.3.0 | Stories and notes |
-| instants.allow-screenshots | Screenshots allowed on Instants. **Unavailable on Instagram Web:** Instants exist only in the mobile app. Would also be incompatible with security and privacy: defeats the sender's screenshot expectation | v1.3.0 | Stories and notes |
-| instants.auto-save | Auto-save every Instant you view. **Unavailable on Instagram Web:** Instants exist only in the mobile app. Saving ephemeral media automatically would also be incompatible with disappearing media expectations | v1.3.2 | Stories and notes |
-| instants.download-video | Video Instant downloads. **Unavailable on Instagram Web:** Instants exist only in the mobile app | v1.3.3 | Stories and notes |
-| instants.keep-unseen | Keep Instants unseen. **Unavailable on Instagram Web:** Instants exist only in the mobile app | v1.4.5 | Stories and notes |
-| instants.exact-capture | Exact photo capture with video preview before sending. **Unavailable on Instagram Web:** Instants exist only in the mobile app | v1.6.0 | Stories and notes |
-| instants.exclude-manual-seen | Exclude people from manual seen. **Unavailable on Instagram Web:** Instants exist only in the mobile app | v1.6.0 | Stories and notes |
-| dm.keep-deleted | Keep deleted messages, unsend log grouped by chat. **Incompatible with security and privacy:** keeps messages their senders unsent (disappearing media and unsend expectations); see COMPATIBILITY.md, "Disappearing and view-once media" | v0, v1.3.0, v1.3.2 | Messages |
-| dm.log-exclusions | Exclude chats from the log. **Incompatible with security and privacy:** only meaningful with `dm.keep-deleted`, which is not offered | v1.3.2 | Messages |
-| dm.background-unsend | Catch unsends in the background. **Incompatible with security and privacy:** part of keeping unsent messages, as `dm.keep-deleted` | v1.3.2 | Messages |
-| dm.unlimited-replays | Unlimited replays of direct stories. **Incompatible with security and privacy:** defeats the replay limit of direct stories, like view-once (`dm.view-once-limits`) | v0 | Messages |
-| dm.view-once-limits | Remove view-once limits. **Incompatible with security and privacy:** CLAUDE.md requires respecting "disappearing media expectations"; see COMPATIBILITY.md, "Disappearing and view-once media" | v0 | Messages |
-| dm.no-screenshot-detection | No screenshot detection. **Unavailable on Instagram Web:** Instagram Web has no screenshot detection to turn off; browsers do not report screenshots to pages | v0 | Messages |
-| dm.catch-disappearing-closed | Catch disappearing DM media while Instagram is closed. **Incompatible with security and privacy** (disappearing media expectations) | v1.4.0 | Messages |
-| dm.keep-disappearing | Keep disappearing messages. **Incompatible with security and privacy** (disappearing media expectations) | v1.6.0 | Messages |
-| dm.screenshot-disappearing | Screenshots on disappearing media. **Incompatible with security and privacy** (defeats the sender's screenshot notice) | v1.6.0 | Messages |
-| dm.blocked-composer-bypass | Bypass the blocked-composer banner. **Incompatible with security and privacy:** works around a restriction Instagram places on a conversation (respect account authorization) | v1.3.2 | Messages |
-| dm.call-recording | Call recording and bulk actions. **Incompatible with security and privacy:** records other people without their knowledge; web calls also run in a separate window InstaHost does not control | v1.3.3, v1.4.0 | Messages |
-| analyzer.follow-actions | Follow/unfollow and batch unfollow in the Analyzer. Not offered: InstaHost only reads; each result links to the profile, where Instagram's own Follow button is | v1.3.0 | Profiles, analyzer and watchlist |
-| analyzer.remove-nonfollowers | Bulk removal of non-followers. Not offered: bulk actions on the account are automation (see `analyzer.follow-actions`) | v1.3.2, PRD | Profiles, analyzer and watchlist |
-| nav.tab-swipe | Tab swipe behavior. **Unavailable on Instagram Web:** app tab-bar swipe gesture | v0 | Navigation, appearance and interface |
-| nav.hold-tab-shortcut | Hold a tab to open an extension screen. Browser equivalent of the shortcut: `nav.instagram-menu` ("InstaHost settings" in Instagram's More menu). **Unavailable on Instagram Web:** app tab-bar hold gesture; the InstaHost popup and in-page ghost button are the web shortcuts | v1.4.0 | Navigation, appearance and interface |
-| nav.block-camera-swipe | Block the right swipe that opens the camera. **Unavailable on Instagram Web:** Instagram Web has no camera swipe | v1.4.0 | Navigation, appearance and interface |
-| ui.disable-haptics | Turn off haptics. **Unavailable on Instagram Web:** no haptics on desktop browsers | v1.2.0 | Navigation, appearance and interface |
-| ui.app-icons | Teen app icons, older app icons. **Unavailable on Instagram Web:** home-screen app icons | v0, v1.3.0 | Navigation, appearance and interface |
-| ui.native-color-picker | Native color picker. **Unavailable on Instagram Web:** iOS color picker integration | v0 | Navigation, appearance and interface |
-| ui.liquid-glass | Liquid glass buttons, tab bar modes, force off, iOS 26 tab bar, progressive blur. **Unavailable on Instagram Web:** iOS 26 system styling | v0, v1.3.0, v1.3.2, v1.5.1 | Navigation, appearance and interface |
-| ui.os-notification-mirror | Mirror toasts to system notifications. **Unavailable on Instagram Web:** mirrors app toasts to iOS notifications; would need the notifications permission for a small gain | v1.3.2 | Navigation, appearance and interface |
-| notif.custom-sounds | Custom notification sounds. **Unavailable on Instagram Web:** notification sounds on the web are set by the operating system and browser | v1.4.5 | Navigation, appearance and interface |
-| confirm.instants | Confirm Instants reactions, captures and switches. **Unavailable on Instagram Web:** Instants exist only in the mobile app | v1.3.0 | Confirmations |
-| privacy.switcher-shroud | Shroud over the app-switcher snapshot. **Unavailable on Instagram Web:** the iOS app-switcher snapshot; browsers do not expose one to extensions | v1.3.0 | Privacy and security |
-| privacy.hide-ui-capture | Hide the UI during screenshots or recording. **Unavailable on Instagram Web:** pages cannot detect screenshots or screen recording | v1.2.2 | Privacy and security |
-| privacy.encrypt-saved | On-device encryption of saved content with hidden filenames. **Unavailable on Instagram Web:** downloads are written by the browser into your downloads folder; InstaHost keeps no copy of saved media to encrypt | v1.6.0, PRD | Privacy and security |
-| privacy.fake-location | Fake location app-wide with presets. **Unavailable on Instagram Web:** device location spoofing; Instagram Web asks the browser for location only with permission, which the browser already controls | v1.2.0 | Privacy and security |
-| privacy.id-masking | Device, vendor and machine ID masking. **Unavailable on Instagram Web:** device, vendor and machine IDs are iOS identifiers that browsers do not give pages | v1.3.2, v1.3.3, v1.4.0 | Privacy and security |
-| adv.cache-clear | Cache clearing, auto-clear interval, clear on launch. **Unavailable on Instagram Web:** the app's media cache; the browser's own "clear site data" covers instagram.com | v0, v1.2.2, v1.4.0, PRD | Advanced, settings and maintenance |
-| adv.mobileconfig | Browser for Instagram's internal settings with names, notes and overrides. **Unavailable on Instagram Web:** the app's internal configuration (MobileConfig) is not part of Instagram Web | v1.4.0, v1.4.5, v1.5.1 | Advanced, settings and maintenance |
-| adv.files-browser | Browser for Instagram's own files. **Unavailable on Instagram Web:** the app's sandbox files; a web page has none | v1.6.0 | Advanced, settings and maintenance |
-| adv.notification-check | Notification delivery check. **Unavailable on Instagram Web:** iOS push notification delivery | v1.6.0 | Advanced, settings and maintenance |
-| adv.account-limit-bypass | Account limit bypass. **Incompatible with security and privacy:** circumvents a limit Instagram sets on accounts (respect account authorization) | v1.6.0 | Advanced, settings and maintenance |
-| adv.shortcuts | Shortcuts automation and copyable Shortcuts links from settings switches. **Unavailable on Instagram Web:** iOS Shortcuts automation | v1.5.0, v1.6.0 | Advanced, settings and maintenance |
-| adv.update-checker | Built-in update checker, About page, release notes popup. **Browser equivalent, native:** browser extension stores update InstaHost automatically; the dashboard's About section shows the version | v1.2.2, v1.4.0, PRD | Advanced, settings and maintenance |
-| adv.instagram-language | Change Instagram's language. **Browser equivalent, native:** Instagram Web's own language setting; InstaHost adds nothing | v1.3.3 | Advanced, settings and maintenance |
+| feed.reels-in-place | Play feed reels in place. **Native on the web:** Instagram Web plays reels inside the feed | v1.4.0 | Feed, Explore and search |
+| ui.context-actions | Context-aware action buttons with per-context default tap action. **Not offered:** app-specific tap behavior; InstaHost's contextual buttons each have their own switch instead | v1.2.0 | Navigation, appearance and interface |
+| profile.local-spoofs | Local-only fake stats, username, picture, post/view counts, bio, daily growth. **Not offered:** a convincing local fake works as a tool for misleading screenshots, and a labelled one serves no purpose (COMPATIBILITY.md, "Not offered") | v1.2.2, v1.4.0, v1.4.5, v1.5.0, v1.5.1, PRD | Profiles, analyzer and watchlist |
+| dm.read-notification | Notify when someone reads your message. **Native on the web:** Instagram Web shows "Seen" under your last message; a system notification would need the notifications permission for little gain | v1.3.2 | Messages |
+| dm.hide-friends-map | Hide the friends map. **Unavailable on Instagram Web:** the map is an app feature | v0 | Messages |
+| dm.active-status-dot | Toggle active status from the inbox dot; temporarily go offline. **Native on the web:** Settings, "Show activity status"; going offline for a while has no web equivalent | v1.3.3, v1.6.0 | Messages |
+| dm.notifications-per-chat | Notification controls per chat. **Native on the web:** each conversation's details offer Mute messages and Mute calls | v1.6.0, PRD | Messages |
+| dm.unsent-indicator | Unsent-message indicator and pill. **Incompatible with security and privacy:** showing that someone unsent a message requires keeping a copy of what they removed, as with the unsend logs (COMPATIBILITY.md) | v1.1.5.1 | Messages |
+| live.anonymous | Watch lives anonymously. **Unavailable on Instagram Web:** watching a live requires joining it, which Instagram reports to the host; holding that back stops the stream | v1.2.2 | Stories and notes |
+| stories.backgrounds | Solid or gradient story backgrounds. **Unavailable on Instagram Web:** stories are not created in the desktop web app | v1.4.5, PRD | Stories and notes |
+| nav.home-shortcut | Home shortcut button. **Native on the web:** Instagram Web's sidebar always holds Home (Messages-only mode, which hides it, has its own Open messages button) | v1.3.0 | Navigation, appearance and interface |
+| links.open-in-app | Safari extension that opens instagram.com links in the app, with banner and auto-open. **Unavailable on Instagram Web:** a Safari extension that hands links to the iOS app; on the web the link already opens Instagram | v1.2.0, v1.4.5, v1.5.0 | Links and sharing
+ |
+| feed.refresh-controls | Feed refresh controls. **Unavailable on Instagram Web:** pull-to-refresh is an app gesture; the browser's reload is the web equivalent | v1.2.0 | Feed, Explore and search
+ |
+| comments.copy-text | Copy comment text. **Browser equivalent, native:** Instagram Web lets you select and copy comment text; InstaHost adds nothing | v1.1.5.1 | Feed, Explore and search
+ |
+| media.copy-caption | Copy post captions. **Browser equivalent, native:** captions are selectable text on Instagram Web; InstaHost adds nothing. Profile bios: `profile.tools` | v0 | Feed, Explore and search
+ |
+| filter.testflight-popup | Hide the TestFlight popup. **Unavailable on Instagram Web:** TestFlight is iOS beta distribution; the web has no such popup | v1.3.0 | Content filtering
+ |
+| reels.playback-sync | Playback toggle kept in sync while holding or zooming. **Unavailable on Instagram Web:** concerns the app's hold and pinch-zoom gestures | v1.1.4 | Reels
+ |
+| reels.confirm-refresh | Confirmation before refresh. **Unavailable on Instagram Web:** pull-to-refresh is an app gesture; on the web refresh is the browser's reload | v0 | Reels
+ |
+| reels.tab-refresh | Reels-tab refresh behavior. **Unavailable on Instagram Web:** app tab-bar refresh behavior | v1.2.0 | Reels
+ |
+| reels.swipe-left-profile | Swipe a reel left to open the profile. **Unavailable on Instagram Web:** touch swipe gesture; on the web the author name links to the profile | v1.3.0 | Reels
+ |
+| reels.unlock-password | Unlock password-locked reels. **Incompatible with security and privacy:** opens content its owner locked behind a password (CLAUDE.md: respect content access restrictions) | v1.1.5.1 | Reels
+ |
+| dl.long-press | Download by long-press, with finger count and hold duration. **Unavailable on Instagram Web:** touch gesture with finger count; the download buttons of `dl.posts` and `stories.tools` replace it | v0, v1.1.4 | Downloads and media
+ |
+| dl.destination | Save via share sheet or straight to the photo library. **Unavailable on Instagram Web:** the iOS share sheet and photo library; browsers save to the downloads folder | v1.1.4 | Downloads and media
+ |
+| dl.hd-encoding | Advanced HD encoding panel. **Unavailable on Instagram Web:** InstaHost saves Instagram's files as served and does not re-encode video | v1.3.0 | Downloads and media
+ |
+| dl.raw-photo | Raw photo quality option. **Unavailable on Instagram Web:** Instagram Web is not served raw photo files; `dl.posts` saves the largest version offered | v1.2.2 | Downloads and media
+ |
+| media.landscape-expanded | Landscape for expanded media. **Unavailable on Instagram Web:** device orientation; the browser window decides the layout | v1.5.1 | Downloads and media
+ |
+| gallery.open-from-dm-tab | Hold the DM tab to open the gallery. **Unavailable on Instagram Web:** app tab-bar hold gesture | v1.3.0 | Gallery
+ |
+| gallery.live-text | Live Text in the viewer. **Unavailable on Instagram Web:** iOS Live Text | v1.6.0 | Gallery
+ |
+| stories.mute-toggle | Story mute toggle. **Browser equivalent, native:** the web story viewer has its own mute button; `reels.video-controls` can also start every video muted | v1.1.5.1 | Stories and notes
+ |
+| stories.poll-answers-early | See poll/slider/quiz answers early. **Incompatible with security and privacy:** shows results Instagram withholds until you answer (respect content access restrictions) | v1.2.2 | Stories and notes
+ |
+| stories.viewers-answers | See viewers' poll/quiz/slider answers. **Incompatible with security and privacy:** reveals other viewers' answers beyond what Instagram shows the account | v1.6.0 | Stories and notes
+ |
+| stories.reveal-bypass | Bypass the Reveal sticker blur. **Incompatible with security and privacy:** removes a blur the owner set so viewers must reply first (respect content access restrictions) | v1.3.0 | Stories and notes
+ |
+| stories.refresh-tray-only | Refresh only the stories tray. **Unavailable on Instagram Web:** app pull-to-refresh behavior | v1.3.3 | Stories and notes
+ |
+| stories.hold-jump-person | Hold previous/next to jump between people. **Unavailable on Instagram Web:** touch hold gesture; the web viewer's previous and next arrows are native | v1.6.0, PRD | Stories and notes
+ |
+| stories.meta-glasses-tools | Meta glasses editing tools. **Unavailable on Instagram Web:** Meta glasses editing is an app feature | v1.6.0 | Stories and notes
+ |
+| stories.swipe-down-close | Swipe down to close the viewer. **Unavailable on Instagram Web:** touch gesture; Escape and the close button close the web viewer natively | v1.2.2 | Stories and notes
+ |
+| instants.disable-creation | Turn off Instant creation. **Unavailable on Instagram Web:** Instants exist only in the mobile app | v0 | Stories and notes
+ |
+| instants.send-from-album | Send Instants from the album, including gallery videos. **Unavailable on Instagram Web:** Instants exist only in the mobile app | v1.3.0, v1.3.3 | Stories and notes
+ |
+| instants.action-button | Instants action button. **Unavailable on Instagram Web:** Instants exist only in the mobile app | v1.3.0 | Stories and notes
+ |
+| instants.allow-screenshots | Screenshots allowed on Instants. **Unavailable on Instagram Web:** Instants exist only in the mobile app. Would also be incompatible with security and privacy: defeats the sender's screenshot expectation | v1.3.0 | Stories and notes
+ |
+| instants.auto-save | Auto-save every Instant you view. **Unavailable on Instagram Web:** Instants exist only in the mobile app. Saving ephemeral media automatically would also be incompatible with disappearing media expectations | v1.3.2 | Stories and notes
+ |
+| instants.download-video | Video Instant downloads. **Unavailable on Instagram Web:** Instants exist only in the mobile app | v1.3.3 | Stories and notes
+ |
+| instants.keep-unseen | Keep Instants unseen. **Unavailable on Instagram Web:** Instants exist only in the mobile app | v1.4.5 | Stories and notes
+ |
+| instants.exact-capture | Exact photo capture with video preview before sending. **Unavailable on Instagram Web:** Instants exist only in the mobile app | v1.6.0 | Stories and notes
+ |
+| instants.exclude-manual-seen | Exclude people from manual seen. **Unavailable on Instagram Web:** Instants exist only in the mobile app | v1.6.0 | Stories and notes
+ |
+| dm.keep-deleted | Keep deleted messages, unsend log grouped by chat. **Incompatible with security and privacy:** keeps messages their senders unsent (disappearing media and unsend expectations); see COMPATIBILITY.md, "Disappearing and view-once media" | v0, v1.3.0, v1.3.2 | Messages
+ |
+| dm.log-exclusions | Exclude chats from the log. **Incompatible with security and privacy:** only meaningful with `dm.keep-deleted`, which is not offered | v1.3.2 | Messages
+ |
+| dm.background-unsend | Catch unsends in the background. **Incompatible with security and privacy:** part of keeping unsent messages, as `dm.keep-deleted` | v1.3.2 | Messages
+ |
+| dm.unlimited-replays | Unlimited replays of direct stories. **Incompatible with security and privacy:** defeats the replay limit of direct stories, like view-once (`dm.view-once-limits`) | v0 | Messages
+ |
+| dm.view-once-limits | Remove view-once limits. **Incompatible with security and privacy:** CLAUDE.md requires respecting "disappearing media expectations"; see COMPATIBILITY.md, "Disappearing and view-once media" | v0 | Messages
+ |
+| dm.no-screenshot-detection | No screenshot detection. **Unavailable on Instagram Web:** Instagram Web has no screenshot detection to turn off; browsers do not report screenshots to pages | v0 | Messages
+ |
+| dm.catch-disappearing-closed | Catch disappearing DM media while Instagram is closed. **Incompatible with security and privacy** (disappearing media expectations) | v1.4.0 | Messages
+ |
+| dm.keep-disappearing | Keep disappearing messages. **Incompatible with security and privacy** (disappearing media expectations) | v1.6.0 | Messages
+ |
+| dm.screenshot-disappearing | Screenshots on disappearing media. **Incompatible with security and privacy** (defeats the sender's screenshot notice) | v1.6.0 | Messages
+ |
+| dm.blocked-composer-bypass | Bypass the blocked-composer banner. **Incompatible with security and privacy:** works around a restriction Instagram places on a conversation (respect account authorization) | v1.3.2 | Messages
+ |
+| dm.call-recording | Call recording and bulk actions. **Incompatible with security and privacy:** records other people without their knowledge; web calls also run in a separate window InstaHost does not control | v1.3.3, v1.4.0 | Messages
+ |
+| analyzer.follow-actions | Follow/unfollow and batch unfollow in the Analyzer. Not offered: InstaHost only reads; each result links to the profile, where Instagram's own Follow button is | v1.3.0 | Profiles, analyzer and watchlist
+ |
+| analyzer.remove-nonfollowers | Bulk removal of non-followers. Not offered: bulk actions on the account are automation (see `analyzer.follow-actions`) | v1.3.2, PRD | Profiles, analyzer and watchlist
+ |
+| nav.tab-swipe | Tab swipe behavior. **Unavailable on Instagram Web:** app tab-bar swipe gesture | v0 | Navigation, appearance and interface
+ |
+| nav.hold-tab-shortcut | Hold a tab to open an extension screen. Browser equivalent of the shortcut: `nav.instagram-menu` ("InstaHost settings" in Instagram's More menu). **Unavailable on Instagram Web:** app tab-bar hold gesture; the InstaHost popup and in-page ghost button are the web shortcuts | v1.4.0 | Navigation, appearance and interface
+ |
+| nav.block-camera-swipe | Block the right swipe that opens the camera. **Unavailable on Instagram Web:** Instagram Web has no camera swipe | v1.4.0 | Navigation, appearance and interface
+ |
+| ui.disable-haptics | Turn off haptics. **Unavailable on Instagram Web:** no haptics on desktop browsers | v1.2.0 | Navigation, appearance and interface
+ |
+| ui.app-icons | Teen app icons, older app icons. **Unavailable on Instagram Web:** home-screen app icons | v0, v1.3.0 | Navigation, appearance and interface
+ |
+| ui.native-color-picker | Native color picker. **Unavailable on Instagram Web:** iOS color picker integration | v0 | Navigation, appearance and interface
+ |
+| ui.liquid-glass | Liquid glass buttons, tab bar modes, force off, iOS 26 tab bar, progressive blur. **Unavailable on Instagram Web:** iOS 26 system styling | v0, v1.3.0, v1.3.2, v1.5.1 | Navigation, appearance and interface
+ |
+| ui.os-notification-mirror | Mirror toasts to system notifications. **Unavailable on Instagram Web:** mirrors app toasts to iOS notifications; would need the notifications permission for a small gain | v1.3.2 | Navigation, appearance and interface
+ |
+| notif.custom-sounds | Custom notification sounds. **Unavailable on Instagram Web:** notification sounds on the web are set by the operating system and browser | v1.4.5 | Navigation, appearance and interface
+ |
+| confirm.instants | Confirm Instants reactions, captures and switches. **Unavailable on Instagram Web:** Instants exist only in the mobile app | v1.3.0 | Confirmations
+ |
+| privacy.switcher-shroud | Shroud over the app-switcher snapshot. **Unavailable on Instagram Web:** the iOS app-switcher snapshot; browsers do not expose one to extensions | v1.3.0 | Privacy and security
+ |
+| privacy.hide-ui-capture | Hide the UI during screenshots or recording. **Unavailable on Instagram Web:** pages cannot detect screenshots or screen recording | v1.2.2 | Privacy and security
+ |
+| privacy.encrypt-saved | On-device encryption of saved content with hidden filenames. **Unavailable on Instagram Web:** downloads are written by the browser into your downloads folder; InstaHost keeps no copy of saved media to encrypt | v1.6.0, PRD | Privacy and security
+ |
+| privacy.fake-location | Fake location app-wide with presets. **Unavailable on Instagram Web:** device location spoofing; Instagram Web asks the browser for location only with permission, which the browser already controls | v1.2.0 | Privacy and security
+ |
+| privacy.id-masking | Device, vendor and machine ID masking. **Unavailable on Instagram Web:** device, vendor and machine IDs are iOS identifiers that browsers do not give pages | v1.3.2, v1.3.3, v1.4.0 | Privacy and security
+ |
+| adv.cache-clear | Cache clearing, auto-clear interval, clear on launch. **Unavailable on Instagram Web:** the app's media cache; the browser's own "clear site data" covers instagram.com | v0, v1.2.2, v1.4.0, PRD | Advanced, settings and maintenance
+ |
+| adv.mobileconfig | Browser for Instagram's internal settings with names, notes and overrides. **Unavailable on Instagram Web:** the app's internal configuration (MobileConfig) is not part of Instagram Web | v1.4.0, v1.4.5, v1.5.1 | Advanced, settings and maintenance
+ |
+| adv.files-browser | Browser for Instagram's own files. **Unavailable on Instagram Web:** the app's sandbox files; a web page has none | v1.6.0 | Advanced, settings and maintenance
+ |
+| adv.notification-check | Notification delivery check. **Unavailable on Instagram Web:** iOS push notification delivery | v1.6.0 | Advanced, settings and maintenance
+ |
+| adv.account-limit-bypass | Account limit bypass. **Incompatible with security and privacy:** circumvents a limit Instagram sets on accounts (respect account authorization) | v1.6.0 | Advanced, settings and maintenance
+ |
+| adv.shortcuts | Shortcuts automation and copyable Shortcuts links from settings switches. **Unavailable on Instagram Web:** iOS Shortcuts automation | v1.5.0, v1.6.0 | Advanced, settings and maintenance
+ |
+| adv.update-checker | Built-in update checker, About page, release notes popup. **Browser equivalent, native:** browser extension stores update InstaHost automatically; the dashboard's About section shows the version | v1.2.2, v1.4.0, PRD | Advanced, settings and maintenance
+ |
+| adv.instagram-language | Change Instagram's language. **Browser equivalent, native:** Instagram Web's own language setting; InstaHost adds nothing | v1.3.3 | Advanced, settings and maintenance
+ |
 
 ### Dropped as low value, duplicate or unrealistic (50)
 
@@ -1395,56 +1579,106 @@ Cut on the owner's request. None is an implemented row, and none is a PRD scope 
 
 | ID | Behavior | Source | Reason | Was listed under |
 | --- | --- | --- | --- | --- |
-| links.tappable-text | Links, emails and phone numbers in captions, comments and bios become tappable with copy/share options | v1.4.5 | Instagram Web already turns links in captions and bios into links | Links and sharing |
-| links.private-long-links | Long links to a private account's post open the original post | v1.5.0 | Depends on content access the user does not have; no realistic web equivalent | Links and sharing |
-| feed.hide-facebook-cards | Hide Facebook cards | v1.4.5 | Not known to appear on Instagram Web | Feed, Explore and search |
-| explore.stat-pills | Stat pills in Search and Explore | v1.3.3 | Cosmetic overlay; low value | Feed, Explore and search |
-| comments.media-menu | Long-press on GIF/image comments: download, copy link, expand | v1.3.0 | Touch long-press menu; GIF downloads are covered by `comments.download-gif` | Feed, Explore and search |
-| comments.giphy-gifs | Custom GIFs in comments from a Giphy link | v1.3.0 | Needs the comment composer to accept external media; fragile | Feed, Explore and search |
-| comments.hide-emoji-bar | Hide the emoji bar in comments | v1.6.0 | Cosmetic; low value | Feed, Explore and search |
-| filter.made-with-edits | Hide "Made with Edits" pills | v1.3.0 | Cosmetic pill; low value | Content filtering |
-| filter.plus-upsells | Hide Plus upsells | v1.5.0 | Needs a live look and is niche; revisit if it shows up on the web | Content filtering |
-| reels.tap-controls | Custom tap controls | v0, PRD | Touch tap gestures; the web has click and keyboard controls | Reels |
-| reels.disappearing-mode | "Disappearing mode" (audit wording is ambiguous; check the v1.2.0 release page) | v1.2.0 | The audit wording is ambiguous and nothing identifies the behavior | Reels |
-| dl.music-picker-audio | Download audio from any music picker | v1.4.0 | Music picker is a creation surface; `dl.audio-only` covers reels | Downloads and media |
-| dl.photo-with-music | Save photo posts with their music | v1.3.2 | Merged into `dl.hd` and `dl.posts`; low value alone | Downloads and media |
-| dl.photo-story-no-music | Save photo stories without music | v1.3.3 | Niche; low value | Downloads and media |
-| dl.upgrade-hd | Upgrade saved items to HD | v1.5.0 | Re-fetching saved items breaks the bounded-request goal; `dl.hd` covers new saves | Downloads and media |
-| media.long-video-controls | Action button and playback panel for long videos | v1.5.1 | Merged into `reels.video-controls` | Downloads and media |
-| media.repost | Repost | v1.2.0 | Instagram has its own repost control; `confirm.repost` already guards it | Downloads and media |
-| gallery.pick-repost-edit | Pick, repost and edit gallery media inside Instagram | v1.4.5 | Needs Instagram's composer; fragile and out of scope | Gallery |
-| gallery.flag-deleted | Flag saved items deleted on Instagram | v1.5.0 | Needs a request per saved item to check; violates bounded-request goals | Gallery |
-| gallery.speed-steps | Speed steps of 0.05×. Not started: InstaHost's video speed offers 0.5×–2× in five steps (`reels.playback-speed`) | v1.6.0 | Finer speed steps add clutter; five steps are enough | Gallery |
-| stories.mention-hold-menu | Hold a mention to open profile or picture, or copy username, link, name or ID | v1.6.0 | Touch long-press menu; covered by `stories.view-mentions` | Stories and notes |
-| stories.legacy-quiz | Legacy Quiz sticker | v1.2.2 | Story creation sticker; not a browsing control | Stories and notes |
-| stories.video-photo-sticker | Video in the photo sticker | v1.3.0 | Story creation sticker; not a browsing control | Stories and notes |
-| stories.sticker-colors | Custom colors for music, lyric and other stickers | v1.3.0, v1.3.2 | Story creation styling; not a browsing control | Stories and notes |
-| stories.draggable-buttons | Draggable story buttons | v1.3.3, PRD | Layout gimmick; contextual controls already sit beside the story | Stories and notes |
-| stories.split-long-videos | Split long story videos | v1.5.1 | Story creation tool; not a browsing control | Stories and notes |
-| notes.themes | Note themes, including custom ones | v0, v1.3.0 | Cosmetic; low value | Stories and notes |
-| dm.seen-button-menus | Long-press menus on DM and story seen buttons; hold the eye button to mark seen | v1.1.5.1, v1.4.0 | Describes the app's seen buttons, which the web does not have | Messages |
-| dm.hide-seen-buttons | Hide the seen buttons | v1.3.2 | Describes the app's seen buttons, which the web does not have | Messages |
-| dm.voice-send | Send audio as a voice message with trimming; upload audio from the gallery | v1.1.5.1, v1.3.0 | Needs audio upload into the message composer; fragile and low value | Messages |
-| dm.full-last-active | Full last-active dates | v1.2.0 | Cosmetic; low value | Messages |
-| dm.send-files | Send files (experimental) | v1.2.0 | Instagram Web's message box already has a file picker | Messages |
-| dm.silence-calls | Silence calls without declining | v1.3.0 | Web calls have no reliable hook; `dm.hide-call-buttons` covers the need | Messages |
-| dm.activity-log | Activity log of reads and online status, activity status timing | v1.3.3, v1.6.0 | Logs other people's presence and reads; low value and privacy-hostile | Messages |
-| dm.bulk-unsend | Bulk unsend | v1.6.0 | Bulk actions on the account are automation (same reasoning as `analyzer.follow-actions`) | Messages |
-| profile.all-pictures | Browse every profile picture an account has used | v1.4.5 | No web endpoint lists an account's earlier pictures | Profiles, analyzer and watchlist |
-| profile.bulk-approve | Bulk approval of follow requests | v1.5.0, PRD | Bulk actions on the account are automation (same reasoning as `analyzer.follow-actions`); Instagram approves requests one by one | Profiles, analyzer and watchlist |
-| profile.clone | Profile cloning | v1.5.0 | Copying another account's look has no legitimate use and invites impersonation | Profiles, analyzer and watchlist |
-| watchlist.hd-save | HD saving in Watchlist | v1.5.0 | Saving on change is automatic downloading in the background; low value | Profiles, analyzer and watchlist |
-| theme.oled-chat | OLED chat theme as its own switch. Partly covered by `theme.oled` where Messages uses the same variables (unverified live); not separately configurable | v1.2.2 | Duplicate: `theme.oled` already covers Messages where it uses the same variables | Navigation, appearance and interface |
-| theme.settings-pages | Themes on Instagram's settings pages | v1.6.0 | Cosmetic; low value | Navigation, appearance and interface |
-| ui.notification-pill | Universal notification pill replacing toasts | v1.3.0 | Replaces app toasts; the web has no equivalent surface to replace | Navigation, appearance and interface |
-| ui.in-app-banners | In-app banners | v1.3.3 | InstaHost messages already appear in its own popup and dashboard | Navigation, appearance and interface |
-| ui.overlay-editor | Resize-capable overlay editor | v1.5.0, PRD | Large editor for little value; `profile.grid-overlays` has plain options | Navigation, appearance and interface |
-| ui.old-logo | Restore the old Instagram logo | v1.4.0 | Cosmetic nostalgia; no real use | Navigation, appearance and interface |
-| ui.plus-menu | Instagram Plus menu | v1.3.3 | Instagram's paid-tier menu; not meaningful on the web | Navigation, appearance and interface |
-| confirm.shh-mode | Confirm shh mode | v0 | Low-stakes action; confirmations kept for consequential actions only | Confirmations |
-| confirm.dm-theme | Confirm DM theme changes | v0 | Low-stakes action; confirmations kept for consequential actions only | Confirmations |
-| confirm.sticker-tap | Confirm sticker taps | v0 | Low-stakes action; confirmations kept for consequential actions only | Confirmations |
-| confirm.note-like | Confirm note likes | v1.3.0 | Low-stakes action; confirmations kept for consequential actions only | Confirmations |
+| links.tappable-text | Links, emails and phone numbers in captions, comments and bios become tappable with copy/share options | v1.4.5 | Instagram Web already turns links in captions and bios into links | Links and sharing
+ |
+| links.private-long-links | Long links to a private account's post open the original post | v1.5.0 | Depends on content access the user does not have; no realistic web equivalent | Links and sharing
+ |
+| feed.hide-facebook-cards | Hide Facebook cards | v1.4.5 | Not known to appear on Instagram Web | Feed, Explore and search
+ |
+| explore.stat-pills | Stat pills in Search and Explore | v1.3.3 | Cosmetic overlay; low value | Feed, Explore and search
+ |
+| comments.media-menu | Long-press on GIF/image comments: download, copy link, expand | v1.3.0 | Touch long-press menu; GIF downloads are covered by `comments.download-gif` | Feed, Explore and search
+ |
+| comments.giphy-gifs | Custom GIFs in comments from a Giphy link | v1.3.0 | Needs the comment composer to accept external media; fragile | Feed, Explore and search
+ |
+| comments.hide-emoji-bar | Hide the emoji bar in comments | v1.6.0 | Cosmetic; low value | Feed, Explore and search
+ |
+| filter.made-with-edits | Hide "Made with Edits" pills | v1.3.0 | Cosmetic pill; low value | Content filtering
+ |
+| filter.plus-upsells | Hide Plus upsells | v1.5.0 | Needs a live look and is niche; revisit if it shows up on the web | Content filtering
+ |
+| reels.tap-controls | Custom tap controls | v0, PRD | Touch tap gestures; the web has click and keyboard controls | Reels
+ |
+| reels.disappearing-mode | "Disappearing mode" (audit wording is ambiguous; check the v1.2.0 release page) | v1.2.0 | The audit wording is ambiguous and nothing identifies the behavior | Reels
+ |
+| dl.music-picker-audio | Download audio from any music picker | v1.4.0 | Music picker is a creation surface; `dl.audio-only` covers reels | Downloads and media
+ |
+| dl.photo-with-music | Save photo posts with their music | v1.3.2 | Merged into `dl.hd` and `dl.posts`; low value alone | Downloads and media
+ |
+| dl.photo-story-no-music | Save photo stories without music | v1.3.3 | Niche; low value | Downloads and media
+ |
+| dl.upgrade-hd | Upgrade saved items to HD | v1.5.0 | Re-fetching saved items breaks the bounded-request goal; `dl.hd` covers new saves | Downloads and media
+ |
+| media.long-video-controls | Action button and playback panel for long videos | v1.5.1 | Merged into `reels.video-controls` | Downloads and media
+ |
+| media.repost | Repost | v1.2.0 | Instagram has its own repost control; `confirm.repost` already guards it | Downloads and media
+ |
+| gallery.pick-repost-edit | Pick, repost and edit gallery media inside Instagram | v1.4.5 | Needs Instagram's composer; fragile and out of scope | Gallery
+ |
+| gallery.flag-deleted | Flag saved items deleted on Instagram | v1.5.0 | Needs a request per saved item to check; violates bounded-request goals | Gallery
+ |
+| gallery.speed-steps | Speed steps of 0.05×. Not started: InstaHost's video speed offers 0.5×–2× in five steps (`reels.playback-speed`) | v1.6.0 | Finer speed steps add clutter; five steps are enough | Gallery
+ |
+| stories.mention-hold-menu | Hold a mention to open profile or picture, or copy username, link, name or ID | v1.6.0 | Touch long-press menu; covered by `stories.view-mentions` | Stories and notes
+ |
+| stories.legacy-quiz | Legacy Quiz sticker | v1.2.2 | Story creation sticker; not a browsing control | Stories and notes
+ |
+| stories.video-photo-sticker | Video in the photo sticker | v1.3.0 | Story creation sticker; not a browsing control | Stories and notes
+ |
+| stories.sticker-colors | Custom colors for music, lyric and other stickers | v1.3.0, v1.3.2 | Story creation styling; not a browsing control | Stories and notes
+ |
+| stories.draggable-buttons | Draggable story buttons | v1.3.3, PRD | Layout gimmick; contextual controls already sit beside the story | Stories and notes
+ |
+| stories.split-long-videos | Split long story videos | v1.5.1 | Story creation tool; not a browsing control | Stories and notes
+ |
+| notes.themes | Note themes, including custom ones | v0, v1.3.0 | Cosmetic; low value | Stories and notes
+ |
+| dm.seen-button-menus | Long-press menus on DM and story seen buttons; hold the eye button to mark seen | v1.1.5.1, v1.4.0 | Describes the app's seen buttons, which the web does not have | Messages
+ |
+| dm.hide-seen-buttons | Hide the seen buttons | v1.3.2 | Describes the app's seen buttons, which the web does not have | Messages
+ |
+| dm.voice-send | Send audio as a voice message with trimming; upload audio from the gallery | v1.1.5.1, v1.3.0 | Needs audio upload into the message composer; fragile and low value | Messages
+ |
+| dm.full-last-active | Full last-active dates | v1.2.0 | Cosmetic; low value | Messages
+ |
+| dm.send-files | Send files (experimental) | v1.2.0 | Instagram Web's message box already has a file picker | Messages
+ |
+| dm.silence-calls | Silence calls without declining | v1.3.0 | Web calls have no reliable hook; `dm.hide-call-buttons` covers the need | Messages
+ |
+| dm.activity-log | Activity log of reads and online status, activity status timing | v1.3.3, v1.6.0 | Logs other people's presence and reads; low value and privacy-hostile | Messages
+ |
+| dm.bulk-unsend | Bulk unsend | v1.6.0 | Bulk actions on the account are automation (same reasoning as `analyzer.follow-actions`) | Messages
+ |
+| profile.all-pictures | Browse every profile picture an account has used | v1.4.5 | No web endpoint lists an account's earlier pictures | Profiles, analyzer and watchlist
+ |
+| profile.bulk-approve | Bulk approval of follow requests | v1.5.0, PRD | Bulk actions on the account are automation (same reasoning as `analyzer.follow-actions`); Instagram approves requests one by one | Profiles, analyzer and watchlist
+ |
+| profile.clone | Profile cloning | v1.5.0 | Copying another account's look has no legitimate use and invites impersonation | Profiles, analyzer and watchlist
+ |
+| watchlist.hd-save | HD saving in Watchlist | v1.5.0 | Saving on change is automatic downloading in the background; low value | Profiles, analyzer and watchlist
+ |
+| theme.oled-chat | OLED chat theme as its own switch. Partly covered by `theme.oled` where Messages uses the same variables (unverified live); not separately configurable | v1.2.2 | Duplicate: `theme.oled` already covers Messages where it uses the same variables | Navigation, appearance and interface
+ |
+| theme.settings-pages | Themes on Instagram's settings pages | v1.6.0 | Cosmetic; low value | Navigation, appearance and interface
+ |
+| ui.notification-pill | Universal notification pill replacing toasts | v1.3.0 | Replaces app toasts; the web has no equivalent surface to replace | Navigation, appearance and interface
+ |
+| ui.in-app-banners | In-app banners | v1.3.3 | InstaHost messages already appear in its own popup and dashboard | Navigation, appearance and interface
+ |
+| ui.overlay-editor | Resize-capable overlay editor | v1.5.0, PRD | Large editor for little value; `profile.grid-overlays` has plain options | Navigation, appearance and interface
+ |
+| ui.old-logo | Restore the old Instagram logo | v1.4.0 | Cosmetic nostalgia; no real use | Navigation, appearance and interface
+ |
+| ui.plus-menu | Instagram Plus menu | v1.3.3 | Instagram's paid-tier menu; not meaningful on the web | Navigation, appearance and interface
+ |
+| confirm.shh-mode | Confirm shh mode | v0 | Low-stakes action; confirmations kept for consequential actions only | Confirmations
+ |
+| confirm.dm-theme | Confirm DM theme changes | v0 | Low-stakes action; confirmations kept for consequential actions only | Confirmations
+ |
+| confirm.sticker-tap | Confirm sticker taps | v0 | Low-stakes action; confirmations kept for consequential actions only | Confirmations
+ |
+| confirm.note-like | Confirm note likes | v1.3.0 | Low-stakes action; confirmations kept for consequential actions only | Confirmations
+ |
 
 ### Not product behaviors
 

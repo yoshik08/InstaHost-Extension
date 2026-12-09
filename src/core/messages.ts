@@ -72,6 +72,8 @@ export interface TabDiagnostics {
   accountKnown: boolean;
   /** The kind of page, not its address: "home", "reels", "profile", … */
   page: string;
+  /** How many elements match each selector and label InstaHost relies on (counts only; src/instagram/selector-health.ts). */
+  selectors?: Array<{ name: string; count: number }>;
 }
 
 export function isDiagnosticsRequest(message: unknown): boolean {

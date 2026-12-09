@@ -62,7 +62,10 @@ Ghost mode: **browser equivalent** for story views and typing, **partial support
 - **Tabs opened before installing or updating InstaHost.** The page script is added only when a page loads. Such tabs keep sending every signal until reloaded, and the popup says so on them.
 - **While the page loads.** Recognized signals wait until InstaHost knows the account's settings, normally a fraction of a second. On a page without Instagram's navigation bar, such as a story opened from a link, they can wait up to the 5-second account fallback. If no settings arrive within 15 seconds, they are sent, so a broken InstaHost cannot break Instagram.
 - **What it does not hide.** Your active status, live viewing, likes, replies and reactions are separate signals, not covered yet. Instagram may also infer activity in other ways, for example from media requests or its own server-side records. Ghost mode changes what this browser sends; it is not a guarantee of what others can see.
-- **Not offered:** RyukGram's button modes and manual mark-as-seen with an allow-list (`stories.manual-seen`, `dm.manual-seen`) are not implemented yet.
+- **Mark as seen and Mark as read (2026-12-09).** The page script keeps the last 20 signals it held back, for 30 minutes, and sends one again only when you press "Mark as seen" (Story tools menu) or "Mark as read" (in a chat), or reply with "Mark a chat read when I reply" on. It picks the newest held signal that contains the story's media id or the chat's thread id. Whether Instagram's requests carry those ids is not yet verified; when nothing matches, the button says nothing was held back. Instagram may report a story view only as you move on, so "Mark as seen" can find nothing until then. Signals older than 30 minutes, or from a page that was reloaded, are gone.
+- **Exceptions (2026-12-09).** "Let chosen people see me" lets story views through on the stories of accounts on one list, and read receipts in one-to-one chats with accounts on another. Ghost mode follows the page: a signal Instagram sends late, after you moved on, follows the page you are on then. Group chats and per-story choices are not offered. The other person in a chat is read from the first profile link in the conversation, which is modeled.
+- **Local seen and read marks.** "Show stories I watched as seen" dims tray items of accounts whose stories you opened in the last day, and "Show chats I opened as read" removes the bold unread text in your inbox. Both are only in this browser; the other person sees nothing. Instagram's unread dot is not recognized yet.
+- **Not offered:** RyukGram's per-button read receipt modes beyond these.
 
 - **Recent searches** (option, off by default): holds back the request that saves an opened search result to Instagram's Recent list. The request name is modeled; if Instagram saves recent searches another way, entries still appear. Searches saved before stay until cleared in Instagram's search panel.
 
@@ -114,6 +117,8 @@ Downloads (`dl.posts`): **browser equivalent**.
 - **Permitted content.** Only media the signed-in account can already open is returned by Instagram. View-once and disappearing messages are never downloaded (see below). An owner's choice to disallow downloads of their reels is not yet detected; InstaHost does not know which field carries it on the web.
 - **Progress** counts finished files ("2 of 5"). A single large video shows a spinner, not a percentage.
 - **Firefox and Chrome** both save to the default download folder, in an `InstaHost` subfolder unless that option is off. If the browser is set to ask where to save each file, it asks for each one.
+- **HD (2026-12-09).** InstaHost saves the largest photo and video version Instagram lists for this account. Instagram sometimes serves a higher-quality video only as separate DASH video and audio tracks. Combining them would mean re-encoding or muxing in the browser, which InstaHost does not do, so those tracks are not offered as a video download (the audio track alone is, through the audio button).
+- **Audio to the Gallery (2026-12-09).** The reel audio button now opens the same menu as the download button; Save to Gallery files the sound in the author's collection.
 - **Private accounts' long links** carry the media id in their first 11 characters; that reading is unverified for codes longer than 11.
 
 ### Profile tools
@@ -276,6 +281,51 @@ Confirm actions (`confirm.actions`): **browser equivalent**.
 - **Double-click likes** are caught through the `dblclick` event on a post's photo. Whether Instagram Web likes on that event or on two separate clicks is unverified.
 - **Keyboard.** Enter and Space on a Like or Follow control and Enter in the comment box are caught as well as clicks.
 
+### Chat tools
+
+Chat tools (`dm.chat-tools`): **browser equivalent**, added 2026-12-09, not yet verified on Instagram.
+
+- **Hidden chats are hidden in this browser only.** The chat stays in your account: Instagram's app, other browsers and anyone signed in to your account still see it, and new messages in it still notify you as usual. It is not a privacy guarantee. With App lock on, the dashboard and Instagram tabs are locked, but the inbox line that shows hidden chats is not separately protected.
+- **The Share list** hides a hidden one-to-one chat's person by the username shown in the row; group chats are not matched. Pinning reorders rows with CSS, which works only if Instagram lays the list out as a flex or grid container (live look pending); otherwise pins have no visible effect.
+- **Fold reels** and **the Notes row** are recognized by reel links and by the English "Your note" label.
+
+### Find in lists
+
+Find in lists (`profile.list-filter`): **partial support**, added 2026-12-09.
+
+- Only the rows Instagram has loaded can be searched; scroll the list to load more. Sorting and pinning viewers are not offered, because they would require moving Instagram's own elements.
+- A list is recognized as any dialog with at least three accounts' profile links. Not yet verified on Instagram's followers, likes and story viewer dialogs.
+
+### Follow requests log
+
+Follow requests log (`profile.follow-requests`): **browser equivalent**, added 2026-12-09.
+
+- Only requests sent from this browser while the feature is on are logged. Instagram never says whether a request was declined, withdrawn by you elsewhere, or expired, so InstaHost says "no longer pending". It learns this when you open the profile again.
+- The "Requested", "Following" and "Follow" labels are English; other interface languages are not covered yet.
+
+### Notification history
+
+Notification history (`notif.history`): **browser equivalent**, added 2026-12-09.
+
+- Only notifications shown in Instagram's panel while it is open in this browser are kept, as their visible text, for the signed-in account, up to 500. Instagram's own older notifications that you never open are not fetched.
+- The panel is recognized by its English "Notifications" heading.
+
+### Accent color
+
+Accent color (`theme.accent`): **partial support**, added 2026-12-09. Sets the color variables Instagram uses for its buttons, links and badges; the variable names are modeled on those the OLED theme uses and are not yet verified. Colors drawn into images (story rings, gradients) stay. Tab bar opacity and keyboard colors are not offered.
+
+### Keyboard shortcuts
+
+Keyboard shortcuts (`adv.keyboard-shortcuts`): **direct support**, added 2026-12-09.
+
+- Alt+Shift+P (pause) and Alt+Shift+G (Ghost mode) are suggestions; if another extension or the browser already uses one, the browser leaves it unset, and you can choose your own in chrome://extensions/shortcuts or Firefox's Manage Extension Shortcuts.
+- Ghost mode's shortcut changes the settings profile of the Instagram account seen most recently in this browser.
+- In the page, K, M, J and L act on the video being watched (Video controls). Instagram's own mute icon may not follow a mute made with M.
+
+### Languages
+
+`adv.localization`: **partial support**. InstaHost's own pages are in English only. Features that find Instagram's elements by address or path work in every Instagram language. Features that match Instagram's English labels (Sponsored, Suggested for you, Follow, Requested, Notifications and others, all in `src/instagram/selectors.ts`) need Instagram set to English for now. Adding a language means adding its labels there.
+
 ### Disappearing and view-once media
 
 **Incompatible with security and privacy.** InstaHost will not offer anything that defeats view-once or disappearing media, including:
@@ -307,6 +357,18 @@ The same reasoning covers these rows, classified 2026-12-08:
 - `dm.blocked-composer-bypass`: writing in a conversation Instagram has restricted.
 - `adv.account-limit-bypass`: going past Instagram's account limits.
 - `dm.call-recording`: recording calls without the other people knowing. Web calls also open in their own window.
+- `dm.unsent-indicator`: showing that someone unsent a message would require keeping what they removed, as the unsend logs do.
+
+### Not offered
+
+- `profile.local-spoofs` (fake follower counts, usernames, bios and growth shown only to you): a convincing local fake works as a tool for misleading screenshots, and a fake clearly labelled as such has no use. Declined 2026-12-09.
+- `ui.context-actions`: per-context default tap actions are app behavior; InstaHost's buttons each have their own switch instead.
+
+### Unavailable on the web (added 2026-12-09)
+
+- `live.anonymous`: watching a live joins it, and the host sees who joined; holding that back stops the stream.
+- `stories.backgrounds`: stories are not created in the desktop web app.
+- `dm.hide-friends-map`: the friends map is an app feature.
 
 ### Mobile-only behaviors
 
@@ -323,6 +385,7 @@ The same reasoning covers these rows, classified 2026-12-08:
 **Browser equivalent, InstaHost adds nothing:**
 
 - copying caption and comment text (selectable on the web);
+- the Home button (always in the sidebar), playing reels inside the feed, muting a chat (its details), activity status (Settings), and "Seen" under your last message;
 - the story mute button;
 - Instagram's own language setting;
 - extension updates, which browser stores deliver automatically.

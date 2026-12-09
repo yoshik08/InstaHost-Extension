@@ -22,6 +22,7 @@ import {
   PONG_EVENT,
   type GhostConfig,
 } from './protocol';
+import { PAGE_STYLES, startGhostPage } from './page';
 
 export interface GhostStatus {
   /** The shim is installed in this page. False on a tab opened before InstaHost was installed or updated. */
@@ -89,10 +90,16 @@ function startGhostMode(ctx: FeatureContext): void {
   });
   active = config;
   post(doc, config);
+  // Exceptions, Mark as read and the local seen and read marks (page.ts).
+  startGhostPage(ctx, config, (next) => {
+    active = next;
+    post(doc, next);
+  });
 }
 
 export const ghostModeModule: FeatureModule = {
   id: GHOST_MODE.id,
+  styles: PAGE_STYLES,
   start: startGhostMode,
   idle({ doc }: FeatureEnv) {
     active = null;

@@ -37,6 +37,11 @@ export const GHOST_MODE = {
   dmRead: 'ghostMode.dmRead',
   typing: 'ghostMode.typing',
   recentSearch: 'ghostMode.recentSearch',
+  exceptions: 'ghostMode.exceptions',
+  chatButton: 'ghostMode.chatButton',
+  readOnReply: 'ghostMode.readOnReply',
+  dimWatched: 'ghostMode.dimWatched',
+  localRead: 'ghostMode.localRead',
 } as const;
 
 export const INSTAGRAM_MENU = {
@@ -97,6 +102,8 @@ export const CLEAN_FEED = {
   threads: 'cleanFeed.threads',
   sensitive: 'cleanFeed.sensitive',
   lives: 'cleanFeed.lives',
+  suggestedReels: 'cleanFeed.suggestedReels',
+  aiPosts: 'cleanFeed.aiPosts',
 } as const;
 
 export const DISTRACTIONS = {
@@ -108,6 +115,7 @@ export const DISTRACTIONS = {
   exploreGrid: 'distractions.exploreGrid',
   homeFeed: 'distractions.homeFeed',
   highlights: 'distractions.highlights',
+  socialContext: 'distractions.socialContext',
 } as const;
 
 export const CONTENT_FILTERS = {
@@ -131,7 +139,38 @@ export const SIMPLIFY = {
   messagesOnly: 'simplify.messagesOnly',
   messagesOnlySchedule: 'simplify.messagesOnlySchedule',
   repostButton: 'simplify.repostButton',
+  navOrder: 'simplify.navOrder',
+  saveButton: 'simplify.saveButton',
+  shareButton: 'simplify.shareButton',
+  lockReels: 'simplify.lockReels',
 } as const;
+
+/** Sidebar orders for simplify.navOrder: index = stored value, entries listed first in that order. */
+export const NAV_ORDERS: ReadonlyArray<{ value: number; label: string; first: readonly ('messages' | 'profile' | 'notifications' | 'reels' | 'explore')[] }> = [
+  { value: 0, label: 'Instagram’s order', first: [] },
+  { value: 1, label: 'Messages first', first: ['messages'] },
+  { value: 2, label: 'Messages, then notifications', first: ['messages', 'notifications'] },
+  { value: 3, label: 'Profile, then messages', first: ['profile', 'messages'] },
+  { value: 4, label: 'Reels and Explore first', first: ['reels', 'explore'] },
+];
+
+export const ACCENT = {
+  id: 'accentColor',
+  enabled: 'accentColor.enabled',
+  color: 'accentColor.color',
+  icons: 'accentColor.icons',
+} as const;
+
+/** Accent colors: index = stored value. Bright enough on black; dark text is used on top of them. */
+export const ACCENT_COLORS: ReadonlyArray<{ value: number; label: string; color: string; hover: string }> = [
+  { value: 1, label: 'Violet', color: '#8b7bff', hover: '#a397ff' },
+  { value: 2, label: 'Pink', color: '#ff5fa2', hover: '#ff82b7' },
+  { value: 3, label: 'Green', color: '#2fd27a', hover: '#5ade95' },
+  { value: 4, label: 'Orange', color: '#ff8a3d', hover: '#ffa366' },
+  { value: 5, label: 'Yellow', color: '#ffd23f', hover: '#ffdd6b' },
+  { value: 6, label: 'Red', color: '#ff4d4d', hover: '#ff7070' },
+  { value: 7, label: 'White', color: '#f4f4f6', hover: '#ffffff' },
+];
 
 export const VIDEO_SPEED = {
   id: 'videoSpeed',
@@ -147,6 +186,7 @@ export const VIDEO_CONTROLS = {
   alwaysMute: 'videoControls.alwaysMute',
   reelDate: 'videoControls.reelDate',
   reelMusic: 'videoControls.reelMusic',
+  keys: 'videoControls.keys',
 } as const;
 
 export const REEL_AUTOSCROLL = {
@@ -185,6 +225,8 @@ export const STORY_TOOLS = {
   download: 'storyTools.download',
   mentions: 'storyTools.mentions',
   holdAtEnd: 'storyTools.holdAtEnd',
+  advance: 'storyTools.advance',
+  archiveOwn: 'storyTools.archiveOwn',
 } as const;
 
 export const CHAT_BACKGROUNDS = {
@@ -203,6 +245,31 @@ export const CHAT_BACKGROUND_PRESETS: ReadonlyArray<{ value: number; label: stri
   { value: 5, label: 'Ocean', css: 'linear-gradient(160deg, #04161c 0%, #000 70%)' },
   { value: 6, label: 'Ember', css: 'linear-gradient(160deg, #1f0d06 0%, #000 70%)' },
 ];
+
+export const CHAT_TOOLS = {
+  id: 'chatTools',
+  enabled: 'chatTools.enabled',
+  hiddenChats: 'chatTools.hiddenChats',
+  pinned: 'chatTools.pinned',
+  foldReels: 'chatTools.foldReels',
+  hideNotes: 'chatTools.hideNotes',
+} as const;
+
+export const LIST_FILTER = {
+  id: 'listFilter',
+  enabled: 'listFilter.enabled',
+} as const;
+
+export const FOLLOW_REQUESTS = {
+  id: 'followRequests',
+  enabled: 'followRequests.enabled',
+  warning: 'followRequests.warning',
+} as const;
+
+export const NOTIFICATION_HISTORY = {
+  id: 'notificationHistory',
+  enabled: 'notificationHistory.enabled',
+} as const;
 
 export const DM_TEMPLATES = {
   id: 'dmTemplates',
@@ -237,6 +304,7 @@ export const CONFIRM_ACTIONS = {
   reposts: 'confirmActions.reposts',
   calls: 'confirmActions.calls',
   requests: 'confirmActions.requests',
+  voice: 'confirmActions.voice',
 } as const;
 
 const minutes = (values: readonly number[]) =>
@@ -373,6 +441,11 @@ export const FEATURES: readonly FeatureMeta[] = [
         requires: GHOST_MODE.enabled,
         keywords: ['recent searches', 'search history', 'search', 'recent', 'history'],
       },
+      toggle(GHOST_MODE.id, GHOST_MODE.exceptions, 'Let chosen people see me', 'People on the lists below still get your story views and read receipts. Edit the lists in the options of this feature.', true, GHOST_MODE.enabled, ['exceptions', 'allow list', 'whitelist', 'except', 'block list', 'per chat', 'per person']),
+      toggle(GHOST_MODE.id, GHOST_MODE.chatButton, '“Mark as read” button in chats', 'A button in each chat that sends the read receipt you held back for it, when you choose.', true, GHOST_MODE.dmRead, ['mark as read', 'mark seen', 'manual', 'read receipt', 'button']),
+      toggle(GHOST_MODE.id, GHOST_MODE.readOnReply, 'Mark a chat read when I reply', 'Send the held-back read receipt of a chat when you send a message in it.', false, GHOST_MODE.dmRead, ['reply', 'auto seen', 'mark read', 'typing', 'send']),
+      toggle(GHOST_MODE.id, GHOST_MODE.localRead, 'Show chats I opened as read', 'In your inbox, chats you opened in this browser stop looking unread, while the other person still sees them unread.', true, GHOST_MODE.dmRead, ['unread', 'read locally', 'inbox', 'bold', 'mark seen locally']),
+      toggle(GHOST_MODE.id, GHOST_MODE.dimWatched, 'Show stories I watched as seen', 'In the stories tray, accounts whose stories you watched in the last day are dimmed, as Instagram would show them seen. Only in this browser.', true, GHOST_MODE.storySeen, ['seen', 'watched', 'tray', 'ring', 'locally', 'grey']),
     ],
   },
   {
@@ -562,7 +635,9 @@ export const FEATURES: readonly FeatureMeta[] = [
       toggle(CLEAN_FEED.id, CLEAN_FEED.sponsored, 'Hide sponsored posts', 'Posts Instagram labels “Sponsored”.', true, CLEAN_FEED.enabled, ['ads', 'ad block', 'sponsored', 'advert']),
       toggle(CLEAN_FEED.id, CLEAN_FEED.suggestedPosts, 'Hide suggested posts', 'Posts from accounts you do not follow, labelled “Suggested for you”.', true, CLEAN_FEED.enabled, ['suggested', 'recommended', 'posts']),
       toggle(CLEAN_FEED.id, CLEAN_FEED.suggestedAccounts, 'Hide suggested accounts', 'The “Suggested for you” lists of people to follow.', true, CLEAN_FEED.enabled, ['suggested', 'people', 'follow', 'accounts', 'users']),
+      toggle(CLEAN_FEED.id, CLEAN_FEED.suggestedReels, 'Hide suggested reels', 'Reels and rows of reels Instagram suggests in your feed, labelled “Suggested reels”.', true, CLEAN_FEED.enabled, ['suggested reels', 'reels', 'recommended']),
       toggle(CLEAN_FEED.id, CLEAN_FEED.metaAi, 'Hide Meta AI', 'Meta AI buttons and prompts.', true, CLEAN_FEED.enabled, ['meta ai', 'ai', 'assistant']),
+      toggle(CLEAN_FEED.id, CLEAN_FEED.aiPosts, 'Hide posts marked as AI', 'Posts and reels that carry Instagram’s “AI info” label. Posts made with AI but not labelled are not recognized.', false, CLEAN_FEED.enabled, ['ai posts', 'ai info', 'made with ai', 'generated', 'artificial']),
       toggle(CLEAN_FEED.id, CLEAN_FEED.lives, 'Hide live broadcasts', 'Live videos in the stories tray, marked “LIVE”.', false, CLEAN_FEED.enabled, ['live', 'lives', 'broadcast', 'stream']),
       toggle(CLEAN_FEED.id, CLEAN_FEED.sensitive, 'Skip sensitive-content covers', 'Open the blur Instagram puts over posts it marks “Sensitive content”, as if you pressed “See post”. Off by default; Instagram’s own Sensitive content setting decides what is shown at all.', false, CLEAN_FEED.enabled, ['sensitive', 'blur', 'warning', 'cover', 'see post']),
       toggle(CLEAN_FEED.id, CLEAN_FEED.threads, 'Hide Threads links', 'Links and buttons that send you to Threads, including the Threads entry in Instagram’s sidebar. Off by default, because that entry is part of Instagram’s own navigation.', false, CLEAN_FEED.enabled, ['threads', 'promotion', 'button']),
@@ -588,6 +663,7 @@ export const FEATURES: readonly FeatureMeta[] = [
       toggle(DISTRACTIONS.id, DISTRACTIONS.exploreGrid, 'Hide the Explore grid', 'Explore shows a short note instead, with a button to show the grid that one time. Search and hashtag pages stay.', false, DISTRACTIONS.enabled, ['explore', 'grid', 'discover', 'recommendations']),
       toggle(DISTRACTIONS.id, DISTRACTIONS.homeFeed, 'Hide the Home feed', 'Home shows a short note instead, with a button to show the feed that one time. Messages, search and profiles stay.', false, DISTRACTIONS.enabled, ['feed', 'home', 'timeline', 'scroll', 'hide feed']),
       toggle(DISTRACTIONS.id, DISTRACTIONS.highlights, 'Hide profile highlights', 'The row of story highlight circles on profiles.', false, DISTRACTIONS.enabled, ['highlights', 'profile', 'stories']),
+      toggle(DISTRACTIONS.id, DISTRACTIONS.socialContext, 'Hide who you know', 'Lines such as “Followed by alex and 3 others” on profiles, or “alex liked this” on posts and reels, with the small pictures beside them.', false, DISTRACTIONS.enabled, ['social context', 'followed by', 'friends', 'mutual', 'liked this', 'avatars', 'facepile']),
     ],
   },
   {
@@ -648,7 +724,20 @@ export const FEATURES: readonly FeatureMeta[] = [
       toggle(SIMPLIFY.id, SIMPLIFY.exploreTab, 'Hide Explore in the sidebar', 'Remove the Explore entry from Instagram’s navigation.', false, SIMPLIFY.enabled, ['explore', 'tab', 'sidebar']),
       toggle(SIMPLIFY.id, SIMPLIFY.createTab, 'Hide Create in the sidebar', 'Remove the Create (new post) entry from Instagram’s navigation.', false, SIMPLIFY.enabled, ['create', 'new post', 'upload']),
       toggle(SIMPLIFY.id, SIMPLIFY.callButtons, 'Hide call buttons in chats', 'Remove the audio and video call buttons at the top of conversations, so you cannot start a call by accident.', false, SIMPLIFY.enabled, ['call', 'video call', 'audio call', 'phone', 'dm', 'chat']),
+      choice(
+        SIMPLIFY.id,
+        SIMPLIFY.navOrder,
+        'Sidebar order',
+        'Move the entries you use most to the top of Instagram’s sidebar. The rest keep Instagram’s order.',
+        0,
+        NAV_ORDERS.map(({ value, label }) => ({ value, label })),
+        SIMPLIFY.enabled,
+        ['tab order', 'reorder', 'sidebar', 'navigation', 'order', 'tabs', 'custom tabs'],
+      ),
       toggle(SIMPLIFY.id, SIMPLIFY.repostButton, 'Hide the Repost button', 'Remove the Repost button from posts and reels, so nothing is reposted by accident.', false, SIMPLIFY.enabled, ['repost', 'reshare', 'share']),
+      toggle(SIMPLIFY.id, SIMPLIFY.saveButton, 'Hide the Save button', 'Remove the bookmark button from posts and reels. Saved posts stay in your profile’s Saved tab.', false, SIMPLIFY.enabled, ['save', 'bookmark', 'saved', 'action buttons', 'post buttons']),
+      toggle(SIMPLIFY.id, SIMPLIFY.shareButton, 'Hide the Share button', 'Remove the paper-plane Share button from posts and reels. InstaHost’s own Copy clean link stays.', false, SIMPLIFY.enabled, ['share', 'send', 'paper plane', 'action buttons', 'post buttons']),
+      toggle(SIMPLIFY.id, SIMPLIFY.lockReels, 'Lock scrolling in Reels', 'In the Reels viewer, the mouse wheel and arrow keys no longer move to another reel, so you stay on the one you are watching. Instagram’s up and down buttons still work.', false, SIMPLIFY.enabled, ['scroll', 'lock', 'disable scrolling', 'reels', 'wheel', 'accidental']),
       toggle(SIMPLIFY.id, SIMPLIFY.messagesOnly, 'Messages-only mode', 'Keep only Messages, your profile and More in the sidebar. Home, Explore and Reels show a note with a button to your messages, or to show the page once.', false, SIMPLIFY.enabled, ['messages only', 'dm only', 'chat only', 'focus', 'inbox']),
       choice(
         SIMPLIFY.id,
@@ -702,7 +791,8 @@ export const FEATURES: readonly FeatureMeta[] = [
       toggle(VIDEO_CONTROLS.id, VIDEO_CONTROLS.pip, 'Picture-in-picture button', 'Pop a video out into a small floating window that stays on top while you browse.', true, VIDEO_CONTROLS.enabled, ['pip', 'picture in picture', 'floating', 'mini player']),
       toggle(VIDEO_CONTROLS.id, VIDEO_CONTROLS.reelDate, 'Show when a reel was posted', 'A small date at the top of each reel in the Reels viewer. Asks Instagram once per reel you watch.', false, VIDEO_CONTROLS.enabled, ['date', 'posted', 'when', 'age', 'reels']),
       toggle(VIDEO_CONTROLS.id, VIDEO_CONTROLS.reelMusic, 'Show the song on a reel', 'A small “♪ Song – Artist” label on each reel in the Reels viewer, taken from the credit Instagram gives the reel. Click it to copy the name. It does not listen to the audio, so a reel with no credit shows nothing. Asks Instagram once per reel you watch.', false, VIDEO_CONTROLS.enabled, ['music', 'song', 'recognize', 'shazam', 'identify', 'audio', 'track', 'artist', 'reels']),
-      toggle(VIDEO_CONTROLS.id, VIDEO_CONTROLS.alwaysMute, 'Start every video muted', 'Each new video, reel and story starts without sound, even after you unmuted the previous one. Instagram’s mute button still unmutes the one you are watching.', false, VIDEO_CONTROLS.enabled, ['mute', 'sound', 'silent', 'audio', 'unmute', 'auto unmute']),
+      toggle(VIDEO_CONTROLS.id, VIDEO_CONTROLS.keys, 'Keyboard shortcuts', 'Control the video, reel or story you are watching from the keyboard: K pauses or plays, M mutes, J and L skip 5 seconds back or forward. Typing in a message or comment is never affected.', true, VIDEO_CONTROLS.enabled, ['keyboard', 'shortcuts', 'keys', 'pause', 'play', 'mute', 'hotkeys']),
+      toggle(VIDEO_CONTROLS.id, VIDEO_CONTROLS.alwaysMute,'Start every video muted', 'Each new video, reel and story starts without sound, even after you unmuted the previous one. Instagram’s mute button still unmutes the one you are watching.', false, VIDEO_CONTROLS.enabled, ['mute', 'sound', 'silent', 'audio', 'unmute', 'auto unmute']),
     ],
   },
   {
@@ -804,6 +894,8 @@ export const FEATURES: readonly FeatureMeta[] = [
       toggle(STORY_TOOLS.id, STORY_TOOLS.copyLink, 'Copy story link', 'Copy https://www.instagram.com/stories/<name>/<id>/ without tracking.', true, STORY_TOOLS.enabled, ['link', 'copy', 'share', 'url']),
       toggle(STORY_TOOLS.id, STORY_TOOLS.download, 'Download story', 'Save the story you are watching, photo or video, in full size.', true, STORY_TOOLS.enabled, ['download', 'save']),
       toggle(STORY_TOOLS.id, STORY_TOOLS.holdAtEnd, 'Don’t move on by itself', 'Pause video stories just before they end, so the next story waits until you move on. Photo stories still advance on Instagram’s timer.', false, STORY_TOOLS.enabled, ['auto advance', 'auto play', 'next story', 'pause', 'hold']),
+      toggle(STORY_TOOLS.id, STORY_TOOLS.archiveOwn, 'Keep my stories in the Gallery', 'When you look at one of your own stories in this browser, save it once to your Gallery’s “my-stories” collection, so it stays after the 24 hours. Needs Downloads on.', false, STORY_TOOLS.enabled, ['archive', 'my stories', 'own stories', 'keep', 'save', 'backup', 'gallery']),
+      toggle(STORY_TOOLS.id, STORY_TOOLS.advance, 'Move on after a like or reply', 'After you like a story or send a reply to it, go to the next story by itself.', false, STORY_TOOLS.enabled, ['auto advance', 'next story', 'after like', 'after reply', 'skip']),
       toggle(STORY_TOOLS.id, STORY_TOOLS.mentions, 'List mentions', 'Show the accounts mentioned in the story in the menu, to open their profiles. Asks Instagram once per story when the menu opens.', true, STORY_TOOLS.enabled, ['mentions', 'tagged', 'stickers', '@']),
     ],
   },
@@ -821,6 +913,26 @@ export const FEATURES: readonly FeatureMeta[] = [
     settings: [
       toggle(CHAT_BACKGROUNDS.id, CHAT_BACKGROUNDS.enabled, 'Chat backgrounds', 'Show chat backgrounds and the background button in chats.', false, undefined, ['background', 'wallpaper']),
       choice(CHAT_BACKGROUNDS.id, CHAT_BACKGROUNDS.default, 'Background for every chat', 'Used in chats without their own choice.', 1, CHAT_BACKGROUND_PRESETS.map(({ value, label }) => ({ value, label })), CHAT_BACKGROUNDS.enabled, ['default', 'all chats']),
+    ],
+  },
+  {
+    id: CHAT_TOOLS.id,
+    name: 'Chat tools',
+    category: 'messages',
+    summary:
+      'Hide chosen chats from your inbox and the Share list, pin people to the top of the Share list, fold reels people send you, and hide the Notes row.',
+    feasibility: 'browser equivalent',
+    verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
+    compatibilityNote:
+      'Hiding is only in this browser: the chats stay in your account, and Instagram’s app and other browsers show them. It is not a privacy guarantee; use App lock to keep the hidden list out of reach. Pinning needs the person in Instagram’s Share list. Not yet verified on Instagram.',
+    masterSetting: CHAT_TOOLS.enabled,
+    keywords: ['hidden chats', 'hide chat', 'archive', 'secret', 'inbox', 'share sheet', 'pin', 'pinned', 'recipients', 'notes', 'reels in chats', 'dm'],
+    settings: [
+      toggle(CHAT_TOOLS.id, CHAT_TOOLS.enabled, 'Chat tools', 'Use the chat tools chosen below.', true, undefined, ['chat', 'messages']),
+      toggle(CHAT_TOOLS.id, CHAT_TOOLS.hiddenChats, 'Hidden chats', 'A “Hide this chat” button in each chat. Hidden chats leave your inbox and the Share list in this browser until you show them again.', true, CHAT_TOOLS.enabled, ['hidden chats', 'hide', 'private', 'secret', 'archive']),
+      toggle(CHAT_TOOLS.id, CHAT_TOOLS.pinned, 'Pinned people in the Share list', 'The people on your pinned list come first when you share a post. Edit the list in these options.', true, CHAT_TOOLS.enabled, ['pin', 'pinned', 'share', 'recipients', 'favorites', 'send']),
+      toggle(CHAT_TOOLS.id, CHAT_TOOLS.foldReels, 'Fold reels sent to me', 'Reels shared in a chat show as a one-line note with a Show button, so a chat full of reels stays readable.', false, CHAT_TOOLS.enabled, ['reels', 'shared reels', 'fold', 'hide', 'chat']),
+      toggle(CHAT_TOOLS.id, CHAT_TOOLS.hideNotes, 'Hide the Notes row', 'The row of Notes at the top of your inbox.', false, CHAT_TOOLS.enabled, ['notes', 'tray', 'inbox', 'thoughts']),
     ],
   },
   {
@@ -863,6 +975,55 @@ export const FEATURES: readonly FeatureMeta[] = [
     ],
   },
   {
+    id: LIST_FILTER.id,
+    name: 'Find in lists',
+    category: 'profiles',
+    summary:
+      'Adds a search box to Instagram’s lists of accounts, such as followers, following, likes and your story’s viewers, to find someone among the people loaded so far.',
+    feasibility: 'partial support',
+    verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
+    compatibilityNote:
+      'Searches the people Instagram has loaded into the list; scroll the list to load more. Sorting and pinning viewers are not offered. Not yet verified on Instagram.',
+    masterSetting: LIST_FILTER.enabled,
+    keywords: ['followers', 'following', 'search', 'filter', 'find', 'viewers', 'likes', 'story viewers', 'list', 'sort'],
+    settings: [
+      toggle(LIST_FILTER.id, LIST_FILTER.enabled, 'Find in lists', 'Show a search box above lists of accounts.', true, undefined, ['search', 'filter', 'followers']),
+    ],
+  },
+  {
+    id: FOLLOW_REQUESTS.id,
+    name: 'Follow requests log',
+    category: 'profiles',
+    summary:
+      'Keeps a private list of the follow requests you send to private accounts, and tells you on their profile when a request is no longer pending, so you know it may have been declined.',
+    feasibility: 'browser equivalent',
+    verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
+    compatibilityNote:
+      'Only requests sent from this browser are logged. Instagram does not say whether a request was declined or withdrawn, so the note says “no longer pending”. Not yet verified on Instagram.',
+    masterSetting: FOLLOW_REQUESTS.enabled,
+    keywords: ['follow requests', 'requested', 'declined', 'private account', 'log', 'history', 'pending', 'rejected'],
+    settings: [
+      toggle(FOLLOW_REQUESTS.id, FOLLOW_REQUESTS.enabled, 'Follow requests log', 'Remember the follow requests you send, for this Instagram account only. See them in the dashboard.', false, undefined, ['log', 'requests']),
+      toggle(FOLLOW_REQUESTS.id, FOLLOW_REQUESTS.warning, 'Tell me when a request ended', 'A note on the profile of someone whose request is no longer pending.', true, FOLLOW_REQUESTS.enabled, ['declined', 'warning', 'note', 'rejected']),
+    ],
+  },
+  {
+    id: NOTIFICATION_HISTORY.id,
+    name: 'Notification history',
+    category: 'profiles',
+    summary:
+      'Keeps the notifications you see in Instagram’s Notifications panel, such as likes, comments and new followers, in a list you can search in the dashboard, long after Instagram drops them.',
+    feasibility: 'browser equivalent',
+    verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
+    compatibilityNote:
+      'Only notifications shown while the panel is open in this browser are kept, for the signed-in account, up to 500. Nothing is requested from Instagram. Not yet verified on Instagram.',
+    masterSetting: NOTIFICATION_HISTORY.enabled,
+    keywords: ['notifications', 'activity', 'history', 'log', 'likes', 'comments', 'followers', 'search', 'archive'],
+    settings: [
+      toggle(NOTIFICATION_HISTORY.id, NOTIFICATION_HISTORY.enabled, 'Notification history', 'Keep the notifications you see, for this Instagram account only. Search them in the dashboard under Your history.', false, undefined, ['notifications', 'history']),
+    ],
+  },
+  {
     id: FOLLOWER_ANALYSIS.id,
     name: 'Follower analysis',
     category: 'profiles',
@@ -900,6 +1061,24 @@ export const FEATURES: readonly FeatureMeta[] = [
       toggle(CONFIRM_ACTIONS.id, CONFIRM_ACTIONS.reposts, 'Confirm reposts', 'The Repost button on posts and reels.', true, CONFIRM_ACTIONS.enabled, ['repost', 'share', 'reshare']),
       toggle(CONFIRM_ACTIONS.id, CONFIRM_ACTIONS.calls, 'Confirm calls', 'The audio and video call buttons in chats.', true, CONFIRM_ACTIONS.enabled, ['call', 'video call', 'audio call', 'phone']),
       toggle(CONFIRM_ACTIONS.id, CONFIRM_ACTIONS.requests, 'Confirm accepting follow requests', 'The Confirm button beside a follow request.', false, CONFIRM_ACTIONS.enabled, ['follow request', 'accept', 'approve', 'private account']),
+      toggle(CONFIRM_ACTIONS.id, CONFIRM_ACTIONS.voice, 'Confirm voice messages', 'The microphone button in chats, before it starts recording a voice message.', false, CONFIRM_ACTIONS.enabled, ['voice', 'voice message', 'microphone', 'record', 'audio']),
+    ],
+  },
+  {
+    id: ACCENT.id,
+    name: 'Accent color',
+    category: 'appearance',
+    summary: 'Gives Instagram’s blue buttons and links a color of your choice, and can tint the sidebar icons with it.',
+    feasibility: 'partial support',
+    verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
+    compatibilityNote:
+      'Changes the colors Instagram names for buttons and links; colors drawn into pictures, such as the story ring, stay. Tab bar opacity and keyboard colors are not offered. Not yet verified on Instagram.',
+    masterSetting: ACCENT.enabled,
+    keywords: ['accent', 'color', 'colour', 'theme', 'tint', 'buttons', 'links', 'icons', 'custom colors', 'personalize'],
+    settings: [
+      toggle(ACCENT.id, ACCENT.enabled, 'Accent color', 'Use the color chosen below for Instagram’s buttons and links.', false, undefined, ['accent', 'color']),
+      choice(ACCENT.id, ACCENT.color, 'Color', 'The color for buttons, links and badges.', 1, ACCENT_COLORS.map(({ value, label }) => ({ value, label })), ACCENT.enabled, ['violet', 'pink', 'green', 'orange', 'yellow', 'red', 'white']),
+      toggle(ACCENT.id, ACCENT.icons, 'Tint the sidebar icons', 'Draw the icons in Instagram’s sidebar in the accent color.', false, ACCENT.enabled, ['icons', 'sidebar', 'tab icons', 'custom icons']),
     ],
   },
   {

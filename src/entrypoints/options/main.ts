@@ -13,7 +13,7 @@ import type {
   FeatureMeta,
   VerificationLevel,
 } from '../../core/settings/types';
-import { CATEGORIES, CONTENT_FILTERS, COPY_CLEAN_LINK, DM_TEMPLATES, FEATURES, REEL_LIMITS } from '../../features/catalog';
+import { ACCENT, CATEGORIES, CHAT_TOOLS, GHOST_MODE, CHAT_BACKGROUNDS, CONTENT_FILTERS, COPY_CLEAN_LINK, DM_TEMPLATES, EXACT_DATES, FEATURES, FONT, REEL_LIMITS } from '../../features/catalog';
 import { cleanInstagramLink } from '../../instagram/urls';
 import { createKillSwitch, createSearchField, createSettingRow, createSwitch, saveSetting, type RowHandle } from '../../ui/components';
 import { h, uniqueId } from '../../ui/dom';
@@ -24,8 +24,9 @@ import { createBackupSection } from './backup';
 import { createDiagnosticsSection } from './diagnostics';
 import { createHistorySection } from './history';
 import { createQuickSection } from './quick';
-import { createListEditor, EXEMPT_LISTS, TEMPLATE_LISTS } from './lists';
+import { createListEditor, EXEMPT_LISTS, GHOST_LISTS, PINNED_LISTS, TEMPLATE_LISTS } from './lists';
 import { createProfileBar, createProfilesSection } from './profiles';
+import { accentPreview, chatBackgroundPreview, datePreview, fontPreview } from './previews';
 
 const FEASIBILITY_TEXT: Record<FeasibilityClass, { label: string; detail: string }> = {
   'direct support': { label: 'Fully supported', detail: 'Works on Instagram Web as described.' },
@@ -99,6 +100,12 @@ const PREVIEWS: Record<string, () => HTMLElement> = {
   [CONTENT_FILTERS.id]: () => track(createListEditor(showError)),
   [DM_TEMPLATES.id]: () => track(createListEditor(showError, TEMPLATE_LISTS)),
   [REEL_LIMITS.id]: () => track(createListEditor(showError, EXEMPT_LISTS)),
+  [GHOST_MODE.id]: () => track(createListEditor(showError, GHOST_LISTS)),
+  [CHAT_TOOLS.id]: () => track(createListEditor(showError, PINNED_LISTS)),
+  [ACCENT.id]: () => track(accentPreview()),
+  [FONT.id]: () => track(fontPreview()),
+  [EXACT_DATES.id]: () => track(datePreview()),
+  [CHAT_BACKGROUNDS.id]: () => track(chatBackgroundPreview()),
   [COPY_CLEAN_LINK.id]: () => {
     const inputId = uniqueId('preview-input');
     const output = h('output', { class: 'ih-preview-output', attrs: { for: inputId, 'aria-live': 'polite' } });

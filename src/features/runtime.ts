@@ -2,7 +2,12 @@
  * Content-script feature modules. Each id must match an entry in catalog.ts.
  */
 import type { FeatureModule } from '../core/feature';
+import { accentColorModule } from './accent-color';
 import { chatBackgroundsModule } from './chat-backgrounds';
+import { chatToolsModule } from './chat-tools';
+import { followRequestsModule } from './follow-requests';
+import { listFilterModule } from './list-filter';
+import { notificationHistoryModule } from './notification-history';
 import { cleanFeedModule } from './clean-feed';
 import { confirmActionsModule } from './confirm-actions';
 import { contentFiltersModule } from './content-filters';
@@ -42,6 +47,7 @@ export const FEATURE_MODULES: readonly FeatureModule[] = [
   startPageModule,
   exactDatesModule,
   instagramFontModule,
+  accentColorModule,
   videoSpeedModule,
   videoControlsModule,
   reelLimitsModule,
@@ -50,10 +56,14 @@ export const FEATURE_MODULES: readonly FeatureModule[] = [
   photoViewerModule,
   profileToolsModule,
   followerAnalysisModule,
+  followRequestsModule,
+  listFilterModule,
+  notificationHistoryModule,
   watchlistModule,
   storyToolsModule,
   dmTemplatesModule,
   chatBackgroundsModule,
+  chatToolsModule,
   confirmActionsModule,
   oledThemeModule,
 ];

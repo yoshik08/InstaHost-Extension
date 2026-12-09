@@ -21,6 +21,38 @@ export const BLOCKED_EVENT = 'instahost:ghost-blocked';
 export const PING_EVENT = 'instahost:ghost-ping';
 export const PONG_EVENT = 'instahost:ghost-pong';
 
+/**
+ * Isolated → page, answered synchronously by RELEASED_EVENT: send one held-back
+ * signal after all (stories.manual-seen, dm.manual-seen). Detail: JSON
+ * `{ category, match }`; the newest held signal of that category whose address
+ * or body contains `match` is sent as Instagram made it.
+ */
+export const RELEASE_EVENT = 'instahost:ghost-release';
+/** Page → isolated: detail JSON `{ category, sent }`. */
+export const RELEASED_EVENT = 'instahost:ghost-released';
+
+export interface ReleaseRequest {
+  category: GhostCategory;
+  /** Text the held signal must contain, such as a story's media id or a chat's thread id. Empty: the newest. */
+  match: string;
+}
+
+export function encodeRelease(request: ReleaseRequest): string {
+  return JSON.stringify(request);
+}
+
+export function parseRelease(detail: unknown): ReleaseRequest | null {
+  if (typeof detail !== 'string' || detail.length > 1000) return null;
+  try {
+    const value = JSON.parse(detail) as Record<string, unknown>;
+    if (!value || !isGhostCategory(value.category) || typeof value.match !== 'string') return null;
+    if (value.match.length > 200) return null;
+    return { category: value.category, match: value.match };
+  } catch {
+    return null;
+  }
+}
+
 export function encodeConfig(config: GhostConfig | null): string {
   return JSON.stringify(config);
 }

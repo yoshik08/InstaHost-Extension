@@ -12,6 +12,7 @@ import { isLocked, loadLock, lockNow } from '../core/app-lock';
 import { Gallery, IndexedDbBackend } from '../core/gallery/store';
 import { saveMedia } from '../core/gallery/save-media';
 import { dashboardHash, isOpenDashboard } from '../core/messages';
+import { runCommand } from '../core/shortcuts';
 import { globalItem, loadSnapshot } from '../core/settings/store';
 import { DOWNLOADS } from '../features/catalog';
 
@@ -90,6 +91,10 @@ export default defineBackground(() => {
   sync();
   startDownloads();
   startGallerySaves();
+  // Keyboard shortcuts (manifest commands); registered synchronously so they wake the worker.
+  browser.commands?.onCommand.addListener((command) => {
+    void runCommand(command, { openDashboard: () => browser.runtime.openOptionsPage() }).catch(() => undefined);
+  });
   // "InstaHost settings" in Instagram's own More menu (src/features/instagram-menu).
   browser.runtime.onMessage.addListener((message, sender) => {
     if (!isOpenDashboard(message) || sender.id !== browser.runtime.id || !sender.url?.startsWith('https://www.instagram.com/')) return undefined;

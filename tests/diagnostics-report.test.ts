@@ -84,3 +84,30 @@ describe('diagnostic report', () => {
     expect(text).not.toContain('secret');
   });
 });
+
+/** Selector health (2026-12-09, for PLANS.md P5): counts only, never names, addresses or text. */
+describe('selector health in the report', () => {
+  it('counts what the page offers each selector and label, and leaves out every name and address', async () => {
+    const { selectorHealth } = await import('../src/instagram/selector-health');
+    const { feedPage, feedPost, sponsoredPost, storiesTray } = await import('./fixtures/instagram');
+    document.body.innerHTML = feedPage(storiesTray(), feedPost('H1'), sponsoredPost('H2'));
+    const lines = selectorHealth(document);
+    const value = (name: string) => lines.find((l) => l.name === name)?.count;
+    expect(value('navigation bar found')).toBe(1);
+    expect(value('nav: Reels link')).toBe(1);
+    expect(value('posts (article)')).toBe(2);
+    expect(value('label "Sponsored"')).toBe(1);
+    expect(value('stories-tray items')!).toBeGreaterThan(0);
+    expect(lines.every((l) => Number.isInteger(l.count))).toBe(true);
+    const text = formatReport({
+      version: '0.1.0',
+      browser: 'Chrome 156',
+      createdAt: Date.UTC(2026, 11, 9),
+      silent: 0,
+      tabs: [{ features: [], entries: [], accountKnown: true, page: 'home', selectors: lines }],
+    });
+    expect(text).toContain('Page structure (counts of matching elements only):');
+    expect(text).toContain('label "Sponsored": 1');
+    expect(text).not.toMatch(/someone|fixture\.user|instagram\.com|H1|H2/);
+  });
+});

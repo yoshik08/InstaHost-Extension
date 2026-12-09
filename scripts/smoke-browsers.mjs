@@ -22,6 +22,8 @@ const ALICE = 'smoke.alice';
 const BOB = 'smoke.bob';
 let fixtureAccount = ALICE;
 let galleryMediaFixture = false;
+/** When set, media-info answers carry a song credit (the song pill step). */
+let musicFixture = false;
 // Dark appearance with Instagram-like color variables, for the OLED dark checks.
 const fixture = () =>
   `<!doctype html><html class="__fb-dark-mode"><head><title>Instagram fixture</title><style>${THEME_FIXTURE_CSS}</style></head><body>${feedPageAs(
@@ -59,6 +61,10 @@ async function serveFixture(page) {
         // A synthetic profile (no numeric id, so Follower analysis still stops), for Profile tools' picture viewer.
         const username = new URL(request.url()).searchParams.get('username') ?? 'someone';
         void request.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(profileInfoJson(username)) });
+      } else if (musicFixture && path.startsWith('/api/v1/media/')) {
+        const body = mediaInfoJson('SMOKEM', 'someone', { video: true });
+        body.items[0].clips_metadata = { music_info: { music_asset_info: { title: 'Smoke Song', display_artist: 'Fixture Band' } } };
+        void request.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
       } else if (galleryMediaFixture && path.startsWith('/api/v1/media/')) {
         void request.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(mediaInfoJson('SMOKE111', 'gallery.fixture')) });
       } else if (path.startsWith('/api/')) {
@@ -377,8 +383,9 @@ async function exercise(browserName, browser, base, { restart }) {
     const title = getComputedStyle(document.querySelector('.ih-settings-intro'));
     return { canvas: getComputedStyle(document.body).backgroundColor, masthead: title.backgroundColor, shadow: title.boxShadow };
   });
-  check(browserName, 'InstaHost settings uses its paper canvas, lavender masthead and offset shadow',
-    dashboardTheme.canvas === 'rgb(248, 243, 231)' && dashboardTheme.masthead === 'rgb(216, 197, 255)' && dashboardTheme.shadow !== 'none',
+  // The dashboard was recolored to AMOLED black with deep indigo panels and violet hard shadows on 2026-12-08.
+  check(browserName, 'InstaHost settings uses its AMOLED black canvas, indigo masthead and violet offset shadow',
+    dashboardTheme.canvas === 'rgb(0, 0, 0)' && dashboardTheme.masthead === 'rgb(43, 34, 112)' && /^rgb\(106, 92, 255\) \d+px \d+px 0px/.test(dashboardTheme.shadow),
     JSON.stringify(dashboardTheme));
 
   step = 'oled: kill switch';
@@ -1706,7 +1713,8 @@ async function exercise(browserName, browser, base, { restart }) {
     const installFixtureFetch = async (firefox) => {
       const target = firefox ? await globalThis.browser.runtime.getBackgroundPage() : globalThis;
       target.fetch = async (url, init) => {
-        if (url !== 'https://scontent.cdninstagram.com/v/big.jpg?stp=1' || init?.credentials !== 'omit' || init.redirect !== 'error') {
+        // Redirects are followed (to media hosts only) since 2026-12-08, so the request no longer sets redirect: 'error'.
+        if (url !== 'https://scontent.cdninstagram.com/v/big.jpg?stp=1' || init?.credentials !== 'omit') {
           throw new Error('Unexpected network request in Gallery fixture');
         }
         const png = target.atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
@@ -1732,7 +1740,8 @@ async function exercise(browserName, browser, base, { restart }) {
     await instagram.waitForFunction((selector) => ['saved', 'error'].includes(document.querySelector(selector)?.dataset.state), { timeout: 10000, polling: 100 }, button);
     gallerySaveResult.feedback = await instagram.$eval(button, (el) => el.getAttribute('aria-label'));
     await savedGallery.waitForFunction(() => [...document.querySelectorAll('.ih-gallery-card')].some((card) =>
-      card.querySelector('.ih-gallery-name')?.textContent === 'gallery.fixture_SMOKE111.jpg' && card.querySelector('img')?.naturalWidth === 1,
+      // Named by the default "folder per account" pattern (2026-12-08): <date>_SMOKE111.jpg, filed in the author's collection.
+      /^(\d{4}-\d{2}-\d{2}_|gallery\.fixture_)SMOKE111\.jpg$/.test(card.querySelector('.ih-gallery-name')?.textContent ?? '') && card.querySelector('img')?.naturalWidth === 1,
     ), { timeout: 10000, polling: 100 });
     gallerySaveResult.account = await savedGallery.$eval('#gallery-account', (el) => el.value);
   } catch (error) {
@@ -1744,13 +1753,440 @@ async function exercise(browserName, browser, base, { restart }) {
   check(browserName, 'downloads: Save to Gallery writes the media and refreshes the open Gallery',
     gallerySaveResult.feedback === 'Saved to Gallery' && gallerySaveResult.account === fixtureAccount, JSON.stringify(gallerySaveResult));
 
+
+  // ---------- PLANS.md P2: steps for the features added in P1 (2026-12-09) and the older fixture-only ones ----------
+  const waitIn = (page, fn, ...args) => page.waitForFunction(fn, { timeout: 6000, polling: 100 }, ...args).then(() => true).catch(() => false);
+  /** Turn a feature's master switch on or off from its dashboard card, and confirm it took. */
+  const featureOn = async (id, on) => {
+    const sel = `#feature-${id} .ih-card-head .ih-switch`;
+    await dashboard.waitForSelector(sel, { timeout: 5000 });
+    await dashboard.evaluate((s, v) => {
+      const el = document.querySelector(s);
+      if ((el.getAttribute('aria-checked') === 'true') !== v) el.click();
+    }, sel, on);
+    await dashboard.waitForFunction((s, v) => (document.querySelector(s).getAttribute('aria-checked') === 'true') === v, { timeout: 5000, polling: 100 }, sel, on);
+  };
+  const removeStored = (key) => dashboard.evaluate((k) => (globalThis.browser ?? globalThis.chrome).storage.local.remove(k), key);
+  const readStored = (key) => dashboard.evaluate(async (k) => (await (globalThis.browser ?? globalThis.chrome).storage.local.get(k))[k] ?? null, key);
+  const attempt = async (name, run) => {
+    try {
+      await run();
+    } catch (error) {
+      check(browserName, name, false, `threw: ${String(error).slice(0, 300)}`);
+    }
+  };
+
+  await attempt('accent color', async () => {
+    step = 'accent color';
+    await instagram.goto('https://www.instagram.com/');
+    await instagram.waitForSelector('[data-test="post-SMOKE111"]');
+    await featureOn('accentColor', true);
+    const painted = await waitIn(instagram, () => document.documentElement.getAttribute('data-instahost-accent') === '1');
+    const variable = await instagram.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ig-primary-button').trim());
+    const preview = await dashboard.$eval('#feature-accentColor .ih-live-preview', (el) => el.style.getPropertyValue('--ih-sample-accent'));
+    await featureOn('accentColor', false);
+    const restored = await waitIn(instagram, () => !document.documentElement.hasAttribute('data-instahost-accent'));
+    check(browserName, 'accent color: on sets Instagram’s button color live, the dashboard preview follows, off restores',
+      painted && variable === '#8b7bff' && preview === '#8b7bff' && restored, JSON.stringify({ painted, variable, preview, restored }));
+  });
+
+  await attempt('clean feed: AI-labelled posts', async () => {
+    step = 'clean feed: AI posts';
+    await instagram.evaluate(() => {
+      const copy = document.querySelector('[data-test="post-SMOKE222"]').cloneNode(true);
+      copy.setAttribute('data-test', 'post-SMOKEAI');
+      copy.querySelectorAll('[data-instahost]').forEach((el) => el.remove());
+      copy.querySelector('.header').insertAdjacentHTML('afterbegin', '<span>AI info</span>');
+      document.querySelector('.feed').append(copy);
+    });
+    const shownWhileOff = await instagram.evaluate(() => getComputedStyle(document.querySelector('[data-test="post-SMOKEAI"]')).display !== 'none');
+    await setSetting('cleanFeed.aiPosts', true);
+    const hidden = await waitIn(instagram, () => getComputedStyle(document.querySelector('[data-test="post-SMOKEAI"]')).display === 'none');
+    const normal = await instagram.evaluate(() => getComputedStyle(document.querySelector('[data-test="post-SMOKE111"]')).display !== 'none');
+    await setSetting('cleanFeed.aiPosts', false);
+    const back = await waitIn(instagram, () => getComputedStyle(document.querySelector('[data-test="post-SMOKEAI"]')).display !== 'none');
+    check(browserName, 'clean feed: "Hide posts marked as AI" hides an "AI info" post live and leaves others; off shows it again',
+      shownWhileOff && hidden && normal && back, JSON.stringify({ shownWhileOff, hidden, normal, back }));
+  });
+
+  await attempt('find in lists', async () => {
+    step = 'find in lists';
+    await instagram.evaluate(() => {
+      const rows = ['ava', 'ben', 'zoe.k', 'dan'].map((u) => `<div class="row" data-test="list-${u}"><a href="/${u}/"><img alt="" src="data:,"></a><a href="/${u}/">${u}</a><span>Name ${u}</span></div>`).join('');
+      document.body.insertAdjacentHTML('beforeend', `<div role="dialog" data-test="followers"><h1>Followers</h1><div class="rows">${rows}</div></div>`);
+    });
+    const box = await waitIn(instagram, () => document.querySelector('[data-test="followers"] [data-instahost-control="list-filter"] input'));
+    await front(instagram);
+    await instagram.focus('[data-test="followers"] [data-instahost-control="list-filter"] input');
+    await instagram.keyboard.type('zoe');
+    const filtered = await waitIn(instagram, () => [...document.querySelectorAll('[data-test="followers"] .row')].filter((r) => getComputedStyle(r).display !== 'none').map((r) => r.dataset.test).join() === 'list-zoe.k');
+    await instagram.keyboard.press('Escape');
+    const cleared = await waitIn(instagram, () => [...document.querySelectorAll('[data-test="followers"] .row')].every((r) => getComputedStyle(r).display !== 'none'));
+    const name = await instagram.$eval('[data-test="followers"] [data-instahost-control="list-filter"] input', (el) => el.getAttribute('aria-label')).catch(() => null);
+    await instagram.evaluate(() => document.querySelector('[data-test="followers"]').remove());
+    check(browserName, 'find in lists: a named search box over an account list; typing narrows it, Escape clears it',
+      box && filtered && cleared && name === 'Find in this list (InstaHost)', JSON.stringify({ box, filtered, cleared, name }));
+  });
+
+  await attempt('simplify: sidebar order', async () => {
+    step = 'simplify: sidebar order';
+    await featureOn('simplify', true);
+    await setSetting('simplify.navOrder', 1);
+    const ordered = await waitIn(instagram, () => {
+      const item = document.querySelector('[data-test="nav"] a[href="/direct/inbox/"]')?.parentElement;
+      return item?.getAttribute('data-instahost-order') === '0' && getComputedStyle(item).order === '-10';
+    });
+    await setSetting('simplify.navOrder', 0);
+    const unordered = await waitIn(instagram, () => !document.querySelector('[data-instahost-order]'));
+    await featureOn('simplify', false);
+    check(browserName, 'simplify: "Messages first" gives the Messages entry CSS order -10 live; Instagram’s order restores it', ordered && unordered, JSON.stringify({ ordered, unordered }));
+  });
+
+  await attempt('video controls: keyboard', async () => {
+    step = 'video controls: keyboard';
+    await instagram.evaluate(() => {
+      document.body.insertAdjacentHTML('beforeend', '<video data-test="keys-video" style="position:fixed;top:40px;left:40px;width:320px;height:180px;z-index:5;background:#111"></video>');
+      document.querySelector('[data-test="keys-video"]').muted = false;
+      document.activeElement?.blur?.();
+    });
+    await front(instagram);
+    await instagram.evaluate(() => window.scrollTo(0, 0));
+    await instagram.keyboard.press('m');
+    const muted = await waitIn(instagram, () => document.querySelector('[data-test="keys-video"]').muted === true);
+    await instagram.keyboard.press('m');
+    const unmuted = await waitIn(instagram, () => document.querySelector('[data-test="keys-video"]').muted === false);
+    await instagram.evaluate(() => document.querySelector('[data-test="keys-video"]').remove());
+    check(browserName, 'video controls: M mutes and unmutes the video in view from the keyboard', muted && unmuted, JSON.stringify({ muted, unmuted }));
+  });
+
+  await attempt('chat tools and ghost: mark as read', async () => {
+    step = 'chat tools: hidden chats';
+    await instagram.goto('https://www.instagram.com/direct/t/111/');
+    await instagram.waitForSelector('main');
+    const hideButton = '[data-instahost-control="hide-chat"]';
+    const offered = await waitIn(instagram, (s) => document.querySelector(s)?.textContent === 'Hide this chat', hideButton);
+    await front(instagram);
+    await instagram.focus(hideButton);
+    await instagram.keyboard.press('Enter');
+    const pressed = await waitIn(instagram, (s) => document.querySelector(s)?.getAttribute('aria-pressed') === 'true', hideButton);
+    const stored = await readStored(`acct:${fixtureAccount}:hiddenChats`);
+    await instagram.goto('https://www.instagram.com/direct/inbox/');
+    await instagram.waitForSelector('main');
+    await instagram.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend', '<div role="list" data-test="inbox"><a href="/direct/t/111/" data-test="row-111"><img alt="" src="data:,"><span>friend</span></a><a href="/direct/t/222/" data-test="row-222"><img alt="" src="data:,"><span>other</span></a></div>'));
+    const outOfInbox = await waitIn(instagram, () => getComputedStyle(document.querySelector('[data-test="row-111"]')).display === 'none' && getComputedStyle(document.querySelector('[data-test="row-222"]')).display !== 'none');
+    const note = await instagram.$eval('[data-instahost-control="hidden-chats-note"]', (el) => el.textContent).catch(() => null);
+    await removeStored(`acct:${fixtureAccount}:hiddenChats`);
+    const shownAgain = await waitIn(instagram, () => getComputedStyle(document.querySelector('[data-test="row-111"]')).display !== 'none');
+    check(browserName, 'chat tools: "Hide this chat" by keyboard stores it for the account, hides its inbox row with a note; forgetting it shows the row',
+      offered && pressed && Array.isArray(stored) && stored[0]?.id === '111' && outOfInbox && note?.includes('1 chat hidden') && shownAgain,
+      JSON.stringify({ offered, pressed, stored, outOfInbox, note, shownAgain }));
+
+    step = 'ghost: mark as read';
+    await featureOn('ghostMode', true);
+    await instagram.goto('https://www.instagram.com/direct/t/111/');
+    const readButton = '[data-instahost-control="ghost-mark-read"]';
+    const hasButton = await waitIn(instagram, (s) => document.querySelector(s), readButton);
+    const before = instagramRequests.filter((u) => u.includes('/api/graphql')).length;
+    await instagram.evaluate(() => fetch('/api/graphql', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'fb_api_req_friendly_name=useIGDMarkThreadAsReadMutation&variables=%7B%22thread_id%22%3A%22111%22%7D' }).then(() => undefined));
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    const held = instagramRequests.filter((u) => u.includes('/api/graphql')).length === before;
+    await instagram.click(readButton);
+    const label = await waitIn(instagram, (s) => document.querySelector(s)?.textContent === 'Read receipt sent', readButton);
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    const released = instagramRequests.filter((u) => u.includes('/api/graphql')).length === before + 1;
+    await featureOn('ghostMode', false);
+    check(browserName, 'ghost: a read receipt is held in the page world, and "Mark as read" sends exactly that one to Instagram',
+      hasButton && held && label && released, JSON.stringify({ hasButton, held, label, released }));
+  });
+
+  await attempt('chat backgrounds', async () => {
+    step = 'chat backgrounds';
+    await featureOn('chatBackgrounds', true);
+    await instagram.goto('https://www.instagram.com/direct/t/111/');
+    const painted = await waitIn(instagram, () => document.querySelector('main')?.getAttribute('data-instahost-chat-bg') === '1' && getComputedStyle(document.querySelector('main')).backgroundColor === 'rgb(0, 0, 0)');
+    await featureOn('chatBackgrounds', false);
+    const plain = await waitIn(instagram, () => !document.querySelector('[data-instahost-chat-bg]'));
+    check(browserName, 'chat backgrounds: a chat gets the pure black background live; off removes it', painted && plain, JSON.stringify({ painted, plain }));
+  });
+
+  await attempt('notification history', async () => {
+    step = 'notification history';
+    await featureOn('notificationHistory', true);
+    await instagram.goto('https://www.instagram.com/');
+    await instagram.waitForSelector('[data-test="post-SMOKE111"]');
+    await instagram.evaluate(() => document.body.insertAdjacentHTML('beforeend', `<div data-test="panel"><div><span>Notifications</span></div><div>
+      <div><a href="/smoke.friend/"><img alt="" src="data:,"></a><span><a href="/smoke.friend/">smoke.friend</a> liked your photo. <time>2h</time></span></div>
+      <div><a href="/smoke.other/"><img alt="" src="data:,"></a><span><a href="/smoke.other/">smoke.other</a> started following you. <time>1d</time></span></div></div></div>`));
+    const listed = await waitIn(dashboard, () => document.querySelector('#history')?.textContent.includes('smoke.friend liked your photo.'));
+    const stored = await readStored(`acct:${fixtureAccount}:notificationHistory`);
+    await featureOn('notificationHistory', false);
+    await removeStored(`acct:${fixtureAccount}:notificationHistory`);
+    check(browserName, 'notification history: a notifications panel is kept for the account and listed in Your history',
+      listed && Array.isArray(stored) && stored.length === 2, JSON.stringify({ listed, count: stored?.length ?? null }));
+  });
+
+  await attempt('follow requests log', async () => {
+    step = 'follow requests log';
+    await featureOn('followRequests', true);
+    await instagram.goto(`https://www.instagram.com${PROFILE_PATH}`);
+    await instagram.waitForSelector('header');
+    await instagram.evaluate(() => {
+      document.querySelector('header').insertAdjacentHTML('afterbegin', '<div role="button" tabindex="0" data-test="follow-private">Follow</div>');
+      const button = document.querySelector('[data-test="follow-private"]');
+      button.addEventListener('click', () => setTimeout(() => (button.textContent = 'Requested'), 200));
+    });
+    await instagram.click('[data-test="follow-private"]');
+    const key = `acct:${fixtureAccount}:followRequests`;
+    const written = await waitIn(dashboard, async (k) => ((await (globalThis.browser ?? globalThis.chrome).storage.local.get(k))[k] ?? []).length > 0, key);
+    const logged = await waitIn(dashboard, () => [...document.querySelectorAll('#history .ih-list-item')].some((item) => item.textContent.includes('@smoke.someone') && item.textContent.includes('pending')));
+    const stored = await readStored(key);
+    await featureOn('followRequests', false);
+    await removeStored(`acct:${fixtureAccount}:followRequests`);
+    check(browserName, 'follow requests log: Follow turning into Requested is logged for the account and listed in Your history',
+      written && logged && stored?.[0]?.username === 'smoke.someone' && stored?.[0]?.state === 'pending', JSON.stringify({ written, logged, stored }));
+  });
+
+  await attempt('reels auto-scroll', async () => {
+    step = 'reels auto-scroll';
+    await featureOn('reelAutoScroll', true);
+    await instagram.goto('https://www.instagram.com/reels/');
+    await instagram.waitForSelector('main');
+    await front(instagram);
+    // A real clip, recorded in the page from a canvas, so the extension's own world sees it play and end.
+    // Page-world property overrides would not reach InstaHost's isolated world.
+    const clip = await instagram.evaluate(async (markup) => {
+      document.querySelector('main').innerHTML = `<div class="scroller">${markup}</div>`;
+      for (const reel of document.querySelectorAll('.reel')) reel.style.cssText = 'display:block;height:900px';
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 64;
+      const paint = canvas.getContext('2d');
+      const stream = canvas.captureStream(15);
+      const recorder = new MediaRecorder(stream);
+      const chunks = [];
+      recorder.ondataavailable = (event) => chunks.push(event.data);
+      let frame = 0;
+      const timer = setInterval(() => {
+        paint.fillStyle = frame++ % 2 ? '#222' : '#8f89ff';
+        paint.fillRect(0, 0, 64, 64);
+      }, 60);
+      recorder.start();
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+      recorder.stop();
+      await new Promise((resolve) => (recorder.onstop = resolve));
+      clearInterval(timer);
+      const video = document.querySelector('[data-test="reel-AS1"] video');
+      video.loop = false;
+      video.muted = true;
+      video.src = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType || 'video/webm' }));
+      window.scrollTo(0, 0);
+      await video.play().catch(() => undefined);
+      return { type: recorder.mimeType, bytes: chunks.reduce((n, c) => n + c.size, 0), playing: !video.paused };
+    }, reelItem('AS1') + reelItem('AS2'));
+    const moved = await instagram
+      .waitForFunction(() => Math.abs(document.querySelector('[data-test="reel-AS2"]').getBoundingClientRect().top) < 40, { timeout: 15000, polling: 200 })
+      .then(() => true)
+      .catch(() => false);
+    await featureOn('reelAutoScroll', false);
+    check(browserName, 'reels auto-scroll: when a reel ends in the Reels viewer, the next reel is scrolled to the top', moved, JSON.stringify(clip));
+  });
+
+await attempt('story tools: mark as seen', async () => {
+    step = 'story tools: mark as seen';
+    await featureOn('ghostMode', true);
+    await instagram.goto(`https://www.instagram.com/stories/smoke.someone/3456/`);
+    await instagram.waitForSelector('[data-instahost-control="story-tools"]', { timeout: 6000 });
+    const before = instagramRequests.filter((u) => u.includes('/api/graphql')).length;
+    await instagram.evaluate(() => fetch('/api/graphql', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'fb_api_req_friendly_name=PolarisStoriesV3SeenMutation&variables=%7B%22reelMediaId%22%3A%223456%22%7D' }).then(() => undefined));
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    const held = instagramRequests.filter((u) => u.includes('/api/graphql')).length === before;
+    await instagram.evaluate(() => document.querySelector('[data-instahost-control="story-tools"]').click());
+    const offered = await waitIn(instagram, () => document.querySelector('[data-instahost="story-menu"]')?.shadowRoot?.querySelector('[data-id="seen"]'));
+    await instagram.evaluate(() => document.querySelector('[data-instahost="story-menu"]').shadowRoot.querySelector('[data-id="seen"]').click());
+    const told = await waitIn(instagram, () => document.querySelector('[data-instahost="story-menu"]')?.shadowRoot?.textContent.includes('Marked as seen'));
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    const sentOnce = instagramRequests.filter((u) => u.includes('/api/graphql')).length === before + 1;
+    await featureOn('ghostMode', false);
+    check(browserName, 'story tools: a held story view is sent only when "Mark as seen" is chosen from the story menu',
+      held && offered && told && sentOnce, JSON.stringify({ held, offered, told, sentOnce }));
+  });
+
+  await attempt('ghost: read on reply', async () => {
+    step = 'ghost: read on reply';
+    await featureOn('ghostMode', true);
+    await setSetting('ghostMode.readOnReply', true);
+    await instagram.goto('https://www.instagram.com/direct/t/222/');
+    await instagram.waitForSelector('main');
+    await instagram.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend', '<div class="composer"><div role="textbox" contenteditable="true" aria-label="Message"></div><div role="button" tabindex="0" data-test="send">Send</div></div>'));
+    const before = instagramRequests.filter((u) => u.includes('/api/graphql')).length;
+    await instagram.evaluate(() => fetch('/api/graphql', { method: 'POST', body: 'fb_api_req_friendly_name=useIGDMarkThreadAsReadMutation&variables=%7B%22thread_id%22%3A%22222%22%7D' }).then(() => undefined));
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const held = instagramRequests.filter((u) => u.includes('/api/graphql')).length === before;
+    await instagram.click('[data-test="send"]');
+    await new Promise((resolve) => setTimeout(resolve, 2200));
+    const released = instagramRequests.filter((u) => u.includes('/api/graphql')).length === before + 1;
+    await setSetting('ghostMode.readOnReply', false);
+    await featureOn('ghostMode', false);
+    check(browserName, 'ghost: with "Mark a chat read when I reply", sending a message releases that chat’s held read receipt', held && released, JSON.stringify({ held, released }));
+  });
+
+  await attempt('chat tools: pins, folded reels, Notes row', async () => {
+    step = 'chat tools: pinned people';
+    // Through the dashboard's own list editor, for the settings profile it is editing.
+    const savePinned = (text) => dashboard.evaluate((value) => {
+      const card = document.querySelector('#feature-chatTools');
+      card.querySelector('details.ih-options').open = true;
+      const area = card.querySelector('textarea');
+      area.value = value;
+      card.querySelector('.ih-lists .ih-btn-primary').click();
+    }, text);
+    await savePinned('@smoke.pin');
+    await waitIn(dashboard, () => document.querySelector('#feature-chatTools .ih-lists-status')?.textContent.startsWith('Saved'));
+    await instagram.goto('https://www.instagram.com/');
+    await instagram.waitForSelector('[data-test="post-SMOKE111"]');
+    await instagram.evaluate(() => document.body.insertAdjacentHTML('beforeend', `<div role="dialog" data-test="share"><div><h2>Share</h2></div>
+      <div class="list" style="display:flex;flex-direction:column">
+        <div role="button" data-test="row-a"><img alt="" src="data:,"><span>Ava</span><span>smoke.ava</span></div>
+        <div role="button" data-test="row-pin"><img alt="" src="data:,"><span>Pin</span><span>smoke.pin</span></div></div></div>`));
+    const pinned = await waitIn(instagram, () => {
+      const pin = document.querySelector('[data-test="row-pin"]');
+      return pin?.getAttribute('data-instahost-pin') === '0' && pin.getBoundingClientRect().top < document.querySelector('[data-test="row-a"]').getBoundingClientRect().top;
+    });
+    await instagram.evaluate(() => document.querySelector('[data-test="share"]').remove());
+    await savePinned('');
+
+    step = 'chat tools: folded reels';
+    await setSetting('chatTools.foldReels', true);
+    await setSetting('chatTools.hideNotes', true);
+    await instagram.goto('https://www.instagram.com/direct/t/333/');
+    await instagram.waitForSelector('main');
+    await instagram.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend', '<div class="messages"><div class="msg"><a href="/reel/SHAREDR/" data-test="shared-reel">reel</a></div></div>'));
+    const folded = await waitIn(instagram, () => getComputedStyle(document.querySelector('[data-test="shared-reel"]')).display === 'none' && document.querySelector('[data-instahost-control="folded-reel"] button'));
+    await instagram.evaluate(() => document.querySelector('[data-instahost-control="folded-reel"] button').click());
+    const shown = await waitIn(instagram, () => getComputedStyle(document.querySelector('[data-test="shared-reel"]')).display !== 'none');
+
+    step = 'chat tools: Notes row';
+    await instagram.goto('https://www.instagram.com/direct/inbox/');
+    await instagram.waitForSelector('main');
+    await instagram.evaluate(() => document.querySelector('main').insertAdjacentHTML('afterbegin', '<div data-test="notes"><ul><li><div><img alt="" src="data:,"><span>Your note</span></div></li><li><div><img alt="" src="data:,"><span>pal</span></div></li></ul></div><div role="list"><a href="/direct/t/1/" data-test="row-1">chat</a></div>'));
+    const notesHidden = await waitIn(instagram, () => {
+      const li = document.querySelector('[data-test="notes"] li');
+      return li && li.getClientRects().length === 0 && getComputedStyle(document.querySelector('[data-test="row-1"]')).display !== 'none';
+    });
+    await setSetting('chatTools.foldReels', false);
+    await setSetting('chatTools.hideNotes', false);
+    check(browserName, 'chat tools: pinned people lead the Share list, a shared reel folds with Show, and the Notes row hides in Messages',
+      pinned && Boolean(folded) && shown && notesHidden, JSON.stringify({ pinned, folded: Boolean(folded), shown, notesHidden }));
+  });
+
+  await attempt('simplify: Save and Share, Reels scroll lock', async () => {
+    step = 'simplify: save, share, scroll lock';
+    await featureOn('simplify', true);
+    await setSetting('simplify.saveButton', true);
+    await setSetting('simplify.shareButton', true);
+    await instagram.goto('https://www.instagram.com/');
+    await instagram.waitForSelector('[data-test="post-SMOKE111"]');
+    const buttonsGone = await waitIn(instagram, () => {
+      const save = document.querySelector('[data-test="post-SMOKE111"] svg[aria-label="Save"]');
+      const share = document.querySelector('[data-test="share-SMOKE111"]');
+      const like = document.querySelector('[data-test="like-SMOKE111"]');
+      return save?.getClientRects().length === 0 && share?.getClientRects().length === 0 && like?.getClientRects().length > 0;
+    });
+    await setSetting('simplify.saveButton', false);
+    await setSetting('simplify.shareButton', false);
+    await setSetting('simplify.lockReels', true);
+    await instagram.goto('https://www.instagram.com/reels/');
+    await instagram.waitForSelector('main');
+    const wheel = await instagram.evaluate((markup) => {
+      document.querySelector('main').innerHTML = `<div class="scroller">${markup}</div>`;
+      const event = new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true });
+      document.querySelector('.reel').dispatchEvent(event);
+      const key = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
+      document.body.dispatchEvent(key);
+      return { wheel: event.defaultPrevented, key: key.defaultPrevented };
+    }, reelItem('LOCK1'));
+    await setSetting('simplify.lockReels', false);
+    await featureOn('simplify', false);
+    check(browserName, 'simplify: Save and Share leave posts (Like stays); "Lock scrolling in Reels" stops the wheel and arrow keys on Reels',
+      buttonsGone && wheel.wheel && wheel.key, JSON.stringify({ buttonsGone, wheel }));
+  });
+
+  await attempt('song on a reel', async () => {
+    step = 'song on a reel';
+    musicFixture = true;
+    await setSetting('videoControls.reelMusic', true);
+    await instagram.goto('https://www.instagram.com/reels/SMOKEM/');
+    await instagram.waitForSelector('main');
+    await instagram.evaluate((markup) => {
+      document.querySelector('main').innerHTML = markup;
+    }, reelItem('SMOKEM', { withCaptionOverlay: true, selfHref: '/reel/SMOKEM/' }));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await instagram.evaluate(() => document.querySelector('[data-test="reel-SMOKEM"] video').dispatchEvent(new Event('play')));
+    const song = await instagram
+      .waitForFunction(() => document.querySelector('[data-instahost-control="reel-music"]')?.textContent.includes('Smoke Song – Fixture Band'), { timeout: 6000, polling: 100 })
+      .then(() => instagram.$eval('[data-instahost-control="reel-music"]', (el) => ({ text: el.textContent, name: el.getAttribute('aria-label') })))
+      .catch(() => null);
+    await setSetting('videoControls.reelMusic', false);
+    const gone = await waitIn(instagram, () => !document.querySelector('[data-instahost-control="reel-music"]'));
+    musicFixture = false;
+    check(browserName, 'song on a reel: the credited song shows on the reel after it plays, named; off removes it', Boolean(song) && gone, JSON.stringify({ song, gone }));
+  });
+
+  await attempt('PRD check 3', async () => {
+    step = 'PRD check 3: client-side navigation';
+    await instagram.goto('https://www.instagram.com/');
+    await instagram.waitForSelector('[data-test="post-SMOKE111"] [data-instahost-control="download"]');
+    // Instagram's own kind of navigation: pushState and a re-rendered <main>, three rounds of feed → reels → messages → feed,
+    // with the feed's posts recycled for other posts each time.
+    const rounds = [];
+    for (let round = 0; round < 3; round++) {
+      await instagram.evaluate((reels) => {
+        history.pushState(null, '', '/reels/');
+        document.querySelector('main').innerHTML = `<div class="scroller">${reels}</div>`;
+      }, reelItem(`NAVR${round}`));
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      await instagram.evaluate(() => {
+        history.pushState(null, '', '/direct/inbox/');
+        document.querySelector('main').innerHTML = '<section class="inbox"><div role="listitem">A conversation</div></section>';
+      });
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      await instagram.evaluate((posts) => {
+        history.pushState(null, '', '/');
+        document.querySelector('main').innerHTML = `<div class="feed">${posts}</div>`;
+      }, feedPost(`NAVA${round}`) + feedPost(`NAVB${round}`));
+      const settled = await waitIn(instagram, (r) => [`NAVA${r}`, `NAVB${r}`].every((id) => document.querySelector(`[data-test="post-${id}"] [data-instahost-control="download"]`)), round);
+      rounds.push(await instagram.evaluate((r) => ({
+        settled: true,
+        perPost: [`NAVA${r}`, `NAVB${r}`].map((id) => document.querySelectorAll(`[data-test="post-${id}"] [data-instahost-control="download"]`).length),
+        orphans: document.querySelectorAll('[data-instahost-control="download"]').length - document.querySelectorAll('article [data-instahost-control="download"]').length,
+        reelsControlsLeft: document.querySelectorAll('.reel [data-instahost-control]').length,
+      }), round).then((r) => ({ ...r, settled })));
+    }
+    // A stale action would look up the old post: the menu on a recycled post must ask for the new one.
+    const before = instagramRequests.length;
+    await instagram.evaluate(() => {
+      document.querySelector('[data-test="post-NAVA2"] [data-instahost-control="download"]').click();
+      document.querySelector('[data-instahost="download-menu"]').shadowRoot.querySelector('[data-id="local"]').click();
+    });
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    const asked = instagramRequests.slice(before).filter((u) => u.includes('/api/v1/media/'));
+    // The media id Instagram uses for a shortcode (URL-safe base64), as src/instagram/media-api.ts computes it.
+    const pkOf = (code) => [...code].reduce((id, c) => id * 64n + BigInt('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'.indexOf(c)), 0n).toString();
+    const fresh = asked.length === 1 && asked[0].includes(`/api/v1/media/${pkOf('NAVA2')}/`);
+    check(browserName, 'PRD check 3: three rounds of feed → reels → messages → feed leave one control per post, none left over, and the action looks up the post now shown',
+      rounds.every((r) => r.settled && r.perPost.every((n) => n === 1) && r.orphans === 0) && fresh, JSON.stringify({ rounds, asked }));
+  });
+
+  await instagram.goto('https://www.instagram.com/');
+
   if (restart) await restart();
   return { popup, dashboard, instagram };
 }
 
 async function runChrome() {
   const profile = mkdtempSync(join(tmpdir(), 'instahost-chrome-'));
-  const extension = join(ROOT, '.output', 'chrome-mv3');
+  // SMOKE_CHROME_EXTENSION: install another build, such as the store zip unpacked (P4 clean install).
+  const extension = process.env.SMOKE_CHROME_EXTENSION ?? join(ROOT, '.output', 'chrome-mv3');
   const launch = () =>
     puppeteer.launch({
       executablePath: CHROME,
@@ -1769,7 +2205,7 @@ async function runChrome() {
       { timeout: 10000 },
     );
     const id = new URL(worker.url()).host;
-    check('chrome', `installs from .output/chrome-mv3 (${version})`, Boolean(id), id);
+    check('chrome', `installs from ${process.env.SMOKE_CHROME_EXTENSION ? 'the given package' : '.output/chrome-mv3'} (${version})`, Boolean(id), id);
     const base = `chrome-extension://${id}`;
     await browser
       .defaultBrowserContext()
@@ -1814,9 +2250,10 @@ async function runFirefox() {
   });
   try {
     const version = await browser.version();
-    const installed = await browser.installExtension(join(ROOT, '.output', 'firefox-mv3'));
+    // SMOKE_FIREFOX_EXTENSION: install another build, such as the store zip unpacked (P4 clean install).
+    const installed = await browser.installExtension(process.env.SMOKE_FIREFOX_EXTENSION ?? join(ROOT, '.output', 'firefox-mv3'));
     const id = typeof installed === 'string' ? installed : installed.id;
-    check('firefox', `installs from .output/firefox-mv3 as a temporary add-on (${version})`, id === FIREFOX_ID, id);
+    check('firefox', `installs from ${process.env.SMOKE_FIREFOX_EXTENSION ? 'the given package' : '.output/firefox-mv3'} as a temporary add-on (${version})`, id === FIREFOX_ID, id);
     await exercise('firefox', browser, `moz-extension://${FIREFOX_UUID}`, { restart: null });
   } finally {
     await browser.close().catch(() => undefined);

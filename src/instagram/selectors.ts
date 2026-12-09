@@ -147,6 +147,10 @@ export const POST_COMMENT_TEXTS: ReadonlySet<string> = new Set(['Post']);
 export const CLEAN_FEED = {
   sponsoredLabels: ['Sponsored'],
   suggestedPostLabels: ['Suggested for you', 'Suggested posts', 'Suggested Posts'],
+  /** Reels Instagram suggests in the feed (feed.hide-suggested-reels). English only, modeled. */
+  suggestedReelLabels: ['Suggested reels', 'Suggested Reels', 'Reels for you'],
+  /** Instagram's label on posts it marks as made or edited with AI (filter.ai-posts). English only, modeled. */
+  aiLabels: ['AI info', 'AI Info', 'Made with AI', 'AI-generated', 'AI generated'],
   suggestedAccountsLabels: ['Suggested for you', 'Suggestions for you', 'Suggested for You'],
   /** Text nodes read from the top of a post when looking for its label. */
   headerTextNodes: 40,
@@ -231,6 +235,11 @@ export const SIMPLIFY = {
   callIcon: 'svg[aria-label="Audio call"], svg[aria-label="Video call"], svg[aria-label="Start audio call"], svg[aria-label="Start video call"]',
   clickable: 'a[href], button, [role="button"], [role="link"]',
   repostIcon: 'svg[aria-label="Repost"]',
+  /** Save (bookmark) and Share buttons on posts and reels (ui.post-reel-buttons). English labels. */
+  saveIcon: 'svg[aria-label="Save"], svg[aria-label="Remove"]',
+  shareIcon: 'svg[aria-label="Share"], svg[aria-label="Share Post"]',
+  /** Keys that move between reels in the Reels viewer (reels.disable-scrolling). */
+  reelScrollKeys: ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Spacebar', 'Home', 'End'],
   /** How far up from a nav link to widen to its item wrapper. */
   itemMaxDepth: 3,
   /** Pages Messages-only mode covers. */
@@ -304,4 +313,125 @@ export const DISTRACTIONS = {
   explorePaths: ['/explore/', '/explore'],
   /** A gesture inside a post this recently lets its video play. */
   gestureWindowMs: 1500,
+  /**
+   * Social context (feed.hide-social-context): lines naming people you know,
+   * such as "Followed by alex, sam and 3 others" on profiles and suggestions,
+   * or "alex liked this" on posts and reels. Matched as the whole text of a
+   * short element, English only, modeled.
+   */
+  socialContextPattern: /^(Followed by\s.+|.+\s(liked|commented on|shared|reposted) this)$/i,
+  socialContextMaxLength: 160,
 } as const;
+
+/**
+ * Sidebar order (nav.tab-order, src/features/simplify). Entries are found by
+ * href, which is not localized; the profile entry is the account link found
+ * by findNavigation's account detection. Modeled, not captured.
+ */
+export const NAV_ORDER = {
+  messages: 'a[href^="/direct/"]',
+  home: 'a[href="/"]',
+  explore: 'a[href="/explore/"]',
+  reels: 'a[href="/reels/"]',
+  notifications: 'svg[aria-label="Notifications"]',
+  /** How far up from an entry to look for the element that is a child of the entries' list. */
+  maxDepth: 6,
+} as const;
+
+/**
+ * Accent color (theme.colors, theme.icons). Instagram Web's color variables
+ * for buttons and links, modeled on the --ig-* names the OLED theme already
+ * relies on. Names the page does not define do nothing.
+ */
+export const ACCENT_VARIABLES = {
+  button: ['--ig-primary-button', '--ig-primary-button-hover', '--ig-link', '--ig-colors-button-primary-background', '--ig-badge'],
+  /** Instagram's sidebar entries (for tinted icons): the links in the navigation bar. */
+  navIcon: 'svg',
+} as const;
+
+/**
+ * Ghost mode's page controls (src/features/ghost-mode/page.ts). Chats and
+ * stories are identified by their addresses; the other person in a chat by
+ * the first profile link in the conversation. Labels English, modeled.
+ */
+export const GHOST_PAGE = {
+  /** Rows of the inbox list, one link per conversation. */
+  inboxRow: 'a[href^="/direct/t/"]',
+  /** Profile links in a conversation; the first names the other person. */
+  threadProfileLink: 'main a[href^="/"]',
+  /** Profile links inside these are the inbox, its Notes or the messages, never the chat's header. */
+  notPeerContainer: '[role="list"], [role="listitem"], [role="grid"], [role="row"], ul, nav',
+  /** Stories-tray items; the owner from the href or the "Story by …" label. */
+  trayItem: 'a[href^="/stories/"]:not([href^="/stories/highlights/"]), [role="button"][aria-label^="Story by"], button[aria-label^="Story by"]',
+  /** The Send button of a conversation's message box, by text or icon label. */
+  sendTexts: ['Send'] as readonly string[],
+  sendIcon: 'svg[aria-label="Send"]',
+  /** The story viewer's Next control and its reply field. */
+  storyNext: 'svg[aria-label="Next"]',
+  storyReplyField: 'textarea[placeholder^="Reply to"], [role="textbox"][aria-label^="Reply to"], textarea[aria-label^="Reply to"]',
+  storyLikeIcon: 'svg[aria-label="Like"]',
+} as const;
+
+/**
+ * Chat tools (src/features/chat-tools). Conversations are found by their
+ * /direct/t/<id>/ links (not localized); Instagram's Share dialog and the
+ * Notes tray by English texts. Modeled, not captured.
+ */
+export const CHAT_TOOLS = {
+  inboxRow: 'a[href^="/direct/t/"]',
+  /** A dialog is the Share list when its heading reads one of these. */
+  shareTitles: ['Share', 'Send to', 'Share to'] as readonly string[],
+  /** Rows of the Share list: clickable elements showing a picture. */
+  shareRow: '[role="button"], button, label, [role="checkbox"], [role="listitem"]',
+  /** The Notes tray at the top of the inbox, recognized by its own entry's text. */
+  notesLabels: ['Your note', 'Leave a note', 'Share a thought', 'Note...'] as readonly string[],
+  notesMaxDepth: 5,
+  /** A reel someone shared in a chat: a link to the reel inside the message list. */
+  sharedReel: 'a[href^="/reel/"], a[href^="/reels/"]',
+  /** How far up from the reel link to look for the message bubble. */
+  bubbleMaxDepth: 4,
+} as const;
+
+/**
+ * Account lists in dialogs (src/features/list-filter): followers, following,
+ * likes and story viewers. A dialog counts as such a list when it shows at
+ * least `minRows` distinct profile links. Modeled, not captured.
+ */
+export const ACCOUNT_LIST = {
+  dialog: '[role="dialog"]',
+  profileLink: 'a[href^="/"]',
+  minRows: 3,
+  /** How far up from the rows' common container the scrolling element may be. */
+  rowMaxDepth: 6,
+} as const;
+
+/**
+ * Follow requests (src/features/follow-requests). The profile header's
+ * button says "Requested" while a request is pending. English, modeled.
+ */
+export const FOLLOW_STATE = {
+  requested: ['Requested'] as readonly string[],
+  /** Only "Following" means following: Instagram also shows Message beside Follow on profiles you do not follow. */
+  following: ['Following'] as readonly string[],
+  follow: ['Follow', 'Follow Back'] as readonly string[],
+  /** Wait after a click for Instagram to change the button. */
+  settleMs: 1500,
+} as const;
+
+/**
+ * Instagram's notifications panel (src/features/notification-history): the
+ * side panel or page headed "Notifications". A row is the largest element
+ * around one account's profile link holding no other account's link.
+ * English heading, modeled.
+ */
+export const NOTIFICATIONS = {
+  titles: ['Notifications'] as readonly string[],
+  headingCandidates: 'h1, h2, h3, [role="heading"], span, div',
+  /** How far up from the heading the panel may extend. */
+  panelMaxDepth: 6,
+  /** Rows longer than this are not notifications. */
+  maxText: 300,
+} as const;
+
+/** Voice-clip (microphone) button in a conversation's message box (confirm.voice-message). English, modeled. */
+export const VOICE_CLIP_LABELS: readonly string[] = ['Voice Clip', 'Voice clip', 'Voice message', 'Record voice message', 'Record a voice clip'];

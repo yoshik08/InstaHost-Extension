@@ -259,12 +259,37 @@ describe('Audio button', () => {
     const audio = document.querySelector<HTMLButtonElement>('[data-kind="audio"]')!;
     expect(audio.getAttribute('aria-label')).toBe('Download audio');
     expect(audio.previousElementSibling?.getAttribute('data-instahost-control')).toBe(CONTROL_NAME);
+    expect(audio.getAttribute('aria-haspopup')).toBe('menu');
     audio.click();
+    expect(menu().getElementById('menu-title')?.textContent).toBe('Save audio');
+    expect(fetchMock).not.toHaveBeenCalled();
+    menu().querySelector<HTMLButtonElement>('[data-id="local"]')!.click();
     await flush();
     expect(starts()[0]!.files).toEqual([{ url: 'https://scontent.cdninstagram.com/a.mp4', filename: 'InstaHost/someone_R1_audio.m4a' }]);
     await update(starts()[0]!.jobId, { state: 'complete', done: 1 });
     expect(audio.getAttribute('aria-label')).toBe('Audio saved');
     expect(await loadHistory('alice')).toEqual([]);
+    history.pushState(null, '', '/');
+  });
+
+  it('saves the sound to the account’s Gallery when chosen (gallery.audio-download)', async () => {
+    host.stopAll();
+    history.pushState(null, '', '/reels/R1/');
+    document.body.innerHTML = reelsPage(reelItem('R1', { selfHref: '/reel/R1/' }));
+    host = makeHost();
+    fetchMock.mockImplementation(async () => {
+      const body = mediaInfoJson('R1', 'someone', { video: true }) as { items: Record<string, unknown>[] };
+      body.items[0]!.video_dash_manifest =
+        '<MPD><AdaptationSet contentType="audio"><Representation bandwidth="1"><BaseURL>https://scontent.cdninstagram.com/a.mp4</BaseURL></Representation></AdaptationSet></MPD>';
+      return new Response(JSON.stringify(body), { status: 200 });
+    });
+    host.apply(state({ [DOWNLOADS.audio]: true }));
+    choose(document.querySelector<HTMLButtonElement>('[data-kind="audio"]')!, 'gallery');
+    await flush();
+    expect(sent).toContainEqual({
+      type: SAVE_TO_GALLERY, account: 'alice', collection: 'someone', files: [{ url: 'https://scontent.cdninstagram.com/a.mp4', filename: 'someone_R1_audio.m4a' }],
+    });
+    expect(starts()).toHaveLength(0);
     history.pushState(null, '', '/');
   });
 
@@ -274,7 +299,7 @@ describe('Audio button', () => {
     document.body.innerHTML = reelsPage(reelItem('R1', { selfHref: '/reel/R1/' }));
     host = makeHost();
     host.apply(state({ [DOWNLOADS.audio]: true }));
-    document.querySelector<HTMLButtonElement>('[data-kind="audio"]')!.click();
+    choose(document.querySelector<HTMLButtonElement>('[data-kind="audio"]')!);
     await flush();
     expect(document.querySelector('[data-kind="audio"]')!.getAttribute('aria-label')).toBe(DOWNLOAD_MESSAGES.noAudio);
     expect(starts()).toHaveLength(0);
@@ -314,5 +339,23 @@ describe('history', () => {
     for (let i = 0; i < HISTORY_LIMIT + 5; i++) history = withRecord(history, { shortcode: `X${i}`, owner: null, files: 1, at: i });
     expect(history).toHaveLength(HISTORY_LIMIT);
     expect(historyKey('alice')).toContain('alice');
+  });
+});
+
+/** P3 (2026-12-09): placement reads every post's row before inserting, so a whole batch is placed correctly. */
+describe('Placing buttons for a batch of posts', () => {
+  it('gives each post that arrives in one batch exactly one button after Share and Copy clean link', async () => {
+    host.stopAll();
+    host = makeHost([DOWNLOADS.id, COPY_CLEAN_LINK.id]);
+    host.apply(state());
+    document.querySelector('.feed')!.insertAdjacentHTML('beforeend', feedPost('B1') + feedPost('B2') + feedPost('B3'));
+    await flush();
+    host.dom.flushNow();
+    for (const id of ['P1', 'P2', 'B1', 'B2', 'B3']) {
+      const share = document.querySelector(`[data-test="share-${id}"]`)!;
+      expect(document.querySelectorAll(`[data-test="post-${id}"] [data-instahost-control="${CONTROL_NAME}"]`), id).toHaveLength(1);
+      expect(share.nextElementSibling?.getAttribute('data-instahost-control'), id).toBe('copy-clean-link');
+      expect(share.nextElementSibling?.nextElementSibling?.getAttribute('data-instahost-control'), id).toBe(CONTROL_NAME);
+    }
   });
 });

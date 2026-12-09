@@ -17,6 +17,7 @@ import {
   POST_COMMENT_TEXTS,
   SELECTORS,
   UNFOLLOW_TEXTS,
+  VOICE_CLIP_LABELS,
 } from '../../instagram/selectors';
 import { CONFIRM_ACTIONS } from '../catalog';
 
@@ -31,7 +32,8 @@ export type ConfirmKind =
   | 'comment'
   | 'repost'
   | 'call'
-  | 'accept-request';
+  | 'accept-request'
+  | 'voice';
 
 export const QUESTIONS: Record<ConfirmKind, { question: string; action: string }> = {
   like: { question: 'Like this post?', action: 'Like' },
@@ -43,9 +45,10 @@ export const QUESTIONS: Record<ConfirmKind, { question: string; action: string }
   repost: { question: 'Repost this to your followers?', action: 'Repost' },
   call: { question: 'Start a call?', action: 'Call' },
   'accept-request': { question: 'Accept this follow request?', action: 'Accept' },
+  voice: { question: 'Record a voice message?', action: 'Record' },
 };
 
-export type ConfirmFlags = Record<'likes' | 'storyLikes' | 'follows' | 'unfollows' | 'comments' | 'reposts' | 'calls' | 'requests', boolean>;
+export type ConfirmFlags = Record<'likes' | 'storyLikes' | 'follows' | 'unfollows' | 'comments' | 'reposts' | 'calls' | 'requests' | 'voice', boolean>;
 
 interface Pending {
   kind: ConfirmKind;
@@ -96,6 +99,7 @@ export function classify(
   if (labels.length === 1) {
     if (on.reposts && CONFIRM_SELECTORS.repostLabels.includes(labels[0]!)) return { kind: 'repost', target: clickable, anchor: clickable };
     if (on.calls && CONFIRM_SELECTORS.callLabels.includes(labels[0]!)) return { kind: 'call', target: clickable, anchor: clickable };
+    if (on.voice && path.startsWith('/direct/') && VOICE_CLIP_LABELS.includes(labels[0]!)) return { kind: 'voice', target: clickable, anchor: clickable };
   }
   const text = textOf(clickable);
   // "Confirm" means accept only in a follow-request row, beside its "Delete" button.
@@ -130,6 +134,7 @@ function startConfirmActions(ctx: FeatureContext): void {
     reposts: values[CONFIRM_ACTIONS.reposts] === true,
     calls: values[CONFIRM_ACTIONS.calls] === true,
     requests: values[CONFIRM_ACTIONS.requests] === true,
+    voice: values[CONFIRM_ACTIONS.voice] === true,
   };
 
   const host = doc.createElement('div');

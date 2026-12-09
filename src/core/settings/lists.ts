@@ -6,7 +6,10 @@
  */
 import { storage } from 'wxt/utils/storage';
 
-export type ListName = 'hiddenWords' | 'hiddenAccounts' | 'dmTemplates' | 'reelExempt';
+export type ListName = 'hiddenWords' | 'hiddenAccounts' | 'dmTemplates' | 'reelExempt' | 'ghostStoryAllow' | 'ghostChatAllow' | 'pinnedRecipients';
+
+/** Lists of usernames: a leading @ is dropped and anything that is not a username is refused. */
+export const ACCOUNT_LISTS: ReadonlySet<ListName> = new Set<ListName>(['hiddenAccounts', 'reelExempt', 'ghostStoryAllow', 'ghostChatAllow', 'pinnedRecipients']);
 
 export const LIST_LIMIT = 200;
 export const ITEM_MAX = 60;
@@ -38,7 +41,7 @@ export function normalizeList(name: ListName, items: readonly unknown[]): string
   for (const raw of items) {
     if (typeof raw !== 'string') continue;
     let item = raw.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
-    if (name === 'hiddenAccounts' || name === 'reelExempt') {
+    if (ACCOUNT_LISTS.has(name)) {
       item = item.replace(/^@/, '');
       if (!/^[a-z0-9._]{1,30}$/.test(item)) continue;
     }

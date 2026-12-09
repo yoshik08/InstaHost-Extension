@@ -1,5 +1,7 @@
 # InstaHost: five-part plan to release
 
+**Status 2026-12-09:** P1, P2 and P3 done; P4 done except the signed Firefox build (needs the owner's addons.mozilla.org account); P5 not started (needs a signed-in Instagram session). Details and counts in PROGRESS.md; results by layer in TESTING.md.
+
 Written 2026-12-08 so work can resume after a break. Do the parts in order. Each part says what to read first, what to do, and what "done" means. Update PROGRESS.md, FEATURES.md, TESTING.md and COMPATIBILITY.md as you go (CLAUDE.md).
 
 State when this was written: typecheck clean, 646 tests in 57 files passing, Chrome and Firefox packages build. Nothing is verified on live instagram.com. About 202 active inventory rows in FEATURES.md, about 120 implemented or partly implemented, about 80 not assessed. 120 rows were moved to "Dropped from the inventory" and must not be rebuilt without a reason.

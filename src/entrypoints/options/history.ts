@@ -12,6 +12,8 @@ import { analyze, clearSnapshots, countsKey, loadCounts, loadSnapshots, snapshot
 import { growthChart, growthTable } from '../../ui/growth-chart';
 import { clearUsage, loadUsage, usageKey, type UsageLog } from '../../features/reel-limits/usage';
 import { clearVisits, forgetVisit, loadVisits, visitsKey, type ProfileVisit } from '../../features/profile-tools/visits';
+import { clearNotifications, loadNotifications, normalizeNotifications, notificationsKey, searchNotifications, type NotificationRecord } from '../../features/notification-history/store';
+import { clearRequests, forgetRequest, loadRequests, normalizeRequests, requestsKey, type FollowRequest } from '../../features/follow-requests/log';
 import { h, uniqueId } from '../../ui/dom';
 import { createNotesCard } from './notes';
 import { createWatchlistCard } from './watchlist';
@@ -77,6 +79,19 @@ export function createHistorySection(): HistorySection {
   followers.element.insertBefore(growth, followers.items);
   const watchlist = createWatchlistCard();
   const notes = createNotesCard();
+  const requests = list('Follow requests you sent', 'Nothing yet. Turn on Follow requests log under Profiles to keep a list of the requests you send.', 'Clear requests');
+  const notifications = list('Notifications you saw', 'Nothing yet. Turn on Notification history under Profiles, then open Instagram’s Notifications.', 'Clear notifications');
+  const notificationSearchId = uniqueId('notification-search');
+  const notificationSearch = h('input', {
+    class: 'ih-input',
+    attrs: { id: notificationSearchId, type: 'search', placeholder: 'Search, for example “comment alex”', autocomplete: 'off', spellcheck: 'false' },
+  });
+  const notificationCount = h('p', { class: 'ih-muted', attrs: { 'aria-live': 'polite' } });
+  notifications.element.insertBefore(
+    h('div', { class: 'ih-list-field' }, h('label', { text: 'Search notifications', attrs: { for: notificationSearchId } }), notificationSearch, notificationCount),
+    notifications.none,
+  );
+  let notificationRecords: NotificationRecord[] = [];
   const downloads = list('Posts you downloaded', 'Nothing yet. Posts you save with the Downloads button appear here.', 'Clear download history');
 
   const element = h(
@@ -94,6 +109,8 @@ export function createHistorySection(): HistorySection {
     followers.element,
     watchlist.element,
     notes.element,
+    requests.element,
+    notifications.element,
     downloads.element,
     status,
   );
@@ -129,6 +146,12 @@ export function createHistorySection(): HistorySection {
   });
   followers.clear.addEventListener('click', () => {
     if (account) askToClear(followers, 'Yes, clear scans', () => clearSnapshots(account!));
+  });
+  notifications.clear.addEventListener('click', () => {
+    if (account) askToClear(notifications, 'Yes, clear notifications', () => clearNotifications(account!));
+  });
+  requests.clear.addEventListener('click', () => {
+    if (account) askToClear(requests, 'Yes, clear requests', () => clearRequests(account!));
   });
   downloads.clear.addEventListener('click', () => {
     if (account) askToClear(downloads, 'Yes, clear history', () => clearHistory(account!));
@@ -248,6 +271,71 @@ export function createHistorySection(): HistorySection {
     );
   };
 
+  const REQUEST_STATE: Record<FollowRequest['state'], string> = {
+    pending: 'pending',
+    accepted: 'accepted',
+    ended: 'no longer pending',
+  };
+  const renderRequests = (records: readonly FollowRequest[]) => {
+    requests.none.hidden = records.length > 0;
+    requests.clear.hidden = records.length === 0;
+    requests.items.replaceChildren(
+      ...records.slice(0, SHOWN).map((record) => {
+        const forget = h('button', {
+          class: 'ih-btn ih-btn-quiet-danger',
+          text: 'Forget',
+          attrs: { type: 'button', 'aria-label': `Forget the request to ${handle(record.username)}` },
+        });
+        forget.addEventListener('click', () => {
+          if (!account) return;
+          forgetRequest(account, record.username)
+            .then(() => (status.textContent = `${handle(record.username)} forgotten.`))
+            .catch(() => (status.textContent = "Couldn't forget it."));
+        });
+        const changed = record.changedAt && record.state !== 'pending' ? `, ${REQUEST_STATE[record.state]} ${relativeTime(record.changedAt)}` : ` · ${REQUEST_STATE[record.state]}`;
+        return h(
+          'li',
+          { class: 'ih-list-item' },
+          h(
+            'div',
+            { class: 'ih-list-text' },
+            h('a', {
+              class: 'ih-list-title',
+              text: handle(record.username),
+              attrs: { href: `https://www.instagram.com/${record.username}/`, target: '_blank', rel: 'noopener noreferrer' },
+            }),
+            h('span', { class: 'ih-list-detail', text: `Requested ${relativeTime(record.at)}${changed}` }),
+          ),
+          h('div', { class: 'ih-actions' }, forget),
+        );
+      }),
+    );
+  };
+
+  const renderNotifications = () => {
+    const all = notificationRecords;
+    const shown = searchNotifications(all, notificationSearch.value);
+    notifications.none.hidden = all.length > 0;
+    notifications.clear.hidden = all.length === 0;
+    notificationSearch.parentElement!.hidden = all.length === 0;
+    notificationCount.textContent = notificationSearch.value.trim() ? `${shown.length} of ${all.length} match.` : `${all.length} kept.`;
+    notifications.items.replaceChildren(
+      ...shown.slice(0, SHOWN).map((record) =>
+        h(
+          'li',
+          { class: 'ih-list-item' },
+          h(
+            'div',
+            { class: 'ih-list-text' },
+            h('span', { class: 'ih-list-title', text: record.text }),
+            h('span', { class: 'ih-list-detail', text: `${handle(record.username)} · seen ${relativeTime(record.at)}` }),
+          ),
+        ),
+      ),
+    );
+  };
+  notificationSearch.addEventListener('input', renderNotifications);
+
   const renderDownloads = (records: readonly DownloadRecord[]) => {
     downloads.none.hidden = records.length > 0;
     downloads.clear.hidden = records.length === 0;
@@ -285,12 +373,24 @@ export function createHistorySection(): HistorySection {
     void loadUsage(current).then((log) => account === current && renderReels(log));
     void renderFollowers(current);
     void loadHistory(current).then((records) => account === current && renderDownloads(records));
+    void loadRequests(current).then((records) => account === current && renderRequests(records));
+    void loadNotifications(current).then((records) => {
+      if (account !== current) return;
+      notificationRecords = records;
+      renderNotifications();
+    });
     unwatch.push(
       storage.watch<ProfileVisit[]>(visitsKey(current), (records) => account === current && renderVisits(records ?? [])),
       storage.watch<unknown>(snapshotsKey(current), () => void renderFollowers(current)),
       storage.watch<unknown>(countsKey(current), () => void renderFollowers(current)),
       storage.watch<UsageLog>(usageKey(current), () => void loadUsage(current).then((log) => account === current && renderReels(log))),
       storage.watch<DownloadRecord[]>(historyKey(current), (records) => account === current && renderDownloads(records ?? [])),
+      storage.watch<unknown>(requestsKey(current), (records) => account === current && renderRequests(normalizeRequests(records))),
+      storage.watch<unknown>(notificationsKey(current), (records) => {
+        if (account !== current) return;
+        notificationRecords = normalizeNotifications(records);
+        renderNotifications();
+      }),
     );
   };
 
@@ -311,6 +411,8 @@ export function createHistorySection(): HistorySection {
       followers.element.hidden = !has;
       watchlist.element.hidden = !has;
       notes.element.hidden = !has;
+      requests.element.hidden = !has;
+      notifications.element.hidden = !has;
       downloads.element.hidden = !has;
       const options = accounts.map((key) => h('option', { text: handle(directory.accounts[key]!.username), attrs: { value: key } }));
       const same = select.options.length === options.length && accounts.every((key, i) => select.options[i]?.value === key);

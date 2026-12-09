@@ -27,7 +27,7 @@ import {
   type JobError,
 } from '../../core/downloads/protocol';
 import { DownloadClient } from '../../core/downloads/client';
-import { findActionRow, findUnits, isReelsRoute, markRail, resolveMediaRef, unitForControl, type MediaUnit } from '../../instagram/media';
+import { applyRail, findActionRow, findUnits, isRailColumn, isReelsRoute, resolveMediaRef, unitForControl, type MediaUnit } from '../../instagram/media';
 import { extensionFor, MediaApi, MediaApiError, pageFetch, type ApiErrorCode, type MediaInfo } from '../../instagram/media-api';
 import { INJECTED_CONTROL_STYLES } from '../../ui/control-styles';
 import { createIcon } from '../../ui/icons';
@@ -271,19 +271,32 @@ function startDownloads(ctx: FeatureContext): void {
     audio.setAttribute('data-kind', 'audio');
     audio.querySelector('svg[data-icon="download"]')?.replaceWith(createIcon(doc, 'music'));
     setState(audio, 'idle', DOWNLOAD_MESSAGES.audioLabel);
+    audio.setAttribute('aria-haspopup', 'menu');
+    audio.setAttribute('aria-expanded', 'false');
     main.after(audio);
     const rail = main.getAttribute('data-rail');
     if (rail) audio.setAttribute('data-rail', rail);
   };
 
-  const ensureControl = (unit: MediaUnit) => {
-    if (!allowed(unit)) return;
+  /** Where a unit's button goes, read before any button is inserted (one layout per batch, not per post). */
+  const plan = (unit: MediaUnit) => {
     const existing = unit.element.querySelector<HTMLElement>(MAIN_SELECTOR);
+    if (existing) return { unit, existing, placement: null, column: false };
+    const placement = findActionRow(unit.element);
+    return { unit, existing: null, placement, column: placement ? isRailColumn(placement.row, win) : false };
+  };
+
+  const ensureControl = ({ unit, existing, placement, column }: ReturnType<typeof plan>) => {
     if (existing) {
       ensureAudio(unit, existing);
       return;
     }
-    const placement = findActionRow(unit.element);
+    // Checked again at insert time: nested units planned in the same batch share one button.
+    const placedMeanwhile = unit.element.querySelector<HTMLElement>(MAIN_SELECTOR) ?? placement?.row.querySelector<HTMLElement>(MAIN_SELECTOR) ?? null;
+    if (placedMeanwhile) {
+      ensureAudio(unit, placedMeanwhile);
+      return;
+    }
     let control: HTMLButtonElement;
     if (placement) {
       control = createControl(false);
@@ -292,7 +305,7 @@ function startDownloads(ctx: FeatureContext): void {
       while (after?.nextElementSibling?.matches('[data-instahost-control="copy-clean-link"]')) after = after.nextElementSibling;
       if (after) after.after(control);
       else placement.row.append(control);
-      markRail(control, placement.row, win);
+      applyRail(control, placement.row, column);
     } else if (unit.surface === 'post') {
       const bar = doc.createElement('div');
       bar.className = 'ih-control-bar';
@@ -328,7 +341,8 @@ function startDownloads(ctx: FeatureContext): void {
 
   const process = (roots: readonly Element[]) => {
     const includeReels = showInReels && isReelsRoute(win.location.pathname);
-    for (const unit of findUnits(roots, { includeReels })) ensureControl(unit);
+    const plans = findUnits(roots, { includeReels }).filter(allowed).map(plan);
+    for (const planned of plans) ensureControl(planned);
     for (const root of roots) ensureVoice(root);
   };
 
@@ -528,14 +542,12 @@ function startDownloads(ctx: FeatureContext): void {
         cancel(control);
         return;
       }
-      if (control.getAttribute('data-kind') === 'audio') {
-        void begin(control);
-        return;
-      }
+      const audio = control.getAttribute('data-kind') === 'audio';
       const alreadyOpen = menu.opener === control;
       menu.close(false);
       if (alreadyOpen) return;
-      menu.open(control, 'Save media', [
+      // The audio button offers the same two destinations (gallery.audio-download).
+      menu.open(control, audio ? 'Save audio' : 'Save media', [
         { id: 'local', label: 'Download locally' },
         { id: 'gallery', label: 'Save to Gallery', disabled: !account, detail: account ? undefined : 'Sign in first' },
       ], (choice) => {

@@ -272,3 +272,45 @@ describe('Reel dates', () => {
     expect(document.querySelector('[data-instahost-control="reel-date"]')).toBeNull();
   });
 });
+
+/** PLANS.md P2 item 2: the seek bar fix of 2026-12-08 (events stopped at the wrapper, not on the document). */
+describe('Seek bar with a real pointer event order', () => {
+  it('lets the range input see pointerdown first and never cancels it, so the browser can start a drag', () => {
+    timeline(video('V1'), 60, 10);
+    host.apply(state());
+    const input = seekInput('V1');
+    const order: string[] = [];
+    input.addEventListener('pointerdown', (event) => order.push(`input:${event.type}:${event.defaultPrevented}`));
+    const outside = document.querySelector<HTMLElement>('[data-test="video-V1"]')!;
+    outside.addEventListener('pointerdown', () => order.push('instagram:pointerdown'));
+    const down = new PointerEvent('pointerdown', { bubbles: true, cancelable: true });
+    input.dispatchEvent(down);
+    expect(order).toEqual(['input:pointerdown:false']);
+    expect(down.defaultPrevented).toBe(false);
+  });
+
+  it('follows the browser’s order (pointerdown, mousedown, input, pointerup, mouseup, click) and releases the drag on release outside', () => {
+    timeline(video('V1'), 60, 10);
+    host.apply(state());
+    const input = seekInput('V1');
+    const instagram = vi.fn();
+    const wrap = document.querySelector<HTMLElement>('[data-test="video-V1"]')!;
+    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) wrap.addEventListener(type, instagram);
+    input.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+    input.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    input.value = '40';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(video('V1').currentTime).toBe(40);
+    // Held: playback does not move the thumb.
+    video('V1').currentTime = 41;
+    video('V1').dispatchEvent(new Event('timeupdate'));
+    expect(input.value).toBe('40');
+    // Released over the page, not the bar: the drag ends and the thumb follows playback again.
+    document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    document.body.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    video('V1').dispatchEvent(new Event('timeupdate'));
+    expect(Number(input.value)).toBe(41);
+    input.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(instagram).not.toHaveBeenCalled();
+  });
+});

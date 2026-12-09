@@ -58,7 +58,8 @@ const page = (body) =>
 function fixtureFor(url) {
   const path = new URL(url).pathname;
   if (path === '/explore/') return page(explorePage().replaceAll('fixture.user', ACCOUNT));
-  if (path === '/someone/') return page(profilePage('someone'));
+  // Signed in as the audit's account, like every other page here.
+  if (path === '/someone/') return page(profilePage('someone').replaceAll('fixture.user', ACCOUNT));
   return page(
     feedPageAs(
       ACCOUNT,
@@ -755,6 +756,89 @@ async function audit(browserName, browser, base) {
   } else if (!reveal || reveal.outline === 'none') {
     report.push({ browser: browserName, surface: 'instagram-explore', severity: 'error', check: 'focus visible', element: 'explore note button', detail: reveal ? JSON.stringify(reveal) : 'not reachable with Tab' });
   } else await shot(instagram, 'instagram-explore-focus');
+
+
+  // ---------- PLANS.md P2 item 4: the controls and screens added in P1 (2026-12-09) ----------
+  const setFeature = async (id, on) => {
+    const sel = `#feature-${id} .ih-card-head .ih-switch`;
+    await dashboard.evaluate((s, v) => {
+      const el = document.querySelector(s);
+      if (el && (el.getAttribute('aria-checked') === 'true') !== v) el.click();
+    }, sel, on);
+    await dashboard.waitForFunction((s, v) => (document.querySelector(s)?.getAttribute('aria-checked') === 'true') === v, { timeout: 5000, polling: 100 }, sel, on).catch(() => undefined);
+  };
+  const missing = (surfaceName, check, element) => report.push({ browser: browserName, surface: surfaceName, severity: 'error', check, element, detail: 'never appeared' });
+
+  // Dashboard with every feature's options open: live previews and the new list editors.
+  await dashboard.setViewport({ width: 1280, height: 900 }).catch(() => undefined);
+  await dashboard.evaluate(() => {
+    for (const details of document.querySelectorAll('.ih-feature-card details.ih-options')) details.open = true;
+  });
+  const previews = await dashboard.evaluate(() => document.querySelectorAll('.ih-live-preview').length);
+  if (previews < 4) report.push({ browser: browserName, surface: 'dashboard-options-open', severity: 'error', check: 'live previews render', element: '.ih-live-preview', detail: `${previews} of 4` });
+  await surface(dashboard, 'dashboard-options-open', 'document', 0, true);
+  await dashboard.evaluate(() => {
+    for (const details of document.querySelectorAll('.ih-feature-card details.ih-options')) details.open = false;
+  });
+
+  // A chat with Ghost mode holding read receipts: "Hide this chat" and "Mark as read".
+  await setFeature('ghostMode', true);
+  await instagram.bringToFront().catch(() => undefined);
+  await instagram.goto('https://www.instagram.com/direct/t/111/');
+  const chatButtons = await instagram
+    .waitForFunction(() => document.querySelector('[data-instahost-control="hide-chat"]') && document.querySelector('[data-instahost-control="ghost-mark-read"]'), { timeout: 8000, polling: 100 })
+    .then(() => true)
+    .catch(() => false);
+  if (!chatButtons) missing('instagram-chat', 'chat buttons shown', '[data-instahost-control="hide-chat"], [data-instahost-control="ghost-mark-read"]');
+  else await surface(instagram, 'instagram-chat', 'instahost', 0, false);
+
+  // The inbox line for hidden chats.
+  await instagram.evaluate(() => document.querySelector('[data-instahost-control="hide-chat"]')?.click());
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  await instagram.goto('https://www.instagram.com/direct/inbox/');
+  await instagram.evaluate(() =>
+    document.querySelector('main').insertAdjacentHTML('beforeend', '<div role="list"><a href="/direct/t/111/"><span>friend</span></a><a href="/direct/t/222/"><span>other</span></a></div>'),
+  );
+  const inboxNote = await instagram
+    .waitForFunction(() => document.querySelector('[data-instahost-control="hidden-chats-note"] button'), { timeout: 8000, polling: 100 })
+    .then(() => true)
+    .catch(() => false);
+  if (!inboxNote) missing('instagram-inbox', 'hidden chats line shown', '[data-instahost-control="hidden-chats-note"]');
+  else await surface(instagram, 'instagram-inbox', 'instahost', 0, false);
+  await dashboard.evaluate((key) => (globalThis.browser ?? globalThis.chrome).storage.local.remove(key), `acct:${ACCOUNT}:hiddenChats`);
+  await setFeature('ghostMode', false);
+
+  // Find in lists over a followers dialog.
+  await instagram.goto('https://www.instagram.com/');
+  await instagram.evaluate(() => {
+    const rows = ['ava', 'ben', 'zoe.k', 'dan'].map((u) => `<div class="row" style="display:flex;gap:8px;padding:8px"><a href="/${u}/"><img alt="" src="data:," style="width:32px;height:32px"></a><a href="/${u}/">${u}</a></div>`).join('');
+    document.body.insertAdjacentHTML('beforeend', `<div role="dialog" aria-label="Followers" style="position:fixed;top:80px;left:300px;width:400px;background:#000;color:#fff;border:1px solid #333"><h1 style="font-size:16px">Followers</h1><div class="rows">${rows}</div></div>`);
+  });
+  const filterBox = await instagram
+    .waitForFunction(() => document.querySelector('[data-instahost-control="list-filter"] input'), { timeout: 8000, polling: 100 })
+    .then(() => true)
+    .catch(() => false);
+  if (!filterBox) missing('instagram-list-filter', 'search box shown', '[data-instahost-control="list-filter"]');
+  else {
+    await instagram.type('[data-instahost-control="list-filter"] input', 'zo');
+    await surface(instagram, 'instagram-list-filter', 'instahost', 0, false);
+  }
+
+  // The follow-request note on a profile whose request is no longer pending.
+  await dashboard.evaluate((key) => (globalThis.browser ?? globalThis.chrome).storage.local.set({ [key]: [{ username: 'someone', at: Date.now() - 86_400_000, state: 'pending' }] }), `acct:${ACCOUNT}:followRequests`);
+  await setFeature('followRequests', true);
+  await instagram.goto('https://www.instagram.com/someone/');
+  const followNote = await instagram
+    .waitForFunction(() => document.querySelector('[data-instahost-control="follow-request-note"] button'), { timeout: 8000, polling: 100 })
+    .then(() => true)
+    .catch(() => false);
+  if (!followNote) {
+    const header = await instagram.evaluate(() => [...document.querySelectorAll('header [role="button"], header button')].map((b) => b.textContent.trim()).join('|'));
+    report.push({ browser: browserName, surface: 'instagram-follow-note', severity: 'error', check: 'note shown', element: '[data-instahost-control="follow-request-note"]', detail: `header buttons: ${header}` });
+  } else await surface(instagram, 'instagram-follow-note', 'instahost', 0, false);
+  await setFeature('followRequests', false);
+  await dashboard.evaluate((key) => (globalThis.browser ?? globalThis.chrome).storage.local.remove(key), `acct:${ACCOUNT}:followRequests`);
+  await instagram.goto('https://www.instagram.com/');
 
   // App lock: the popup's unlock form and the cover on Instagram (a closed shadow root: screenshot only).
   await dashboard.setViewport({ width: 1280, height: 900 }).catch(() => undefined);

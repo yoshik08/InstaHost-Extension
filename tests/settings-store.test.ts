@@ -18,7 +18,7 @@ import {
   setSetting,
   watchState,
 } from '../src/core/settings/store';
-import { ALL_SETTINGS, CLEAN_FEED, CONFIRM_ACTIONS, COPY_CLEAN_LINK, DISTRACTIONS, GHOST_BUTTON, GHOST_MODE, SETTINGS_BY_ID, VIDEO_SPEED, VIDEO_CONTROLS, DOWNLOADS, PROFILE_TOOLS, SIMPLIFY, REEL_LIMITS, STORY_TOOLS, CONTENT_FILTERS, DM_TEMPLATES, INSTAGRAM_MENU, START_PAGE, DIRECT_LINKS, EXACT_DATES, FONT, WATCHLIST, PHOTO_VIEWER, FOLLOWER_ANALYSIS, REEL_AUTOSCROLL, CHAT_BACKGROUNDS } from '../src/features/catalog';
+import { ACCENT, ALL_SETTINGS, CHAT_TOOLS, FOLLOW_REQUESTS, LIST_FILTER, NOTIFICATION_HISTORY, CLEAN_FEED, CONFIRM_ACTIONS, COPY_CLEAN_LINK, DISTRACTIONS, GHOST_BUTTON, GHOST_MODE, SETTINGS_BY_ID, VIDEO_SPEED, VIDEO_CONTROLS, DOWNLOADS, PROFILE_TOOLS, SIMPLIFY, REEL_LIMITS, STORY_TOOLS, CONTENT_FILTERS, DM_TEMPLATES, INSTAGRAM_MENU, START_PAGE, DIRECT_LINKS, EXACT_DATES, FONT, WATCHLIST, PHOTO_VIEWER, FOLLOWER_ANALYSIS, REEL_AUTOSCROLL, CHAT_BACKGROUNDS } from '../src/features/catalog';
 
 beforeEach(() => {
   fakeBrowser.reset();
@@ -44,6 +44,12 @@ describe('settings store', () => {
       [GHOST_MODE.typing]: true,
       // Not saving recent searches is a separate choice, off by default.
       [GHOST_MODE.recentSearch]: false,
+      // Additions 2026-12-09: exceptions apply once lists have names; Mark as read and local marks are on, read-on-reply is opt-in.
+      [GHOST_MODE.exceptions]: true,
+      [GHOST_MODE.chatButton]: true,
+      [GHOST_MODE.readOnReply]: false,
+      [GHOST_MODE.localRead]: true,
+      [GHOST_MODE.dimWatched]: true,
       // The in-page ghost button is on by default, so ghost mode is one click away.
       [GHOST_BUTTON.enabled]: true,
       [INSTAGRAM_MENU.enabled]: true,
@@ -71,6 +77,8 @@ describe('settings store', () => {
       [CLEAN_FEED.threads]: false,
       [CLEAN_FEED.sensitive]: false,
       [CLEAN_FEED.lives]: false,
+      [CLEAN_FEED.suggestedReels]: true,
+      [CLEAN_FEED.aiPosts]: false,
       // Fewer distractions is opt-in; once on, counts and autoplay go, the tray and Explore only if chosen.
       [DISTRACTIONS.enabled]: false,
       [DISTRACTIONS.counts]: true,
@@ -79,6 +87,7 @@ describe('settings store', () => {
       [DISTRACTIONS.exploreGrid]: false,
       [DISTRACTIONS.homeFeed]: false,
       [DISTRACTIONS.highlights]: false,
+      [DISTRACTIONS.socialContext]: false,
       // Hidden words and accounts is on but does nothing until a list has entries.
       [CONTENT_FILTERS.enabled]: true,
       [CONTENT_FILTERS.words]: true,
@@ -97,6 +106,10 @@ describe('settings store', () => {
       [SIMPLIFY.messagesOnly]: false,
       [SIMPLIFY.messagesOnlySchedule]: 0,
       [SIMPLIFY.repostButton]: false,
+      [SIMPLIFY.navOrder]: 0,
+      [SIMPLIFY.saveButton]: false,
+      [SIMPLIFY.shareButton]: false,
+      [SIMPLIFY.lockReels]: false,
       [VIDEO_SPEED.enabled]: true,
       [VIDEO_SPEED.remember]: true,
       // Seek bar and picture in picture work out of the box; always-mute is opt-in.
@@ -106,6 +119,7 @@ describe('settings store', () => {
       [VIDEO_CONTROLS.alwaysMute]: false,
       [VIDEO_CONTROLS.reelDate]: false,
       [VIDEO_CONTROLS.reelMusic]: false,
+      [VIDEO_CONTROLS.keys]: true,
       [REEL_AUTOSCROLL.enabled]: false,
       [REEL_AUTOSCROLL.plays]: 1,
       [REEL_AUTOSCROLL.skipSponsored]: true,
@@ -125,6 +139,12 @@ describe('settings store', () => {
       [DOWNLOADS.voice]: true,
       [DOWNLOADS.naming]: 2,
       [DM_TEMPLATES.enabled]: true,
+      // Chat tools do nothing until a chat is hidden or a person pinned; folding and the Notes row are opt-in.
+      [CHAT_TOOLS.enabled]: true,
+      [CHAT_TOOLS.hiddenChats]: true,
+      [CHAT_TOOLS.pinned]: true,
+      [CHAT_TOOLS.foldReels]: false,
+      [CHAT_TOOLS.hideNotes]: false,
       [CHAT_BACKGROUNDS.enabled]: false,
       [CHAT_BACKGROUNDS.default]: 1,
       [STORY_TOOLS.enabled]: true,
@@ -132,6 +152,8 @@ describe('settings store', () => {
       [STORY_TOOLS.download]: true,
       [STORY_TOOLS.mentions]: true,
       [STORY_TOOLS.holdAtEnd]: false,
+      [STORY_TOOLS.advance]: false,
+      [STORY_TOOLS.archiveOwn]: false,
       // Profile tools work out of the box; visit history is opt-in.
       [PROFILE_TOOLS.enabled]: true,
       [PROFILE_TOOLS.menu]: true,
@@ -144,6 +166,12 @@ describe('settings store', () => {
       [PROFILE_TOOLS.notes]: true,
       // Follower analysis shows its button; nothing is read until the user scans.
       [FOLLOWER_ANALYSIS.enabled]: true,
+      [LIST_FILTER.enabled]: true,
+      // Notification history stores what Instagram shows, so it is opt-in.
+      [NOTIFICATION_HISTORY.enabled]: false,
+      // The follow requests log stores history, so it is opt-in.
+      [FOLLOW_REQUESTS.enabled]: false,
+      [FOLLOW_REQUESTS.warning]: true,
       [CONFIRM_ACTIONS.enabled]: false,
       [CONFIRM_ACTIONS.likes]: true,
       [CONFIRM_ACTIONS.storyLikes]: true,
@@ -153,6 +181,11 @@ describe('settings store', () => {
       [CONFIRM_ACTIONS.reposts]: true,
       [CONFIRM_ACTIONS.calls]: true,
       [CONFIRM_ACTIONS.requests]: false,
+      [CONFIRM_ACTIONS.voice]: false,
+      // Accent color is opt-in: violet once on, sidebar icons untouched.
+      [ACCENT.enabled]: false,
+      [ACCENT.color]: 1,
+      [ACCENT.icons]: false,
     });
   });
 

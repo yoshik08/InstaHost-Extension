@@ -19,7 +19,7 @@ import { DISTRACTIONS } from '../catalog';
 export const QUIET_ATTR = 'data-instahost-quiet';
 export const EXPLORE_NOTE = 'explore-note';
 
-export type QuietReason = 'count' | 'stories-tray' | 'explore' | 'highlights';
+export type QuietReason = 'count' | 'stories-tray' | 'explore' | 'highlights' | 'social';
 
 export function isCountText(text: string): boolean {
   const trimmed = text.trim();
@@ -36,6 +36,52 @@ export function countElement(text: Text): Element | null {
     if (node.querySelector(SELECT.countActionIcon)) return element;
   }
   return null;
+}
+
+function wholeText(element: Element): string {
+  return element.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+}
+
+/** Cheap pre-checks on one text node before the line is measured. */
+const SOCIAL_START = /^Followed by\b/i;
+const SOCIAL_END = /\b(liked|commented on|shared|reposted) this$/i;
+
+export function isSocialContextText(text: string): boolean {
+  return text.length > 0 && text.length <= SELECT.socialContextMaxLength && SELECT.socialContextPattern.test(text);
+}
+
+/**
+ * The element to hide for a social-context line ("Followed by alex and 3
+ * others"): the largest element up to three levels above the text whose whole
+ * text is the line, widened once more when its parent adds only pictures (the
+ * small avatars Instagram shows beside the line). Never a post, link to a
+ * post, or anything holding a video or a time.
+ */
+export function socialContextElement(text: Text): Element | null {
+  let element = text.parentElement;
+  if (!element || element.closest('[data-instahost]')) return null;
+  let found: Element | null = null;
+  for (let depth = 0; element && depth < 4; depth++, element = element.parentElement) {
+    if (element.matches(`${SELECTORS.postContainer}, main, body, header, [role="main"], [role="dialog"]`)) break;
+    if (element.querySelector('time, video, a[href*="/p/"], a[href*="/reel/"]')) break;
+    if (!isSocialContextText(wholeText(element))) {
+      if (found) break;
+      continue;
+    }
+    found = element;
+  }
+  if (!found) return null;
+  const parent = found.parentElement;
+  if (
+    parent &&
+    !parent.matches(`${SELECTORS.postContainer}, main, body, header, [role="main"], [role="dialog"]`) &&
+    wholeText(parent) === wholeText(found) &&
+    parent.querySelector('img') &&
+    !parent.querySelector('time, video, button, [role="button"]')
+  ) {
+    return parent;
+  }
+  return found;
 }
 
 /** The "1,234 likes" or "Liked by x and others" line a liked_by link belongs to. */
@@ -126,6 +172,7 @@ function startDistractions(ctx: FeatureContext): void {
     exploreGrid: values[DISTRACTIONS.exploreGrid] === true,
     homeFeed: values[DISTRACTIONS.homeFeed] === true,
     highlights: values[DISTRACTIONS.highlights] === true,
+    social: values[DISTRACTIONS.socialContext] === true,
   };
 
   const hide = (element: Element, reason: QuietReason) => {
@@ -147,6 +194,17 @@ function startDistractions(ctx: FeatureContext): void {
       if (!isCountText(node.textContent ?? '')) continue;
       const element = countElement(node as Text);
       if (element) hide(element, 'count');
+    }
+  };
+
+  // Social context: lines naming people you know, only in added subtrees.
+  const hideSocialContext = (root: Element) => {
+    const walker = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent?.trim() ?? '';
+      if (!SOCIAL_START.test(text) && !SOCIAL_END.test(text)) continue;
+      const element = socialContextElement(node as Text);
+      if (element) hide(element, 'social');
     }
   };
 
@@ -214,6 +272,7 @@ function startDistractions(ctx: FeatureContext): void {
 
   const process = (roots: readonly Element[]) => {
     if (on.counts) for (const root of roots) hideCounts(root);
+    if (on.social) for (const root of roots) hideSocialContext(root);
     if (on.storiesTray && isHome() && roots.some((root) => root.matches(SELECT.storyItem) || root.querySelector(SELECT.storyItem))) {
       hideTray();
     }

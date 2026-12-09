@@ -15,7 +15,7 @@ import { CLEAN_FEED } from '../catalog';
 
 export const HIDDEN_ATTR = 'data-instahost-hidden';
 
-export type HiddenReason = 'sponsored' | 'suggested-post' | 'suggested-accounts' | 'meta-ai' | 'threads' | 'live';
+export type HiddenReason = 'sponsored' | 'suggested-post' | 'suggested-reels' | 'ai' | 'suggested-accounts' | 'meta-ai' | 'threads' | 'live';
 
 /** Texts at the top of a post, where Instagram prints "Sponsored" or "Suggested for you". */
 export function headerTexts(article: Element, limit = SELECT.headerTextNodes): string[] {
@@ -46,6 +46,16 @@ export function suggestionsBlock(heading: Element): Element | null {
   return null;
 }
 
+/** The block a "Suggested reels" heading belongs to: the nearest ancestor holding at least two reel links and no post. */
+export function reelsBlock(heading: Element): Element | null {
+  let node = heading.parentElement;
+  for (let depth = 0; node && depth < SELECT.blockMaxDepth; depth++, node = node.parentElement) {
+    if (node.matches('main, body, [role="main"]') || node.querySelector(SELECTORS.postContainer)) return null;
+    if (node.querySelectorAll('a[href*="/reel/"], a[href*="/reels/"]').length >= 2) return node;
+  }
+  return null;
+}
+
 function startCleanFeed(ctx: FeatureContext): void {
   const { doc, scope, values, dom } = ctx;
   const on = {
@@ -56,6 +66,8 @@ function startCleanFeed(ctx: FeatureContext): void {
     threads: values[CLEAN_FEED.threads] === true,
     sensitive: values[CLEAN_FEED.sensitive] === true,
     lives: values[CLEAN_FEED.lives] === true,
+    suggestedReels: values[CLEAN_FEED.suggestedReels] === true,
+    ai: values[CLEAN_FEED.aiPosts] === true,
   };
   /** Covers already opened, so a user who covers a post again is not overridden. */
   const opened = new WeakSet<Element>();
@@ -72,6 +84,8 @@ function startCleanFeed(ctx: FeatureContext): void {
     const texts = headerTexts(article);
     if (on.sponsored && textIn(texts, SELECT.sponsoredLabels)) hide(article, 'sponsored');
     else if (on.suggestedPosts && textIn(texts, SELECT.suggestedPostLabels)) hide(article, 'suggested-post');
+    else if (on.suggestedReels && textIn(texts, SELECT.suggestedReelLabels)) hide(article, 'suggested-reels');
+    else if (on.ai && textIn(texts, SELECT.aiLabels)) hide(article, 'ai');
     else if (article.hasAttribute(HIDDEN_ATTR)) article.removeAttribute(HIDDEN_ATTR); // recycled for a normal post
   };
 
@@ -102,7 +116,19 @@ function startCleanFeed(ctx: FeatureContext): void {
       const owner = root.closest(SELECTORS.postContainer);
       if (owner) posts.add(owner);
       for (const post of Array.from(root.querySelectorAll(SELECTORS.postContainer))) posts.add(post);
-      if (on.sponsored || on.suggestedPosts) for (const post of posts) checkPost(post);
+      if (on.sponsored || on.suggestedPosts || on.suggestedReels || on.ai) for (const post of posts) checkPost(post);
+
+      if (on.suggestedReels) {
+        // A row of suggested reels outside any post: the block under its heading that holds reel links.
+        const walker = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (!(SELECT.suggestedReelLabels as readonly string[]).includes(node.textContent?.trim() ?? '')) continue;
+          const heading = node.parentElement;
+          if (!heading || heading.closest(`${SELECTORS.postContainer}, [data-instahost]`)) continue;
+          const block = reelsBlock(heading);
+          if (block) hide(block, 'suggested-reels');
+        }
+      }
 
       if (on.suggestedAccounts) {
         const walker = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);

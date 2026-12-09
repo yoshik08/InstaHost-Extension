@@ -8,7 +8,8 @@ import {
   findActionRow,
   findUnits,
   isReelsRoute,
-  markRail,
+  applyRail,
+  isRailColumn,
   resolveMediaRef,
   unitForControl,
   type MediaUnit,
@@ -94,14 +95,20 @@ function startCopyCleanLink(ctx: FeatureContext): void {
 
   const allowed = (unit: MediaUnit) => (unit.surface === 'post' ? showInPosts : showInReels);
 
-  const ensureControl = (unit: MediaUnit) => {
-    if (!allowed(unit) || unit.element.querySelector(CONTROL_SELECTOR)) return;
+  /** Where a unit's button goes, read before any button is inserted (one layout per batch, not per post). */
+  const plan = (unit: MediaUnit) => {
     const placement = findActionRow(unit.element);
+    return { unit, placement, column: placement ? isRailColumn(placement.row, win) : false };
+  };
+
+  const ensureControl = ({ unit, placement, column }: ReturnType<typeof plan>) => {
+    // Checked again at insert time: nested units planned in the same batch share one button.
+    if (unit.element.querySelector(CONTROL_SELECTOR) || placement?.row.querySelector(CONTROL_SELECTOR)) return;
     if (placement) {
       const control = createControl(doc);
       if (placement.after) placement.after.after(control);
       else placement.row.append(control);
-      markRail(control, placement.row, win);
+      applyRail(control, placement.row, column);
       return;
     }
     if (unit.surface === 'post') {
@@ -116,7 +123,9 @@ function startCopyCleanLink(ctx: FeatureContext): void {
 
   const process = (roots: readonly Element[]) => {
     const includeReels = showInReels && isReelsRoute(win.location.pathname);
-    for (const unit of findUnits(roots, { includeReels })) ensureControl(unit);
+    const wanted = findUnits(roots, { includeReels }).filter((unit) => allowed(unit) && !unit.element.querySelector(CONTROL_SELECTOR));
+    const plans = wanted.map(plan);
+    for (const planned of plans) ensureControl(planned);
   };
 
   const copyFor = async (control: Element) => {

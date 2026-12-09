@@ -1,6 +1,11 @@
 # InstaHost progress
 
-## Last verified state (2026-12-07, version 0.1.0, on top of `516591a`)
+## Last verified state (2026-12-09, version 0.1.0, on top of `76cee4f`)
+
+- PLANS.md **P4 done as far as possible without the owner's accounts** (2026-12-09): the store zips, unpacked into new folders and installed in clean profiles, pass the full smoke (Chrome 96 of 96, Firefox 93 of 93 plus 1 not verifiable); PRD checks 1 to 8 recorded per browser in TESTING.md; permissions reviewed (no change); PRIVACY.md, CHANGELOG.md, `docs/store/listing.md` and six store screenshots written. Blocked: the signed Firefox build (needs the owner's addons.mozilla.org account) and everything live (P5).
+- PLANS.md **P1, P2 and P3 done** (2026-12-09): typecheck clean, 757 tests in 65 files pass, both packages build, `web-ext lint` 0 errors (1 known warning). Smoke in headless Chrome 156.0.8078.48: 100 of 100; Firefox 161.0.1: 97 of 97 plus 1 not verifiable (latest run, after four more steps for fixture-only features). UI audit: 0 errors in both. Perf: nodes and listeners flat from 20 to 80 rounds. Nothing new is verified on live Instagram.
+
+Earlier state (2026-12-07 and 2026-12-08):
 
 - Type check: pass
 - Unit and fixture tests: 616/616 pass in 54 files (2026-12-08). Packages built; `web-ext lint` 0 errors (1 known warning). Smoke: Chrome 81/81, Firefox 78/78 + 1 not verifiable, with steps for every feature, Reel limits included. The new steps caught and fixed two real bugs: a stylesheet-order bug in Story tools and a hidden dialog layer in Follower analysis; UI audit 0 issues, after fixing a narrow-dashboard overflow caused by a long URL in a description.
@@ -17,6 +22,24 @@
 Details are in [TESTING.md](TESTING.md). Nothing has been verified on live instagram.com yet.
 
 ## Completed
+
+- **Selector health for P5 (2026-12-09).** The Troubleshooting report now counts, per Instagram tab, how many elements match each selector and label InstaHost relies on (numbers only). Running it on live pages is the fastest way to find which modeled selector is wrong without sharing account data (TESTING.md "Outstanding live checks", item 8).
+- **Review of the day's code (2026-12-09), after P4.** Four bugs fixed, each with a regression test, then the full set re-run (756 tests, smoke Chrome 96 of 96 and Firefox 93 of 93 plus 1 not verifiable, UI audit 0 errors, lint 0 errors):
+  - the other person in a chat could be read from the inbox column, its Notes or your own account, so a Ghost mode exception or a hidden chat's Share-list entry could name the wrong person (`threadPeer` now skips lists and your own account);
+  - the Share list took a person's name for their username when the name was written in lower case (every username-like text in a row is now matched);
+  - Notification history stored one notification twice when its Follow button changed to Following (buttons and ages are left out of the text);
+  - "Keep my stories in the Gallery" asked Instagram for each own story even with Downloads off, when the save would be refused; and the Reels scroll lock also stopped scrolling in panels such as comments (a panel that scrolls on its own and holds no video keeps its wheel).
+- **P2, tests that prove the features work (2026-12-09).** The 2026-12-08 gaps got tests (auto-scroll scroller path, seek bar pointer order, rail marking, Save to Gallery redirects, types and ranges), each confirmed by putting the old behavior back. 13 browser smoke steps were added (12 P1 features and options, plus Chat backgrounds, Reels auto-scroll with a real recorded clip, and the song pill), and 5 UI audit surfaces. `npm run perf` ran with 29 features on at 20 and 80 rounds. Fixture, smoke and live results are in separate tables in TESTING.md ("Results by layer, 2026-12-09").
+- **P3, fixes from P2 (2026-12-09).** Triage:
+  - Code bugs, fixed with a regression test each: Save to Gallery refused audio files, so the new audio-to-Gallery option would have failed (`src/core/gallery/save-media.ts`); the Follow requests log counted Instagram's Message button as "Following" (`FOLLOW_STATE`); Downloads and Copy clean link forced one layout per post while placing buttons (now read first, insert after; worst round 215–273 ms → 127–137 ms with defaults in the same run).
+  - Wrong fixtures or harness, fixed: the dashboard palette smoke check (pre-AMOLED colors), the Save to Gallery smoke check (old file name and `redirect: 'error'`), the UI audit's profile page (wrong signed-in account), three new smoke steps (timing, viewport, isolated-world overrides).
+  - Flaky tests: none found. Performance timings are noisy on a loaded machine and are recorded as such.
+  - Parked for P5 (modeled, may be wrong live): see "Parked for the live look" below.
+- **P1, code for everything left over (2026-12-09).** Counts from FEATURES.md's inventory after this work: 193 active rows; 164 implemented, partly implemented, browser equivalents or classified with a reason; 29 "not assessed, needs a live look" (PLANS.md 1b allows this for unknown markup; listed in TESTING.md "Outstanding live checks"); 131 rows under "Dropped" (11 added today with reasons: `nav.home-shortcut`, `stories.backgrounds`, `live.anonymous`, `dm.unsent-indicator`, `dm.notifications-per-chat`, `dm.active-status-dot`, `dm.hide-friends-map`, `dm.read-notification`, `profile.local-spoofs`, `ui.context-actions`, `feed.reels-in-place`).
+  - 1b: Clean feed "Hide suggested reels" and "Hide posts marked as AI"; Fewer distractions "Hide who you know"; Simplify "Sidebar order"; Video controls keyboard shortcuts (K, M, J, L); Confirm voice messages; new feature Accent color (with sidebar icon tint); dashboard live previews (Accent color, font, dates, chat backgrounds); the reel audio button now offers Save to Gallery. Rows classified: `dl.hd` (largest version; DASH tracks not combined), `filter.suggested-cards` (covered), the rest "needs a live look".
+  - 1c: Ghost mode keeps held-back signals and sends one on request ("Mark as seen" in Story tools, "Mark as read" in chats, "Mark a chat read when I reply"), exceptions per account ("Let chosen people see me"), local seen and read marks; Story tools "Move on after a like or reply" and "Keep my stories in the Gallery"; new features Chat tools (hidden chats, pinned people, folded reels, Notes row), Find in lists, Follow requests log (with the no-longer-pending note), Notification history (searchable in Your history); Simplify "Hide the Save button", "Hide the Share button", "Lock scrolling in Reels"; browser keyboard shortcuts (Alt+Shift+P pause, Alt+Shift+G Ghost mode, Open settings).
+  - New tests: `tests/cheap-extensions.test.ts`, `tests/live-previews.test.ts`, `tests/ghost-extras.test.ts`, `tests/larger-features.test.ts`, `tests/archive-and-notifications.test.ts` (74 tests), plus updates to `tests/downloads.test.ts` and `tests/settings-store.test.ts`.
+  - Design notes: ARCHITECTURE.md "P1 additions". Limits: COMPATIBILITY.md (Ghost mode, Downloads, Chat tools, Find in lists, Follow requests log, Notification history, Accent color, Keyboard shortcuts, Languages, Not offered).
 
 - **Stray numbers, third attempt (2026-12-08):** the repost count and Share's count are now also found by position (`countByPosition`, `src/instagram/media.ts`), under or beside the button and before the next action icon, so the fix no longer depends on how Instagram nests the markup. Used when the document-order walk finds nothing. Fixture-tested with mocked layout (`tests/count-position.test.ts`, 656 tests pass); still unconfirmed on live Instagram, and no real markup was captured (no browser tool was available).
 - **Live feedback round (2026-12-08, first real Chrome test of the new build):**
@@ -145,6 +168,14 @@ Several implemented rows are partial. None is verified on live Instagram.
     - OLED dark no longer re-evaluates (which briefly drops its colors) on every inline style change Instagram makes.
   - **Next:** the user re-checks. If it persists, capture the rail's geometry with the console snippet given in the session (no account data) and fix `measure.ts` and the fixtures from it.
 
+## Parked for the live look (P5)
+
+Modeled on 2026-12-09 and not checked against instagram.com. Each lives in `src/instagram/selectors.ts` or `src/instagram/signals.ts`:
+- Ghost mode: whether the mark-read and story-seen requests carry the thread id and media id that "Mark as read" and "Mark as seen" match on; whether a story view is sent when it is opened or when you move on.
+- Labels: "Suggested reels" and "Reels for you", "AI info", "Followed by …" and "… liked this", "Voice Clip", "Requested" and "Following", the "Notifications" panel heading, the Share dialog's heading and rows, "Your note".
+- Layout: whether the sidebar's entry list and the Share list are flex or grid containers (Sidebar order and pinned people need that), and Instagram's `--ig-*` button and link color variables (Accent color).
+- The 29 rows marked "not assessed, needs a live look" in FEATURES.md.
+
 ## Blockers
 
 - No authenticated Instagram session in this environment, so every live check is pending. Selectors, labels and request names are modeled, not captured.
@@ -153,7 +184,7 @@ Several implemented rows are partial. None is verified on live Instagram.
 
 ## Next actionable tasks, in order
 
-**The five-part plan is in [PLANS.md](PLANS.md): P1 code for everything left, P2 tests, P3 fixes from P2, P4 full pre-store testing, P5 live Instagram testing. Start at P1.**
+**The five-part plan is in [PLANS.md](PLANS.md). P1 to P4 are done as far as this environment allows (2026-12-09). Next: P5, testing on live Instagram, which needs the owner: a signed-in account in Chrome and Firefox (two accounts for Ghost mode and PRD check 4). Start with TESTING.md "Outstanding live checks" and "Parked for the live look" below. Separately, the owner can sign the Firefox build on addons.mozilla.org (unlisted) to close the restart-persistence check.**
 
 Fixes made 2026-12-08 from the owner's screenshots, fixture-tested only, awaiting a live look (details in PLANS.md, P1 section 1a): repost count left behind, download buttons placed between Share and its count, auto-scroll jumping above the reels, seek bar ignoring the mouse, Save to Gallery errors, uneven rail spacing. 646 tests pass, typecheck clean. The Share-count and repost-count fixes have tests; the auto-scroll scroller path, seek-bar pointer order and rail spacing do not yet.
 

@@ -1,5 +1,6 @@
 import { defineConfig } from 'wxt';
 import { MEDIA_HOST_PERMISSIONS } from './src/core/downloads/protocol';
+import { COMMAND_MANIFEST } from './src/core/commands';
 
 const INSTAGRAM_ORIGIN = 'https://www.instagram.com/*';
 
@@ -19,6 +20,8 @@ export default defineConfig({
     action: {
       default_title: 'InstaHost',
     },
+    // Keyboard shortcuts, changeable in the browser's extension shortcut settings (src/core/shortcuts.ts).
+    commands: COMMAND_MANIFEST,
     ...(browser === 'firefox'
       ? {
           browser_specific_settings: {
