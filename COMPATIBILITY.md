@@ -196,7 +196,8 @@ App lock (`privacy.app-lock`): **browser equivalent**.
   - The tab's title and icon, which still show what Instagram sets.
   - Instagram's own notifications, if you allowed them in the browser.
 - **Forgotten passcode:** there is no recovery. Remove InstaHost's data, or reinstall it, to clear the lock; that also clears InstaHost's settings.
-- **Why no passcode field on Instagram:** keys typed into instagram.com can be read by the page's scripts. Unlocking therefore happens in InstaHost's popup.
+- **Where the passcode is typed:** keys typed into instagram.com can be read by the page's scripts, so the form on the Instagram lock screen is not part of Instagram's page. It is InstaHost's own page (`unlock.html`) in a frame inside a closed shadow root; Instagram's scripts cannot read a cross-origin frame. The popup, dashboard and Gallery unlock too.
+- **Side effect of that frame:** `unlock.html` is web-accessible on www.instagram.com, so a script there could detect that InstaHost is installed by trying to load it. It learns nothing else: the page holds only the form.
 - **Auto-lock** counts time since unlocking, not inactivity. The browser's `idle` API would need an extra permission.
 
 ### Gallery

@@ -1,0 +1,24 @@
+/* Framed on instagram.com's lock cover: the cover draws the page, this frame only the form. */
+html,
+body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+.ih-lock-gate {
+  width: auto;
+  margin: 0;
+  padding: var(--ih-space-1);
+  border: 0;
+  background: transparent;
+}
+/* The cover already says "Instagram is locked"; keep the heading for screen readers only. */
+.ih-lock-gate h1,
+.ih-lock-gate > p.ih-muted {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

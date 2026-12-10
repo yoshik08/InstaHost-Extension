@@ -259,6 +259,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Implementation: implemented (`src/features/ghost-mode/`, `src/entrypoints/ghost.content.ts`, `src/instagram/signals.ts`, popup quick switch and status)
 - Verification:
   - Fixture-tested: `tests/ghost-shim.test.ts`, `tests/ghost-mode.test.ts`, `tests/feature-host.test.ts` (idle hook), `tests/search.test.ts`. The tests cover recognition, holding, dropping, the fail-open limit, every transport, error resilience, account changes, the kill switch and unloading. Three mutation checks are listed in TESTING.md.
+  - Live, Chrome (2026-12-10): the owner reported that Ghost mode works as seen from another account. Not itemized per signal; Firefox live is not checked (TESTING.md, "Live").
   - Browser smoke-tested (`npm run smoke`, 2026-12-07) in Chrome 156.0.8078.48 and Firefox 161.0.1, observed at the network layer of the synthetic page:
     - with ghost mode off, the story view, read receipt and typing frame were sent;
     - after a keyboard switch in the popup, none reached the network, Instagram's page got 200s, and an unrelated GraphQL request still went out;
@@ -812,17 +813,17 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Behavior:
   - **Turning it on:** in the dashboard's App lock section, enter a passcode twice (at least 4 characters) and choose when it locks again: after 5, 15 (default), 60 or 240 minutes, or only on browser start and Lock now. The browser stays unlocked until then.
   - **When it applies:**
-    - On every Instagram tab, a separate content script at `document_start` hides the body (`visibility: hidden`, so nothing can be seen, clicked or focused) and pauses media. A cover in a closed shadow root says how to unlock.
+    - On every Instagram tab, a separate content script at `document_start` hides the body (`visibility: hidden`, so nothing can be seen, clicked or focused) and pauses media. A cover in a closed shadow root holds the passcode form: InstaHost's own page `unlock.html`, framed on the cover (2026-12-10, owner's request). Without the frame (no extension URL), the cover says to unlock from the toolbar button.
     - On InstaHost's pages, the content is hidden and inert and an unlock form takes its place.
     - The Gallery also forgets the keys of its unlocked collections.
-  - **Unlocking:** only on InstaHost's own pages (the popup, dashboard or Gallery). Nothing is typed into instagram.com, whose scripts can read keystrokes there. A wrong passcode is refused.
+  - **Unlocking:** on the Instagram lock screen itself, or in the popup, dashboard or Gallery. The passcode is always typed into an InstaHost page: on Instagram that page is a cross-origin frame inside a closed shadow root, so Instagram's scripts can read neither its keystrokes nor its content. A wrong passcode is refused.
   - **Locking:** on every browser start (`runtime.onStartup` in the background), from "Lock now" in the dashboard or "Lock Instagram now" in the popup, and when the chosen time since unlocking has passed. That last check is a timer in each page, so no `alarms` or `idle` permission is needed.
   - **Storage:** no passcode is stored, only a PBKDF2-SHA-256 salt (310,000 iterations) and a sealed check value it opens (the Gallery's crypto), plus the unlock time.
   - **Changing it:** change the passcode (with the current one) or turn the lock off (with the passcode). Every page follows the change live.
   - **No flash, no trap:** Instagram tabs stay hidden, without the cover, until the first storage read says whether a lock is set. If that read never answers, the page is shown after 1.5 s, so a broken lock cannot make Instagram unusable.
   - It works independently of the feature host and the global kill switch. While locked, the popup and dashboard cannot pause InstaHost, because they are locked too.
 - Options: none in the settings store; `appLock` and `appLockState` in `storage.local`.
-- Implementation: implemented (`src/core/app-lock.ts`, `src/features/app-lock-page.ts`, `src/entrypoints/lock.content.ts`, `src/ui/lock-gate.ts`, `src/entrypoints/options/app-lock.ts`; the background locks on startup)
+- Implementation: implemented (`src/core/app-lock.ts`, `src/features/app-lock-page.ts`, `src/entrypoints/lock.content.ts`, `src/entrypoints/unlock/` (the framed form, web-accessible on www.instagram.com only), `src/ui/lock-gate.ts`, `src/entrypoints/options/app-lock.ts`; the background locks on startup)
 - Verification:
   - Fixture-tested: `tests/app-lock.test.ts` (10): the lock rules, including auto-lock and a clock set back; settings validation; no passcode stored; turning on, Lock now, unlock and turn off with the right passcode only; watchers notified at once, on change and when time runs out; the Instagram page held without a cover; the closed cover, paused media and full restoration; the extension-page gate hidden until known, the wrong passcode refused, the right one opening it, and relocking; the dashboard section from on to off, including a passcode change taking effect.
   - Browser smoke-tested 2026-12-08 in Chrome 156 and Firefox 161:
@@ -831,10 +832,12 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
     - the popup showed only the unlock form, refused a wrong passcode, and the right one revealed Instagram;
     - turned off with the passcode.
   - UI audit: the locked popup, 0 issues in both browsers, plus a screenshot of the Instagram cover.
+  - 2026-12-10, unlock on the page: `tests/app-lock.test.ts` (+2: the cover frames the given unlock page with a name and holds no input of its own; without a URL it keeps the toolbar text). Smoke, Chrome 156: after Lock now, Instagram's scripts see a closed host with no frame or password input; in the framed form a wrong passcode keeps the page locked and the right one unlocks it. Firefox 161: not verifiable in the harness (WebDriver BiDi does not list moz-extension frames inside a web page); the UI audit screenshot shows the framed form rendered in both browsers.
   - Live Chrome: pending. Live Firefox: pending.
 - Remaining manual checks:
   - With the lock on, quit and restart the browser, and confirm that Instagram opens locked (`onStartup` is not covered by the smoke test, whose restart runs with the lock off).
   - Confirm that the tab's title still shows Instagram's page title (it is not hidden).
+  - Unlock from the form on the Instagram lock screen, in Chrome and in Firefox (Firefox's form cannot be driven by the smoke harness); check that the caret lands in the passcode box and that a wrong passcode shows the message without being cut off.
 - Known limitations: see [COMPATIBILITY.md](COMPATIBILITY.md#app-lock).
 
 ### gallery.local: Gallery

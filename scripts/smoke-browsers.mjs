@@ -76,7 +76,8 @@ async function serveFixture(page) {
     } else if (request.url().startsWith('https://scontent.cdninstagram.com/')) {
       // Synthetic "CDN" pictures: a 1080×1080 drawing, never fetched from Instagram.
       void request.respond({ status: 200, contentType: 'image/svg+xml', body: SYNTHETIC_PICTURE });
-    } else if (request.url().startsWith('data:')) {
+    } else if (/^(data:|chrome-extension:|moz-extension:)/.test(request.url())) {
+      // Local: data URLs and InstaHost's own files (the App lock's framed unlock page and its scripts).
       void request.continue();
     } else {
       void request.abort();
@@ -1565,6 +1566,7 @@ async function exercise(browserName, browser, base, { restart }) {
 
   step = 'app lock';
   const lockResult = {};
+  const inPage = {};
   try {
     await dashboard.evaluate(() => document.querySelector('#app-lock').scrollIntoView());
     await dashboard.waitForFunction(() => document.querySelector('#app-lock h3')?.textContent === 'Off', { timeout: 5000, polling: 100 });
@@ -1624,6 +1626,74 @@ async function exercise(browserName, browser, base, { restart }) {
       .catch(() => false);
     await lockPopup.close();
     await dashboard.waitForFunction(() => !document.querySelector('#app').hidden, { timeout: 5000, polling: 100 });
+    // Unlock on the Instagram page itself: the passcode form is InstaHost's unlock.html, framed on the closed cover.
+    try {
+      const relockPopup = await browser.newPage();
+      collectErrors(relockPopup, errors);
+      await openExtensionPage(relockPopup, `${base}/popup.html`, KILL_SWITCH);
+      await relockPopup.waitForFunction(() => [...document.querySelectorAll('.ih-popup-footer button')].some((b) => b.textContent === 'Lock Instagram now' && !b.hidden), { timeout: 5000, polling: 100 });
+      await relockPopup.evaluate(() => [...document.querySelectorAll('.ih-popup-footer button')].find((b) => b.textContent === 'Lock Instagram now').click());
+      await relockPopup.close();
+      await instagram.waitForFunction(() => document.documentElement.hasAttribute('data-instahost-locked'), { timeout: 5000, polling: 100 });
+      // Instagram's own scripts see a closed host: no shadow root, no frame, no input.
+      inPage.pageCannotReach = await instagram.evaluate(() => {
+        const host = document.querySelector('[data-instahost="app-lock"]');
+        return Boolean(host) && host.shadowRoot === null && !document.querySelector('iframe[src*="unlock.html"]') && !document.querySelector('input[type="password"]');
+      });
+      const deadline = Date.now() + 10000;
+      let frame = null;
+      while (!frame && Date.now() < deadline) {
+        frame = instagram.frames().find((f) => f.url().includes('/unlock.html')) ?? null;
+        if (!frame) await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      inPage.frame = frame ? 'found' : 'missing';
+      if (frame) {
+        inPage.frameState = await frame
+          .evaluate(() => ({
+            ready: document.readyState,
+            gate: Boolean(document.querySelector('.ih-lock-gate')),
+            hidden: document.querySelector('.ih-lock-gate')?.hidden ?? null,
+          }))
+          .catch((error) => String(error).slice(0, 120));
+        await frame.waitForFunction(() => document.querySelector('.ih-lock-gate') && !document.querySelector('.ih-lock-gate').hidden, { timeout: 5000, polling: 100 });
+        const submitCode = (code) =>
+          frame.evaluate((value) => {
+            const form = document.querySelector('.ih-lock-gate');
+            form.querySelector('input').value = value;
+            form.requestSubmit();
+          }, code);
+        await submitCode('wrong-1357');
+        inPage.wrongRefused = await frame
+          .waitForFunction(() => document.querySelector('.ih-lock-gate [role="status"]').textContent === 'That passcode is not right.', { timeout: 10000, polling: 100 })
+          .then(() => true)
+          .catch(() => false);
+        inPage.stillLocked = await instagram.evaluate(() => document.documentElement.hasAttribute('data-instahost-locked'));
+        await submitCode('smoke-2468');
+        inPage.unlocked = await instagram
+          .waitForFunction(() => !document.documentElement.hasAttribute('data-instahost-locked') && !document.querySelector('[data-instahost="app-lock"]') && getComputedStyle(document.body).visibility === 'visible', { timeout: 10000, polling: 100 })
+          .then(() => true)
+          .catch(() => false);
+      }
+    } catch (error) {
+      inPage.error = String(error).slice(0, 160);
+    }
+    // If the page path failed, unlock from the popup so the rest of the run is not left behind the cover.
+    if (inPage.unlocked !== true) {
+      const rescue = await browser.newPage();
+      await openExtensionPage(rescue, `${base}/popup.html`, '.ih-lock-gate').catch(() => {});
+      await rescue
+        .evaluate(() => {
+          const form = document.querySelector('.ih-lock-gate');
+          if (form && !form.hidden) {
+            form.querySelector('input').value = 'smoke-2468';
+            form.requestSubmit();
+          }
+        })
+        .catch(() => {});
+      await instagram.waitForFunction(() => !document.documentElement.hasAttribute('data-instahost-locked'), { timeout: 10000, polling: 100 }).catch(() => {});
+      await rescue.close().catch(() => {});
+    }
+    await dashboard.waitForFunction(() => !document.querySelector('#app').hidden, { timeout: 10000, polling: 100 }).catch(() => {});
     await dashboard.evaluate(() => {
       const offForm = [...document.querySelectorAll('#app-lock details form')][1];
       offForm.querySelector('input').value = 'smoke-2468';
@@ -1650,6 +1720,18 @@ async function exercise(browserName, browser, base, { restart }) {
       lockResult.turnedOff === true,
     JSON.stringify(lockResult),
   );
+  const IN_PAGE_CHECK = 'app lock on the page: the lock screen holds InstaHost\'s framed passcode form (unreachable from Instagram\'s scripts); a wrong passcode keeps it locked, the right one unlocks';
+  if (browserName === 'firefox' && inPage.frame === 'missing' && inPage.pageCannotReach === true) {
+    // Firefox's WebDriver BiDi does not expose moz-extension:// frames inside a web page, so the form cannot be driven here.
+    results.push({ browser: browserName, check: IN_PAGE_CHECK, result: 'info', detail: `not verifiable: Firefox's BiDi does not list the moz-extension frame; ${JSON.stringify(inPage)}` });
+  } else {
+    check(
+      browserName,
+      IN_PAGE_CHECK,
+      inPage.pageCannotReach === true && inPage.frame === 'found' && inPage.wrongRefused === true && inPage.stillLocked === true && inPage.unlocked === true,
+      JSON.stringify(inPage),
+    );
+  }
 
   step = 'reel limits';
   // No fast clock: seed today's usage 3 seconds short of the default 30-minute allowance

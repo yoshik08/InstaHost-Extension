@@ -65,7 +65,7 @@ Every feature has its own switch, and most have options. Features marked *off by
 ### Privacy
 
 - **Ghost mode** *(off by default)*. Stops this browser from telling others that you viewed their story, read their messages or are typing, each separately, plus an option to stop Instagram saving what you open from search to its Recent list. The popup and the **ghost button** in Instagram's sidebar show what was held back on the current tab. It cannot hide everything: see [COMPATIBILITY.md](COMPATIBILITY.md#ghost-mode). When you choose, **Mark as seen** (in Story tools) and **Mark as read** (in a chat) send the one signal InstaHost held back, and lists of people can still see your views and read receipts.
-- **App lock** *(off by default)*. A passcode covers Instagram and InstaHost's own pages until you unlock in the popup. It locks on browser start, on demand and after a time you choose. It hides Instagram from people nearby. It does not protect your account.
+- **App lock** *(off by default)*. A passcode covers Instagram and InstaHost's own pages until you enter it, right on the lock screen or in the popup. The passcode box on Instagram belongs to InstaHost, so Instagram's page cannot read it. It locks on browser start, on demand and after a time you choose. It hides Instagram from people nearby. It does not protect your account.
 - **Direct outside links** *(off by default)*. Links to other sites skip Instagram's click-recording redirect and lose tracking tags.
 - **Copy clean link.** A button after Share copies `instagram.com/p/…` or `/reel/…` without `igsh` and `utm_source`.
 - **Confirm actions** *(off by default)*. A small question beside the button asks before a like, follow, unfollow, story like, repost, call, comment or accepted follow request.

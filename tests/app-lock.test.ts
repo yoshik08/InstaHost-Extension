@@ -101,6 +101,44 @@ describe('app lock rules', () => {
 });
 
 describe('the lock on instagram.com', () => {
+  const coverShadow = (run: () => void): ShadowRoot => {
+    let root: ShadowRoot | null = null;
+    const real = HTMLElement.prototype.attachShadow;
+    const spy = vi.spyOn(HTMLElement.prototype, 'attachShadow').mockImplementation(function (this: HTMLElement, init: ShadowRootInit) {
+      root = real.call(this, init);
+      return root;
+    });
+    try {
+      run();
+    } finally {
+      spy.mockRestore();
+    }
+    return root!;
+  };
+
+  it('asks for the passcode on the lock screen in InstaHost\'s own framed page, never in an input of Instagram\'s page', () => {
+    const url = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop/unlock.html';
+    const lock = createPageLock(document, { unlockUrl: url });
+    const shadow = coverShadow(() => lock.set(true));
+    const frame = shadow.querySelector('iframe')!;
+    expect(frame.getAttribute('src')).toBe(url);
+    expect(frame.title).toBe('Unlock with your App lock passcode');
+    expect(shadow.querySelector('input')).toBeNull();
+    expect(document.querySelector('input')).toBeNull();
+    expect(shadow.textContent).toContain('Instagram’s page cannot read what you type');
+    lock.set(false);
+    expect(document.documentElement.querySelector(`[data-instahost="${LOCK_HOST}"]`)).toBeNull();
+    lock.dispose();
+  });
+
+  it('falls back to the toolbar instructions when no unlock page is available', () => {
+    const lock = createPageLock(document);
+    const shadow = coverShadow(() => lock.set(true));
+    expect(shadow.querySelector('iframe')).toBeNull();
+    expect(shadow.textContent).toContain('Click the InstaHost button in the toolbar');
+    lock.dispose();
+  });
+
   it('holds the page hidden without a lock screen while the state is read', () => {
     const lock = createPageLock(document);
     lock.hold();

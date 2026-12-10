@@ -2,9 +2,11 @@
  * The lock screen on instagram.com (privacy.app-lock). While the app lock
  * applies, Instagram's page is hidden (its body gets visibility: hidden, so
  * nothing in it can be seen, clicked or focused) and its media is paused; a
- * cover in a closed shadow root says how to unlock. No passcode field here:
- * keys typed into instagram.com can be read by the page's own scripts, so
- * unlocking happens in InstaHost's popup.
+ * cover in a closed shadow root holds the passcode form. The form is not part
+ * of Instagram's page: keys typed into instagram.com can be read by the page's
+ * own scripts, so the form is InstaHost's own page (unlock.html) in a frame,
+ * which Instagram's scripts cannot read. Without a frame URL the cover only
+ * says to unlock from the toolbar button.
  */
 export const LOCK_HOST = 'app-lock';
 /** How long the page stays hidden waiting for the lock state before it is shown anyway. */
@@ -16,7 +18,10 @@ const PAGE_STYLE = `html[${LOCKED_ATTR}] body { visibility: hidden !important; }
 const COVER_STYLE = `
 :host { all: initial; position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center;
   background: #000; color: #f5f5f5; font: 400 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-.card { display: grid; justify-items: center; gap: 12px; max-width: 360px; padding: 32px; text-align: center; }
+.card { display: grid; justify-items: center; gap: 12px; width: min(360px, calc(100vw - 32px)); padding: 32px; text-align: center; }
+iframe { display: block; width: 100%; height: 170px; border: 0; background: transparent; color-scheme: dark; visibility: hidden; }
+iframe.ready { visibility: visible; }
+.hint { font-size: 13px; }
 svg { width: 40px; height: 40px; color: #0095f6; }
 h1 { margin: 0; font-size: 20px; font-weight: 600; }
 p { margin: 0; color: #a8a8a8; }
@@ -31,7 +36,12 @@ export interface PageLock {
   dispose(): void;
 }
 
-export function createPageLock(doc: Document): PageLock {
+export interface PageLockOptions {
+  /** InstaHost's unlock page (unlock.html), framed on the cover so the passcode is typed there. */
+  unlockUrl?: string;
+}
+
+export function createPageLock(doc: Document, options: PageLockOptions = {}): PageLock {
   const root = doc.documentElement;
   const style = doc.createElement('style');
   style.setAttribute('data-instahost', 'app-lock-style');
@@ -71,9 +81,26 @@ export function createPageLock(doc: Document): PageLock {
     const title = doc.createElement('h1');
     title.id = 'lock-title';
     title.textContent = 'Instagram is locked';
-    const text = doc.createElement('p');
-    text.textContent = 'Click the InstaHost button in the toolbar and enter your passcode to unlock. For your safety, the passcode is never typed into this page.';
-    card.append(icon, title, text);
+    card.append(icon, title);
+    if (options.unlockUrl) {
+      const frame = doc.createElement('iframe');
+      frame.src = options.unlockUrl;
+      frame.title = 'Unlock with your App lock passcode';
+      // No sandbox: a sandboxed frame loses the extension storage the passcode check needs.
+      // Shown once loaded, so the page never flashes an empty box.
+      frame.addEventListener('load', () => {
+        frame.classList.add('ready');
+        if (locked) frame.focus();
+      });
+      const hint = doc.createElement('p');
+      hint.className = 'hint';
+      hint.textContent = 'The passcode box belongs to InstaHost, not Instagram: Instagram’s page cannot read what you type in it.';
+      card.append(frame, hint);
+    } else {
+      const text = doc.createElement('p');
+      text.textContent = 'Click the InstaHost button in the toolbar and enter your passcode to unlock. For your safety, the passcode is never typed into this page.';
+      card.append(text);
+    }
     shadow.append(css, card);
     return element;
   };

@@ -89,7 +89,7 @@ async function serveFixture(tab) {
         contentType: 'image/svg+xml',
         body: '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080"><rect width="1080" height="1080" fill="#222"/><circle cx="540" cy="540" r="400" fill="#8f89ff"/></svg>',
       });
-    } else if (url.startsWith('data:')) void request.continue();
+    } else if (/^(data:|chrome-extension:|moz-extension:)/.test(url)) void request.continue(); // local: data URLs and InstaHost's own files (the App lock's framed unlock page)
     else void request.abort();
   });
 }
@@ -858,6 +858,8 @@ async function audit(browserName, browser, base) {
     await surface(dashboard, 'dashboard-locked', 'document', 0, false);
     await instagram.bringToFront().catch(() => undefined);
     await instagram.waitForFunction(() => document.documentElement.hasAttribute('data-instahost-locked'), { timeout: 5000, polling: 100 }).catch(() => undefined);
+    // Let the framed unlock form load before the picture.
+    await new Promise((resolve) => setTimeout(resolve, 1500));
     await shot(instagram, 'instagram-locked');
     const lockPopup = await browser.newPage();
     await lockPopup.setViewport({ width: 340, height: 640 });

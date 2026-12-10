@@ -5,6 +5,7 @@
  * its own, outside the feature host and the kill switch: pausing InstaHost is
  * not possible while locked, because the popup and dashboard are locked too.
  */
+import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { watchLock } from '../core/app-lock';
 import { createPageLock, FAIL_OPEN_MS } from '../features/app-lock-page';
@@ -13,7 +14,14 @@ export default defineContentScript({
   matches: ['https://www.instagram.com/*'],
   runAt: 'document_start',
   main(ctx) {
-    const lock = createPageLock(document);
+    // The passcode is typed in InstaHost's own page, framed on the cover (web-accessible on instagram.com only).
+    let unlockUrl: string | undefined;
+    try {
+      unlockUrl = browser.runtime.getURL('/unlock.html');
+    } catch {
+      unlockUrl = undefined;
+    }
+    const lock = createPageLock(document, { unlockUrl });
     // Hidden, without the lock screen, until the lock state is known.
     lock.hold();
     let known = false;

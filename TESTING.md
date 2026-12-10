@@ -129,6 +129,7 @@ Two existing steps failed first, and both were out-of-date checks, not code bugs
 | Chat page | **failed first, fixed and re-checked:** the old build put the chat buttons at the top of the whole window; the chat bar now sits beside the header's info button |
 | Labels | **fixed:** "Audio Call", "Video Call" and "Post" (Create); "Hide call buttons in chats" then hid both live |
 | Ghost mode, read receipts | partial: opening a chat with Ghost mode on left it unread and the panel counted held read receipts; the other side is not checked |
+| Ghost mode, other side | **pass (owner's report, 2026-12-10):** the owner confirmed Ghost mode works as seen from the other account. Which signals (story views, read receipts, typing) were each checked was not itemized, and Firefox is not checked |
 | Not checked live | Reels, stories viewer, Notifications panel, the Share dialog, Find in lists, follow requests, downloads, Firefox |
 
 ## Automated coverage

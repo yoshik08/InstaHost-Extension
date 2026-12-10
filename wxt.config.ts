@@ -20,6 +20,8 @@ export default defineConfig({
     action: {
       default_title: 'InstaHost',
     },
+    // The App lock's passcode form, framed on instagram.com's lock cover so the passcode is never typed into Instagram's page.
+    web_accessible_resources: [{ resources: ['unlock.html'], matches: [INSTAGRAM_ORIGIN] }],
     // Keyboard shortcuts, changeable in the browser's extension shortcut settings (src/core/shortcuts.ts).
     commands: COMMAND_MANIFEST,
     ...(browser === 'firefox'
