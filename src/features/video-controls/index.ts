@@ -230,7 +230,9 @@ function startVideoControls(ctx: FeatureContext): void {
   const ensureSeek = (video: HTMLVideoElement) => {
     const anchor = videoAnchor(video, win);
     if (!anchor) return;
-    let input = anchor.querySelector<HTMLInputElement>(`:scope > ${SEEK_SELECTOR} input`);
+    let input = anchor.querySelector<HTMLInputElement>(`${SEEK_SELECTOR} input`);
+    // Made before the video had a layout box, in a lower wrapper: move it up.
+    if (input && input.parentElement!.parentElement !== anchor) anchor.append(input.parentElement!);
     if (!input) {
       const wrap = doc.createElement('div');
       wrap.setAttribute('data-instahost', '');
@@ -301,6 +303,18 @@ function startVideoControls(ctx: FeatureContext): void {
 
   // Media events do not bubble, but capture listeners on the document see them.
   const capture = { capture: true } as const;
+  if (seekOn || pipOn) {
+    // A video found before it had a layout box got the fallback anchor; once it
+    // plays its box is known, and the controls move above Instagram's tap layer.
+    scope.listen(
+      doc,
+      'play',
+      (event) => {
+        if (event.target instanceof HTMLVideoElement) process([event.target]);
+      },
+      capture,
+    );
+  }
   if (seekOn) {
     for (const type of ['timeupdate', 'durationchange', 'loadedmetadata', 'emptied', 'seeked']) {
       scope.listen(
@@ -414,8 +428,8 @@ function startVideoControls(ctx: FeatureContext): void {
         if (!ref) return;
         // Already asked for this reel, whether or not it had anything to show.
         if (anchor.dataset.instahostInfoFor === ref.shortcode) return;
-        anchor.querySelector(`:scope > ${DATE_SELECTOR}`)?.remove();
-        anchor.querySelector(`:scope > ${MUSIC_SELECTOR}`)?.remove();
+        anchor.querySelector(DATE_SELECTOR)?.remove();
+        anchor.querySelector(MUSIC_SELECTOR)?.remove();
         anchor.dataset.instahostInfoFor = ref.shortcode;
         // MediaApi caches answers, so replaying a reel asks nothing new.
         void api.mediaInfo(ref.shortcode).then(

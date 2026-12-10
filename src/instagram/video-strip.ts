@@ -21,16 +21,53 @@ export const STRIP_ORDER: Readonly<Record<string, number>> = {
   'video-pip': 2,
 };
 
+/** How far above the video the anchor search looks for a wrapper of the same size. */
+const ANCHOR_CLIMB = 20;
+/** Pixels of difference still counted as "the same box" as the video. */
+const SAME_BOX_SLACK = 2;
+
+const sameBox = (a: DOMRect, b: DOMRect) =>
+  Math.abs(a.left - b.left) <= SAME_BOX_SLACK &&
+  Math.abs(a.top - b.top) <= SAME_BOX_SLACK &&
+  Math.abs(a.width - b.width) <= SAME_BOX_SLACK &&
+  Math.abs(a.height - b.height) <= SAME_BOX_SLACK;
+
 /**
- * The video's nearest positioned ancestor within two levels: the player
- * wrapper, where on-video controls can sit. Null when the video has none.
+ * Where on-video controls sit: the highest positioned ancestor that still has
+ * exactly the video's box. On Instagram the wrappers right around a video each
+ * set `z-index: 0`, and the tap-to-pause layer (which also holds the mute
+ * toggle) is a sibling branch several levels up, so controls placed in the
+ * nearest wrapper are drawn under that layer and never get a click (seen live
+ * on Reels, 2026-12-10). The highest same-size wrapper contains both the video
+ * and that layer, so controls appended there come last and stack above it.
+ *
+ * The climb stops at a wrapper that holds another video, so each anchor holds
+ * one video. When the video has no layout box (not rendered yet, or a test DOM
+ * without layout), the nearest positioned ancestor within two levels is used;
+ * callers re-check when the video plays and move their controls up. Null when
+ * the video has none.
  */
 export function videoAnchor(video: HTMLVideoElement, win: Window): HTMLElement | null {
+  let nearest: HTMLElement | null = null;
   let node = video.parentElement;
   for (let depth = 0; node && depth < 2; depth++, node = node.parentElement) {
-    if (win.getComputedStyle(node).position !== 'static') return node;
+    if (win.getComputedStyle(node).position !== 'static') {
+      nearest = node;
+      break;
+    }
   }
-  return null;
+  if (!nearest) return null;
+  const box = video.getBoundingClientRect();
+  if (box.width === 0 || box.height === 0) return nearest;
+  let best = nearest;
+  node = nearest.parentElement;
+  for (let depth = 0; node && depth < ANCHOR_CLIMB; depth++, node = node.parentElement) {
+    // A carousel's clipping frame has one slide's box but holds every slide's video.
+    if (node === video.ownerDocument.body || !sameBox(node.getBoundingClientRect(), box)) break;
+    if (node.querySelectorAll('video').length > 1) break;
+    if (win.getComputedStyle(node).position !== 'static') best = node;
+  }
+  return best;
 }
 
 export const STRIP_STYLES = `
@@ -63,7 +100,12 @@ function placeBesideAudio(anchor: HTMLElement, strip: HTMLElement): void {
 export function ensureStrip(video: HTMLVideoElement, doc: Document, win: Window): HTMLElement | null {
   const anchor = videoAnchor(video, win);
   if (!anchor) return null;
-  let strip = anchor.querySelector<HTMLElement>(`:scope > ${STRIP_SELECTOR}`);
+  let strip = anchor.querySelector<HTMLElement>(STRIP_SELECTOR);
+  if (strip && strip.parentElement !== anchor) {
+    // Made before the video had a layout box, in a lower wrapper: move it up.
+    anchor.append(strip);
+    placeBesideAudio(anchor, strip);
+  }
   if (!strip) {
     strip = doc.createElement('div');
     strip.setAttribute('data-instahost', '');

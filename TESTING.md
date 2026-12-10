@@ -130,7 +130,17 @@ Two existing steps failed first, and both were out-of-date checks, not code bugs
 | Labels | **fixed:** "Audio Call", "Video Call" and "Post" (Create); "Hide call buttons in chats" then hid both live |
 | Ghost mode, read receipts | partial: opening a chat with Ghost mode on left it unread and the panel counted held read receipts; the other side is not checked |
 | Ghost mode, other side | **pass (owner's report, 2026-12-10):** the owner confirmed Ghost mode works as seen from the other account. Which signals (story views, read receipts, typing) were each checked was not itemized, and Firefox is not checked |
-| Not checked live | Reels, stories viewer, Notifications panel, the Share dialog, Find in lists, follow requests, downloads, Firefox |
+| Not checked live | Notifications panel content (Notification history was off), the Share dialog, Find in lists, follow requests, Reels auto-scroll (off), Firefox |
+
+**Live, Chrome, 2026-12-10** (same account and method; only structure, counts and positions were read; the build loaded was the one before `videoAnchor` changed):
+
+| Area | Result |
+| --- | --- |
+| Reels rail | pass: one Copy clean link, Download and Download audio per reel across 6 reels, 60 px apart (Instagram's Save has the same rhythm); Repost hidden with its count |
+| Video speed, seek bar, picture in picture (Reels, feed, stories) | **failed, fixed in code:** shown on hover but never clickable; `document.elementFromPoint` at each control returned Instagram's tap-to-pause layer, and a click on the seek bar toggled play instead of seeking. Moving the live controls to the anchor the fix computes made all three hit-testable on a reel, a feed video and a story (nesting 12 to 17 levels); a real click then seeked a reel to 25 % and set 1.25× without pausing. Re-check after reloading the rebuilt extension |
+| Downloads (PRD check 5, reel) | pass: Download locally saved an MP4 (4.2 MB, video and audio tracks) under the author's folder. Cancel and failure recovery pending |
+| Story viewer | Story tools button clickable; Ghost mode was on with every option, so the views were held |
+| Start page | Instagram's home opened the Messages inbox, as the owner's Start page or Messages-only setting asks; the Home button still reached the feed |
 
 ## Automated coverage
 
@@ -422,6 +432,9 @@ These remain PRD check 8's live part.
 **Release readiness: not ready.** Every check on synthetic pages passes or is recorded as partial with the reason. PRD and PLANS.md P5 require live verification, and none has been done.
 
 ## Known issues
+
+- **Open 2026-12-10: one unidentified flaky unit test.** `npm test` reported "1 failed | 774 passed" once, on the first run of the day straight after `npm run typecheck`; the next 25 runs passed (775 of 775). The failing test's name was not captured. If it recurs, run `npm test -- --reporter=verbose` and record the name here before re-running. (Running `npx vitest run` directly makes every suite fail with "Vitest failed to find the runner"; that is the drive-letter problem below, not this flake. Use `npm test`.)
+- `getComputedStyle(...).position` is empty, not `static`, in happy-dom for elements without a set position, so fixture DOM that relies on a static wrapper must set `position: static` explicitly (`tests/video-anchor.test.ts`).
 
 - **Resolved 2026-12-07: Vitest sometimes ran no tests.** Every suite failed before running, 7 of about 65 runs, then constantly. The cause was a lower-case drive letter in the Vitest CLI path; see "Notes on running tests". If it ever recurs, check every path in the failing command for a lower-case drive letter.
 - `npm audit` reports 3 moderate advisories in `minimatch` via `web-ext` 10.9.0 → `multimatch`. `web-ext` is a dev-only lint tool. Nothing from it ships in the extension packages.

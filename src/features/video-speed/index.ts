@@ -106,7 +106,15 @@ function startVideoSpeed(ctx: FeatureContext): void {
   const onMedia = (event: Event) => {
     if (event.target instanceof HTMLVideoElement) apply(event.target);
   };
-  scope.listen(doc, 'play', onMedia, { capture: true });
+  // On play the video's box is known: the button moves above Instagram's tap layer if it was placed early.
+  scope.listen(
+    doc,
+    'play',
+    (event) => {
+      if (event.target instanceof HTMLVideoElement) ensureControl(event.target);
+    },
+    { capture: true },
+  );
   scope.listen(doc, 'loadedmetadata', onMedia, { capture: true });
   // Show the strip while the video is hovered, overlays included.
   trackStripHover(doc, (type, handler) => scope.listen(doc, type, handler, { capture: true }));
