@@ -6,7 +6,7 @@ import { blockingDependency } from '../core/settings/resolve';
 import { recordChange } from '../core/settings/quick';
 import { setKillSwitch, setSetting } from '../core/settings/store';
 import type { ExtensionState, FeatureMeta, SettingDefinition, SettingValue } from '../core/settings/types';
-import { SETTINGS_BY_ID } from '../features/catalog';
+import { FEATURES_BY_ID, SETTINGS_BY_ID } from '../features/catalog';
 import { h, uniqueId } from './dom';
 import { createIcon } from './icons';
 
@@ -111,7 +111,14 @@ export function createSettingRow(
   const labelId = uniqueId('label');
   const descId = uniqueId('desc');
   const depId = uniqueId('dep');
-  const dep = h('p', { class: 'ih-row-dep', attrs: { id: depId, hidden: '' } });
+  const depText = h('span', {});
+  // One press turns on what this option needs, so a search result is never a dead end.
+  const enable = h('button', { class: 'ih-row-dep-enable', attrs: { type: 'button' } });
+  const dep = h('p', { class: 'ih-row-dep', attrs: { id: depId, hidden: '' } }, depText, enable);
+  let blockerId: string | null = null;
+  enable.addEventListener('click', () => {
+    if (blockerId) saveSetting(profileId, blockerId, true, options.onError);
+  });
   // The profile shown by the last update; changes are saved to it.
   let profileId: string | null = null;
   const control: { element: HTMLElement; set(value: SettingValue, blocked: boolean): void } =
@@ -149,12 +156,18 @@ export function createSettingRow(
       profileId = state.profileId;
       const blocker = blockingDependency(setting.id, state.values, SETTINGS_BY_ID);
       control.set(state.values[setting.id] ?? setting.default, blocker !== undefined);
+      blockerId = blocker?.id ?? null;
       if (blocker) {
-        dep.textContent = `Requires “${blocker.label}” to be on.`;
+        depText.textContent = `Requires “${blocker.label}” to be on. `;
+        const name = blocker.id === FEATURES_BY_ID.get(blocker.featureId)?.masterSetting ? FEATURES_BY_ID.get(blocker.featureId)!.name : blocker.label;
+        enable.textContent = `Turn on ${name}`;
         dep.hidden = false;
-        dep.classList.toggle('ih-sr-only', options.quietMaster === true && blocker.id === feature.masterSetting);
+        const quiet = options.quietMaster === true && blocker.id === feature.masterSetting;
+        dep.classList.toggle('ih-sr-only', quiet);
+        // In its own card the feature's switch is right above; no hidden button to tab onto.
+        enable.hidden = quiet;
       } else {
-        dep.textContent = '';
+        depText.textContent = '';
         dep.hidden = true;
       }
       element.classList.toggle('is-blocked', blocker !== undefined);

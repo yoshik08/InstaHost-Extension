@@ -167,6 +167,20 @@ p {
   font-size: var(--ih-text-xs);
   font-weight: 600;
 }
+.ih-row-dep-enable {
+  min-height: 24px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--ih-accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.ih-row-dep-enable[hidden] {
+  display: none;
+}
 .ih-row.is-blocked .ih-row-label {
   color: var(--ih-muted);
 }
