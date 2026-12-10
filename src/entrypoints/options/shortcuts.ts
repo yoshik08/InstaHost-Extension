@@ -63,7 +63,11 @@ export function createShortcutsCard(): HTMLElement {
       : `${unset === 1 ? 'One shortcut was' : `${unset} shortcuts were`} not set by the browser, usually because another extension already uses the keys. ${where}`;
   };
   render(describeShortcuts([]));
-  void commands?.getAll?.().then((all) => render(describeShortcuts(all))).catch(() => undefined);
+  try {
+    void commands?.getAll?.().then((all) => render(describeShortcuts(all))).catch(() => undefined);
+  } catch {
+    // No shortcut API here: the declared shortcuts stay listed as not set.
+  }
 
   return h('div', { class: 'ih-card ih-shortcuts-card', attrs: { id: 'shortcuts' } },
     h('h3', {}, createIcon(document, 'bolt', 20), h('span', { text: 'Keyboard shortcuts' })),
