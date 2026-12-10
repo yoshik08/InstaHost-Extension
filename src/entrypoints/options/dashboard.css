@@ -218,6 +218,8 @@ body:has(> .ih-lock-gate:not([hidden])) > .ih-skip {
 /* Main column. */
 main {
   display: grid;
+  /* Short pages (one card) keep their natural height instead of stretching rows to the window. */
+  align-content: start;
   gap: var(--ih-space-7);
   min-width: 0;
 }
@@ -263,6 +265,7 @@ main:focus {
 /* Sections. */
 .ih-category {
   display: grid;
+  align-content: start;
   gap: var(--ih-space-4);
 }
 .ih-category > h2 {

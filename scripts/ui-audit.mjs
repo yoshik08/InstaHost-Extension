@@ -466,15 +466,37 @@ async function audit(browserName, browser, base) {
   await surface(dashboard, 'dashboard-wide', 'document', 300, true);
   // Every other page of the dashboard, one at a time, with every card's options open.
   const pages = await dashboard.evaluate(() => [...document.querySelectorAll('main > section.ih-category')].map((el) => el.id).filter((id) => id && id !== 'search-results'));
+  // A tall window, as on a desktop monitor, is where a short page could stretch.
+  await dashboard.setViewport({ width: 1280, height: 1400 }).catch(() => undefined);
   for (const id of pages) {
     await dashboard.evaluate((hash) => { location.hash = hash; }, `#${id}`);
     await new Promise((r) => setTimeout(r, 250));
+    // A short page must not stretch its rows to fill the window (seen live on Stories, 2026-12-11):
+    // the page and main column have no space left over beyond their children and gaps.
+    const slack = await dashboard.evaluate((pageId) => {
+      // Collapsed, as a page first appears: shorter than the sidebar beside it.
+      for (const d of document.querySelectorAll(`#${pageId} details`)) d.open = false;
+      // Stretched rows grow with their items, so compare positions with every row packed to the top.
+      const page = document.getElementById(pageId);
+      const marks = () => [page.querySelector('h2'), page.querySelector('.ih-card, article'), document.querySelector('.ih-settings-intro h1')]
+        .map((el) => (el ? Math.round(el.getBoundingClientRect().top) : 0));
+      const before = marks();
+      const packed = [document.querySelector('main'), page, ...page.querySelectorAll('.ih-card')];
+      const saved = packed.map((el) => el.style.alignContent);
+      for (const el of packed) el.style.alignContent = 'start';
+      const after = marks();
+      packed.forEach((el, n) => (el.style.alignContent = saved[n]));
+      return { moved: Math.max(...before.map((top, n) => Math.abs(top - after[n]))), before, after };
+    }, id);
+    if (slack.moved > 4) report.push({ browser: browserName, surface: `dashboard-page ${id}`, severity: 'error', check: 'stretched layout', element: `#${id}`, detail: JSON.stringify(slack) });
     await dashboard.evaluate((pageId) => { for (const d of document.querySelectorAll(`#${pageId} details`)) d.open = true; }, id);
     await new Promise((r) => setTimeout(r, 150));
     const visible = await dashboard.evaluate((pageId) => !document.getElementById(pageId).hidden && [...document.querySelectorAll('main > section.ih-category')].filter((el) => !el.hidden).length === 1, id);
     if (!visible) report.push({ browser: browserName, surface: `dashboard-page ${id}`, severity: 'error', check: 'one page at a time', element: `#${id}`, detail: 'the page was not the only one shown' });
+
     await surface(dashboard, `dashboard-page-${id}`, 'document', 0, true);
   }
+  await dashboard.setViewport({ width: 1280, height: 900 }).catch(() => undefined);
   await revealPage('#feature-distractions');
   const wideHeader = await dashboard.evaluate(() => ({
     topbar: Math.round(document.querySelector('.ih-topbar')?.getBoundingClientRect().height ?? 0),
