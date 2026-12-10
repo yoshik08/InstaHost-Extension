@@ -107,6 +107,11 @@ body {
 }
 
 .ih-popup-footer {
+  /* Gallery and All settings stay in reach however long the popup gets (it scrolls past 600px). */
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--ih-bg);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--ih-space-2);

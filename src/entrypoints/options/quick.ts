@@ -12,6 +12,7 @@ import { FEATURES_BY_ID, SETTINGS_BY_ID } from '../../features/catalog';
 import { createSettingRow, type RowHandle } from '../../ui/components';
 import { h } from '../../ui/dom';
 import { createWelcomeCard } from './welcome';
+import { createShortcutsCard } from './shortcuts';
 import { createIcon, type IconName } from '../../ui/icons';
 
 const presetIcons: Record<string, IconName> = { privacy: 'shield', focus: 'target', clean: 'filter', minimal: 'moon', defaults: 'reset' };
@@ -123,6 +124,7 @@ export function createQuickSection(onError: (message: string) => void): QuickSec
     ),
     h('div', { class: 'ih-card' }, h('h3', {}, createIcon(document, 'star', 20), h('span', { text: 'Favorites' })), favoritesEmpty, favoritesList),
     h('div', { class: 'ih-card ih-recent' }, h('h3', {}, createIcon(document, 'clock', 20), h('span', { text: 'Recently changed' })), recentEmpty, recentList),
+    createShortcutsCard(),
   );
 
   return {

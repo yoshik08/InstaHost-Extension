@@ -79,3 +79,9 @@ export interface TabDiagnostics {
 export function isDiagnosticsRequest(message: unknown): boolean {
   return typeof message === 'object' && message !== null && (message as { type?: unknown }).type === DIAGNOSTICS_REQUEST;
 }
+
+/** True for the error extension APIs throw once the extension was reloaded, updated or removed under a page. */
+export function isContextInvalidated(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : typeof error === 'string' ? error : '';
+  return /extension context invalidated/i.test(message);
+}

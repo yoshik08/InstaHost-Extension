@@ -422,6 +422,9 @@ export function installGhostShim(win: ShimWindow, options: { holdMaxMs?: number 
   if (typeof Socket === 'function') {
     const socketSend = Socket.prototype.send;
     Socket.prototype.send = function (this: WebSocket, data: string | ArrayBufferLike | Blob | ArrayBufferView) {
+      // A closing or closed socket drops the frame anyway; skip it so the browser's console error
+      // ("already in CLOSING or CLOSED state") is not reported against InstaHost's script.
+      if (this.readyState === 2 || this.readyState === 3) return;
       let category: GhostCategory | null = null;
       try {
         if (!(config !== null && !config.typing)) category = classifySocketFrame(String(this.url), data);

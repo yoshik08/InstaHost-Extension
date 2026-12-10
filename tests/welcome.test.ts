@@ -71,3 +71,20 @@ describe('first-run welcome', () => {
     expect((await loadState({ account: null })).values).toEqual(before);
   });
 });
+
+describe('keyboard shortcuts card', () => {
+  it('reports each declared command with the key the browser assigned, and unset ones as empty', async () => {
+    const { describeShortcuts } = await import('../src/entrypoints/options/shortcuts');
+    const items = describeShortcuts([
+      { name: 'toggle-ghost', shortcut: 'Alt+Shift+G' },
+      { name: 'toggle-pause', shortcut: '' },
+    ]);
+    expect(items.map((i) => [i.name, i.shortcut])).toEqual([
+      ['toggle-pause', ''],
+      ['toggle-ghost', 'Alt+Shift+G'],
+      ['open-dashboard', ''],
+    ]);
+    expect(items.every((i) => i.description.length > 0)).toBe(true);
+    expect(items.map((i) => i.suggested)).toEqual([true, true, false]);
+  });
+});

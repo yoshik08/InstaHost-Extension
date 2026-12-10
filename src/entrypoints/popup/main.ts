@@ -331,7 +331,10 @@ function renderGhost(): void {
   ghostRow.update(state);
   const on = isSettingActive(GHOST_MODE.enabled, state.values, SETTINGS_BY_ID);
   const onInstagram = Boolean(tabUrl?.startsWith('https://www.instagram.com/'));
-  if (state.killSwitch || !on) {
+  if (state.killSwitch) {
+    // Nothing is held back while paused: say so, so the switch above is not read as protection.
+    ghostNote.textContent = on ? 'Not active while InstaHost is paused. Story views, read receipts and typing are sent as usual.' : '';
+  } else if (!on) {
     ghostNote.textContent = '';
   } else if (onInstagram && tabGhost && !tabGhost.shim) {
     ghostNote.textContent = 'Reload this Instagram tab to use ghost mode here.';

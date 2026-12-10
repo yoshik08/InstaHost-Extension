@@ -17,7 +17,7 @@ export const CATEGORIES: readonly CategoryMeta[] = [
   { id: 'messages', name: 'Messages', summary: 'Tidy your inbox, hide or pin chats, and send saved replies.' },
   { id: 'profiles', name: 'Profiles and activity', summary: 'Extra details on profiles, notes, changes to people you watch, and your own activity.' },
   { id: 'downloads', name: 'Downloads and links', summary: 'Save posts, reels and audio, view photos in full size, and share clean links.' },
-  { id: 'layout', name: 'Layout and navigation', summary: 'Hide parts of Instagram you never use and choose where it opens.' },
+  { id: 'layout', name: 'Layout', summary: 'Hide parts of Instagram you never use and choose where it opens.' },
   { id: 'appearance', name: 'Appearance', summary: 'Colors, fonts and dates. OLED dark is always on.' },
 ];
 

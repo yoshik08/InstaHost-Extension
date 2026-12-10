@@ -289,6 +289,18 @@ describe('XMLHttpRequest, sendBeacon and WebSocket', () => {
     expect(() => send.call(fake as WebSocket, TYPING_FRAME)).not.toThrow();
     expect(() => send.call(fake as WebSocket, '{"payload":"x"}')).toThrow(TypeError);
   });
+
+  it('skips the native send on a closing or closed socket, which would only drop the frame and log an error', () => {
+    world.configure({ ...ALL_ON, typing: false });
+    const socket = new world.win.WebSocket('wss://edge-chat.instagram.com/chat') as WebSocket & { readyState: number };
+    for (const state of [2, 3]) {
+      socket.readyState = state;
+      expect(socket.send('{"payload":"late"}')).toBeUndefined();
+    }
+    socket.readyState = 1;
+    socket.send('{"payload":"open"}');
+    expect(world.socketSends).toEqual(['{"payload":"open"}']);
+  });
 });
 
 describe('installation', () => {

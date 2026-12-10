@@ -168,7 +168,7 @@ body:has(> .ih-lock-gate:not([hidden])) > .ih-skip {
   grid-template-columns: 22px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 12px;
   border-radius: var(--ih-radius-sm);
   color: var(--ih-text);
@@ -321,6 +321,7 @@ main h3[tabindex='-1']:focus {
 /* Cards: a grouped list on a near-black surface, hairline edge, Apple-like corners. */
 .ih-card {
   display: grid;
+  align-content: start;
   gap: var(--ih-space-4);
   padding: var(--ih-space-5);
   border: 1px solid var(--ih-border);
@@ -1059,7 +1060,8 @@ input[type='file'].ih-input {
 }
 #quick > h2,
 .ih-presets,
-.ih-welcome {
+.ih-welcome,
+.ih-shortcuts-card {
   grid-column: 1 / -1;
 }
 #quick h3 {
@@ -1326,4 +1328,40 @@ input[type='file'].ih-input {
 .ih-welcome-desc {
   color: var(--ih-muted);
   font-size: var(--ih-text-sm);
+}
+
+/* Keyboard shortcuts card (shortcuts.ts). */
+.ih-shortcuts {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ih-shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ih-space-4);
+  min-height: 44px;
+}
+.ih-shortcut + .ih-shortcut {
+  border-top: 1px solid var(--ih-divider);
+}
+.ih-shortcut-key {
+  padding: 2px 8px;
+  border: 1px solid var(--ih-border);
+  border-radius: 6px;
+  background: var(--ih-elevated);
+  color: var(--ih-text);
+  font: 600 var(--ih-text-xs) / 1.6 var(--ih-font);
+  white-space: nowrap;
+}
+.ih-shortcut-none {
+  color: var(--ih-muted);
+  font-size: var(--ih-text-sm);
+}
+.ih-shortcut-unset {
+  color: var(--ih-warn-text);
+  font-size: var(--ih-text-sm);
+  font-weight: 600;
 }
