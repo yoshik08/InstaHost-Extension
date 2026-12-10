@@ -11,7 +11,8 @@ import { FeatureHost } from '../src/core/feature-host';
 import { resolveValues } from '../src/core/settings/resolve';
 import type { ExtensionState, SettingValue } from '../src/core/settings/types';
 import { ALL_SETTINGS, CHAT_TOOLS, CONFIRM_ACTIONS, FEATURES, GHOST_MODE, SIMPLIFY } from '../src/features/catalog';
-import { HIDDEN_CHAT_ATTR, hiddenChatsKey, NOTES_ATTR } from '../src/features/chat-tools';
+import { HIDDEN_CHAT_ATTR, hiddenChatsKey, NOTES_ATTR, PIN_ATTR, pinnedNamesKey } from '../src/features/chat-tools';
+import { saveList } from '../src/core/settings/lists';
 import { HOST_NAME as CONFIRM_HOST } from '../src/features/confirm-actions';
 import { LOCAL_READ_ATTR, READ_BUTTON } from '../src/features/ghost-mode/page';
 import { FEATURE_MODULES } from '../src/features/runtime';
@@ -66,6 +67,36 @@ describe('Chat tools on the live markup', () => {
     expect(document.querySelector('[data-test="live-row-0"]')!.hasAttribute(HIDDEN_CHAT_ATTR)).toBe(true);
     expect(document.querySelector('[data-test="live-row-1"]')!.hasAttribute(HIDDEN_CHAT_ATTR)).toBe(false);
     expect(document.querySelector('[data-instahost-control="hidden-chats-note"]')?.textContent).toContain('1 chat hidden');
+  });
+
+  it('learns a pinned person’s name in their chat and pins their name-only Share row (live, 2026-12-10)', async () => {
+    await saveList('default', 'pinnedRecipients', ['ben.moss', 'ava.stone']);
+    document.body.innerHTML = liveMessagesPage();
+    start(CHAT_TOOLS.id).apply(state({}));
+    await flush();
+    expect(await storage.getItem(pinnedNamesKey(FIXTURE_ACCOUNT))).toEqual({ 'ava.stone': 'Ava Stone' });
+    document.body.insertAdjacentHTML('beforeend', `<div role="dialog" aria-label="Share"><h1>Share</h1><div style="display: flex">
+      <div role="button" data-test="share-ben"><img alt="User avatar" src="data:,"><span>Ben Moss</span></div>
+      <div role="button" data-test="share-ava"><img alt="User avatar" src="data:,"><span>Ava Stone</span></div></div></div>`);
+    await flush();
+    // Ava is pinned second; Ben's name was never learned, so his row is left alone.
+    expect(document.querySelector('[data-test="share-ava"]')!.getAttribute(PIN_ATTR)).toBe('1');
+    expect(document.querySelector('[data-test="share-ben"]')!.hasAttribute(PIN_ATTR)).toBe(false);
+    // Unpinning forgets the name.
+    await saveList('default', 'pinnedRecipients', ['ben.moss']);
+    await flush();
+    expect(document.querySelector('[data-test="share-ava"]')!.hasAttribute(PIN_ATTR)).toBe(false);
+    host!.apply(state({ [CHAT_TOOLS.pinned]: false }));
+    await flush();
+    expect(document.querySelector(`[${PIN_ATTR}]`)).toBeNull();
+  });
+
+  it('learns no names while pinning is off or nobody in the chat is pinned', async () => {
+    await saveList('default', 'pinnedRecipients', ['ben.moss']);
+    document.body.innerHTML = liveMessagesPage();
+    start(CHAT_TOOLS.id).apply(state({}));
+    await flush();
+    expect(await storage.getItem(pinnedNamesKey(FIXTURE_ACCOUNT))).toBeNull();
   });
 
   it('hides the live Notes tray and nothing else', async () => {

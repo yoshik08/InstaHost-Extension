@@ -8,8 +8,9 @@
  *   account.
  * - Pinned people (share.pin-recipients): rows of the Share list whose
  *   username is on the profile's pinned list get a CSS order, so they lead.
- *   Live, the Share list shows display names only (2026-12-10), so a pin
- *   matches only when the name shown is the username (COMPATIBILITY.md).
+ *   Live, the Share list shows display names only (2026-12-10), so the name
+ *   shown in a pinned person's chat is remembered when that chat is opened,
+ *   and Share rows are matched by it too (COMPATIBILITY.md).
  * - Fold reels (dm.hide-reels-in-chats): a reel link in a chat is replaced by
  *   a one-line note with Show.
  * - Hide the Notes row (notes.hide-tray).
@@ -68,6 +69,25 @@ export function normalizeHidden(value: unknown): HiddenChat[] {
 
 export function hiddenChatsKey(account: string) {
   return accountDataKey(account, 'hiddenChats');
+}
+
+/**
+ * The display names of pinned people, learned when their chat is opened: the
+ * Share list shows names, not usernames (live, 2026-12-10). Only pinned
+ * usernames are kept, per Instagram account, in this browser.
+ */
+export function pinnedNamesKey(account: string) {
+  return accountDataKey(account, 'pinnedNames');
+}
+
+export function normalizePinnedNames(value: unknown, pinned: readonly string[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
+  for (const [user, name] of Object.entries(value as Record<string, unknown>)) {
+    if (!USERNAME.test(user) || !pinned.includes(user)) continue;
+    if (typeof name === 'string' && name.trim() && name.length <= 120) out[user] = name.trim();
+  }
+  return out;
 }
 
 /** The Share dialog: a dialog whose heading reads one of the Share titles. */
@@ -146,7 +166,27 @@ function startChatTools(ctx: FeatureContext): void {
   let shareMarked = false;
   let reveal = false;
   let pinned: string[] = [];
+  /** Pinned username → the name Instagram shows for them, learned from their chat. */
+  let pinnedNames: Record<string, string> = {};
+  let namesLoaded = false;
   const key = account ? hiddenChatsKey(account) : null;
+  const namesKey = account ? pinnedNamesKey(account) : null;
+
+  /* In a pinned person's chat, remember the name the Share list will show for them. */
+  /** The chat whose person was already looked at, so later page updates in it read nothing. */
+  let learnedThread: string | null = null;
+  const learnPinnedName = () => {
+    const id = threadId(nav.url.pathname);
+    if (!on.pinned || !namesKey || !namesLoaded || !id || learnedThread === id) return;
+    const peer = threadPeer(doc, account);
+    const title = threadTitle(doc)?.trim();
+    // The header may not be drawn yet: try again on the next update.
+    if (!peer || !title) return;
+    learnedThread = id;
+    if (!pinned.includes(peer) || title.length > 120 || pinnedNames[peer] === title) return;
+    pinnedNames = normalizePinnedNames({ ...pinnedNames, [peer]: title }, pinned);
+    void storage.setItem(namesKey, pinnedNames).catch(() => ctx.warn('chat tools: pinned names not saved'));
+  };
 
   /* Hidden chats: the inbox, the chat's own button and the Share list. */
   const note = scope.own(doc.createElement('div'));
@@ -260,6 +300,11 @@ function startChatTools(ctx: FeatureContext): void {
         const hide = on.hidden && !reveal && (names.some((name) => peers.has(name)) || (title !== null && titles.has(title)));
         row.toggleAttribute(HIDDEN_CHAT_ATTR, hide);
         const positions = on.pinned ? names.map((name) => pinned.indexOf(name)).filter((i) => i >= 0) : [];
+        if (on.pinned && title !== null) {
+          pinned.forEach((user, i) => {
+            if (pinnedNames[user] === title) positions.push(i);
+          });
+        }
         const index = positions.length ? Math.min(...positions) : -1;
         if (index >= 0) row.setAttribute(PIN_ATTR, String(index));
         else row.removeAttribute(PIN_ATTR);
@@ -345,18 +390,33 @@ function startChatTools(ctx: FeatureContext): void {
     }));
   }
   if (on.pinned) {
-    void loadList(profileId, 'pinnedRecipients').then((items) => {
+    const names = namesKey ? storage.getItem<unknown>(namesKey).catch(() => null) : Promise.resolve(null);
+    void Promise.all([loadList(profileId, 'pinnedRecipients'), names]).then(([items, stored]) => {
+      if (scope.disposed) return;
       pinned = items;
+      pinnedNames = normalizePinnedNames(stored, pinned);
+      namesLoaded = true;
+      learnPinnedName();
       refresh();
     });
     scope.add(watchList(profileId, 'pinnedRecipients', (items) => {
       pinned = items;
+      pinnedNames = normalizePinnedNames(pinnedNames, pinned);
+      learnedThread = null;
+      learnPinnedName();
       refresh();
     }));
+    if (namesKey) {
+      scope.add(storage.watch<unknown>(namesKey, (value) => {
+        pinnedNames = normalizePinnedNames(value, pinned);
+        refresh();
+      }));
+    }
   }
 
   scope.add(nav.subscribe(() => {
     reveal = false;
+    learnPinnedName();
     refresh();
     hideNotes(doc.body);
   }));
@@ -371,6 +431,8 @@ function startChatTools(ctx: FeatureContext): void {
       placeNote();
       if (threadId(nav.url.pathname) || button.isConnected) placeButton();
     }
+    // The chat header renders after navigation; cheap when already learned (one header read).
+    if (on.pinned && threadId(nav.url.pathname)) learnPinnedName();
   }));
   refresh();
   if (doc.body) fold(doc.body);
