@@ -457,9 +457,9 @@ export const FEATURES: readonly FeatureMeta[] = [
     summary:
       'Stops this browser from telling others that you viewed their story, read their messages or are typing, wherever InstaHost recognizes the signal.',
     feasibility: 'partial support',
-    verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
+    verification: { chrome: 'live-verified', firefox: 'fixture-tested' },
     compatibilityNote:
-      'Not yet verified on Instagram: before relying on it, check with a second account that your view or read status really stays hidden. Instagram may also report activity in ways InstaHost cannot see, such as from a background worker. Reload open Instagram tabs after installing or updating InstaHost.',
+      'Checked in Chrome on Instagram (2026-12-10): a second account did not see the views or reads held back. Not yet checked in Firefox. Instagram may also report activity in ways InstaHost cannot see, such as from a background worker. Reload open Instagram tabs after installing or updating InstaHost.',
     masterSetting: GHOST_MODE.enabled,
     keywords: ['ghost', 'anonymous', 'incognito', 'invisible', 'stealth', 'seen', 'privacy', 'hide', 'viewer list'],
     settings: [
@@ -528,7 +528,7 @@ export const FEATURES: readonly FeatureMeta[] = [
     summary:
       'Adds a compact Ghost mode button above More in Instagram’s sidebar. The ghost toggles Ghost mode and the arrow opens its options and per-tab counts.',
     feasibility: 'direct support',
-    verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
+    verification: { chrome: 'live-verified', firefox: 'fixture-tested' },
     compatibilityNote:
       'Finds its place from Instagram’s navigation bar. On pages without one, such as a story opened from a link, it sits in the corner of the window.',
     masterSetting: GHOST_BUTTON.enabled,
@@ -583,9 +583,9 @@ export const FEATURES: readonly FeatureMeta[] = [
     summary:
       'Opens Instagram on the page you choose, such as your Following feed or Messages, instead of Home. Only when you open Instagram fresh: Instagram’s Home button, reloading and going back still show Home.',
     feasibility: 'browser equivalent',
-    verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
+    verification: { chrome: 'live-verified', firefox: 'fixture-tested' },
     compatibilityNote:
-      'Applies when Instagram opens at its plain address. The Following and Favorites feeds use Instagram’s own feed addresses, which are not yet verified on Instagram.',
+      'Applies when Instagram opens at its plain address. The Following and Favorites feeds use Instagram’s own feed addresses; the Following one was checked in Chrome on Instagram, Favorites and Firefox are not yet.',
     masterSetting: START_PAGE.enabled,
     keywords: ['launch', 'start', 'open', 'default page', 'home', 'landing', 'following', 'favorites', 'messages', 'inbox', 'tab'],
     settings: [
@@ -698,9 +698,9 @@ export const FEATURES: readonly FeatureMeta[] = [
     summary:
       'Quietly removes what Instagram inserts into your feed: sponsored posts, suggested posts and accounts, and Meta AI prompts. Hiding Threads links is an option that starts off. Turning it off brings everything back.',
     feasibility: 'partial support',
-    verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
+    verification: { chrome: 'live-verified', firefox: 'fixture-tested' },
     compatibilityNote:
-      'Recognizes these items by the labels Instagram prints on them, in English only so far. Not yet verified on Instagram.',
+      'Recognizes these items by the labels Instagram prints on them, in English only so far. Checked in Chrome on Instagram; not yet in Firefox.',
     masterSetting: CLEAN_FEED.enabled,
     keywords: ['ads', 'ad block', 'sponsored', 'suggested', 'filter', 'hide', 'meta ai', 'threads', 'clean', 'declutter'],
     settings: [
@@ -723,9 +723,9 @@ export const FEATURES: readonly FeatureMeta[] = [
     summary:
       'Tones Instagram down: hides like and view counts, stops feed videos from playing by themselves, and can hide the stories tray and the Explore grid. Turning it off brings everything back.',
     feasibility: 'partial support',
-    verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
+    verification: { chrome: 'live-verified', firefox: 'fixture-tested' },
     compatibilityNote:
-      'Only changes what this browser shows: others still see your counts, and Instagram still counts views. Counts and stories are recognized by English labels so far. Comment counts in “View all comments” links stay. Not yet verified on Instagram.',
+      'Only changes what this browser shows: others still see your counts, and Instagram still counts views. Counts and stories are recognized by English labels so far. Comment counts in “View all comments” links stay. Hiding counts was checked in Chrome on Instagram; the other options and Firefox are not yet.',
     masterSetting: DISTRACTIONS.enabled,
     keywords: ['distraction', 'focus', 'calm', 'mindful', 'digital wellbeing', 'counts', 'likes', 'autoplay', 'stories', 'explore', 'hide'],
     settings: [
@@ -837,8 +837,8 @@ export const FEATURES: readonly FeatureMeta[] = [
     summary:
       'Adds a small speed button to every video, reel and story, next to Instagram’s own controls. Click it to switch between 1×, 1.25×, 1.5×, 2× and 0.5×.',
     feasibility: 'browser equivalent',
-    verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
-    compatibilityNote: 'Not yet verified on Instagram. The speed applies to every video on the page at once.',
+    verification: { chrome: 'live-verified', firefox: 'fixture-tested' },
+    compatibilityNote: 'The speed applies to every video on the page at once. Checked in Chrome on Instagram; not yet in Firefox.',
     masterSetting: VIDEO_SPEED.enabled,
     keywords: ['playback', 'speed', 'faster', 'slower', 'reels', 'video', 'stories', '2x', 'rate'],
     settings: [
@@ -853,9 +853,9 @@ export const FEATURES: readonly FeatureMeta[] = [
     summary:
       'Adds a seek bar that stays at the bottom of every video, reel and story, a picture-in-picture button, and an option to start every video muted.',
     feasibility: 'browser equivalent',
-    verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
+    verification: { chrome: 'live-verified', firefox: 'fixture-tested' },
     compatibilityNote:
-      'The picture-in-picture button appears only where the browser lets pages open it (current Chrome and Firefox both do); otherwise use the browser’s own picture-in-picture control. Photo stories have no timeline, so they get no seek bar. Not yet verified on Instagram.',
+      'The picture-in-picture button appears only where the browser lets pages open it (current Chrome and Firefox both do); otherwise use the browser’s own picture-in-picture control. Photo stories have no timeline, so they get no seek bar. Checked in Chrome on Instagram (Reels, feed); not yet in Firefox.',
     masterSetting: VIDEO_CONTROLS.enabled,
     keywords: ['seek', 'scrubber', 'progress', 'timeline', 'rewind', 'skip', 'mute', 'sound', 'picture in picture', 'pip', 'reels', 'stories', 'video'],
     settings: [
@@ -874,9 +874,9 @@ export const FEATURES: readonly FeatureMeta[] = [
     category: 'playback',
     summary: 'In the Reels viewer, moves on to the next reel by itself when the current one has played, optionally skipping sponsored reels.',
     feasibility: 'browser equivalent',
-    verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
+    verification: { chrome: 'live-verified', firefox: 'fixture-tested' },
     compatibilityNote:
-      'Works in Instagram’s Reels viewer only, and only while the tab is visible. Scrolling or pausing yourself always wins: a paused reel never moves on. Sponsored reels are recognized by the English “Sponsored” label. Not yet verified on Instagram.',
+      'Works in Instagram’s Reels viewer only, and only while the tab is visible. Scrolling or pausing yourself always wins: a paused reel never moves on. Sponsored reels are recognized by the English “Sponsored” label. Moving on was checked in Chrome on Instagram; skipping sponsored reels and Firefox are not yet.',
     masterSetting: REEL_AUTOSCROLL.enabled,
     keywords: ['auto scroll', 'autoplay next', 'next reel', 'hands free', 'reels', 'continuous'],
     settings: [
@@ -929,9 +929,9 @@ export const FEATURES: readonly FeatureMeta[] = [
     summary:
       'Adds a menu beside posts and reels. Download to your browser’s downloads folder or save to your account’s Gallery. Carousels save each available item.',
     feasibility: 'browser equivalent',
-    verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
+    verification: { chrome: 'live-verified', firefox: 'fixture-tested' },
     compatibilityNote:
-      'Saves media your account can access. Gallery saves require a detected account and access to Instagram’s media servers. InstaHost pauses media lookups when Instagram asks it to slow down. Live verification is pending.',
+      'Saves media your account can access. Gallery saves require a detected account and access to Instagram’s media servers. InstaHost pauses media lookups when Instagram asks it to slow down. Download, cancel and recovery were checked in Chrome on Instagram; not yet in Firefox.',
     masterSetting: DOWNLOADS.enabled,
     keywords: ['download', 'save', 'export', 'photo', 'video', 'reel', 'carousel', 'original quality', 'hd', 'file'],
     settings: [
@@ -997,7 +997,7 @@ export const FEATURES: readonly FeatureMeta[] = [
     feasibility: 'browser equivalent',
     verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
     compatibilityNote:
-      'Hiding is only in this browser: the chats stay in your account, and Instagram’s app and other browsers show them. It is not a privacy guarantee; use App lock to keep the hidden list out of reach. Pinning needs the person in Instagram’s Share list. Not yet verified on Instagram.',
+      'Hiding is only in this browser: the chats stay in your account, and Instagram’s app and other browsers show them. It is not a privacy guarantee; use App lock to keep the hidden list out of reach. Pinning needs the person in Instagram’s Share list. Pinning was checked in Chrome on Instagram; hidden chats and Firefox are not yet.',
     masterSetting: CHAT_TOOLS.enabled,
     keywords: ['hidden chats', 'hide chat', 'archive', 'secret', 'inbox', 'share sheet', 'pin', 'pinned', 'recipients', 'notes', 'reels in chats', 'dm'],
     settings: [
@@ -1087,9 +1087,9 @@ export const FEATURES: readonly FeatureMeta[] = [
     summary:
       'Keeps the notifications you see in Instagram’s Notifications panel, such as likes, comments and new followers, in a list you can search in the dashboard, long after Instagram drops them.',
     feasibility: 'browser equivalent',
-    verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
+    verification: { chrome: 'live-verified', firefox: 'fixture-tested' },
     compatibilityNote:
-      'Only notifications shown while the panel is open in this browser are kept, for the signed-in account, up to 500. Nothing is requested from Instagram. Not yet verified on Instagram.',
+      'Only notifications shown while the panel is open in this browser are kept, for the signed-in account, up to 500. Nothing is requested from Instagram. Checked in Chrome on Instagram; not yet in Firefox.',
     masterSetting: NOTIFICATION_HISTORY.enabled,
     keywords: ['notifications', 'activity', 'history', 'log', 'likes', 'comments', 'followers', 'search', 'archive'],
     settings: [

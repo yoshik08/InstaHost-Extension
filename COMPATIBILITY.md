@@ -321,7 +321,7 @@ Accent color (`theme.accent`): **partial support**, added 2026-12-09. Sets the c
 
 Keyboard shortcuts (`adv.keyboard-shortcuts`): **direct support**, added 2026-12-09.
 
-- Alt+Shift+P (pause) and Alt+Shift+G (Ghost mode) are suggestions; if another extension or the browser already uses one, the browser leaves it unset, and you can choose your own in chrome://extensions/shortcuts or Firefox's Manage Extension Shortcuts.
+- Alt+Shift+P (pause) and Alt+Shift+G (Ghost mode) are suggestions; if another extension or the browser already uses one, the browser leaves it unset, and you can choose your own in chrome://extensions/shortcuts or Firefox's Manage Extension Shortcuts. This happened live in Chrome on 2026-12-11 (Alt+Shift+P unset). The dashboard's Quick access lists each shortcut as the browser set it, marks refused ones "Not set" and opens the browser's shortcut settings (in Firefox, where an extension page cannot open add-on settings, it says where to go).
 - Ghost mode's shortcut changes the settings profile of the Instagram account seen most recently in this browser.
 - In the page, K, M, J and L act on the video being watched (Video controls). Instagram's own mute icon may not follow a mute made with M.
 

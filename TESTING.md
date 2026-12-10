@@ -38,6 +38,27 @@ Commands come from `package.json` and the npm lockfile (`package-lock.json`). Al
   - Confirmed by reverting only the CLI-path correction: every suite failed again. With the fix, 6 of 6 runs from a lower-case working directory passed.
 - `npm run smoke` needs Node 22.18+ or 23.6+ (built-in TypeScript type stripping, used to import the fixture module). It drives the locally installed browsers through `puppeteer-core`. `CHROME_PATH` and `FIREFOX_PATH` override the default Windows install paths. It never contacts Instagram: requests to `https://www.instagram.com/` are answered with the markup from `tests/fixtures/instagram.ts` (a profile page at `/smoke.someone/`, `{}` for `/api/` paths), and all other requests are aborted. Downloads are therefore checked only up to the media-info request.
 
+## Live, Chrome, 2026-12-11 (owner's signed-in account, real input)
+
+Chrome 156 on Windows 11, the unpacked `.output/chrome-mv3` build reloaded after each fix. Driven with real mouse and keyboard input (Windows `SendInput` from PowerShell, desktop screenshots) because the browser tool cannot open extension pages; page state read with Claude in Chrome. Settings changed for a check were put back afterwards (Fewer distractions off, Reels auto-scroll off, Notification history off, the pinned list empty).
+
+| Check | Result |
+| --- | --- |
+| PRD 7, kill switch from the real popup | pass: 29 InstaHost nodes → 0 on pause, badge "OFF", popup "Paused on Instagram", Instagram stays usable; resume brings all 29 and the Ghost button back |
+| PRD 6, a filter off and on (popup search → Fewer distractions, "Hide like and view counts") | pass: 23.5k, 97 and 4,680 hidden on the first feed post when on, shown again when off |
+| PRD 5, download with cancel and failure | pass: cancel right after "Download locally" returns the button to Download with no file and no `.crdownload`; an extension reload under the tab shows "Downloads need InstaHost to be reloaded"; after reloading the tab the reel saved to `Downloads/InstaHost/<author>/` |
+| Reels auto-scroll (turned on with the new "Turn on …" link in popup search) | pass: moved to the next reel when the first ended, centred |
+| Notification history | **failed, fixed, pass**: grouped notifications were split into fragments ("@name", "name Verified"); rows are now read around each `<abbr>` age; 21 new entries after the fix were whole notifications |
+| Pinned people in the Share list | pass for a person Instagram lists (moved to the first slot by CSS order); a person Instagram does not list cannot be pinned (already in COMPATIBILITY.md) |
+| Ghost button with Notifications open | **failed, fixed, pass**: it stayed on top of the panel; now hidden while the panel replaces the rail, back when it closes |
+| Explore grid previews | **failed, fixed, pass**: speed and picture-in-picture buttons appeared on hover previews; skipped now; feed videos keep all three controls |
+| Extension reloaded under an open tab | **failed, fixed, pass**: the old content script threw "Extension context invalidated"; it now removes its controls when the tab is shown or pressed and offers "Reload" |
+| Chrome's Errors list for InstaHost | 10 entries before (WebSocket CLOSING/CLOSED from Ghost mode's wrapper, context invalidated, "watched stories not saved"); fixed, cleared, and empty after the rest of the session |
+| Keyboard shortcuts | Chrome left Alt+Shift+P unset in this profile (Alt+Shift+G was set); the new Quick access card shows "Not set" and opens `chrome://extensions/shortcuts` |
+| Dashboard at 1872×990 | **failed, fixed, pass**: a one-card page (Stories) stretched to the sidebar's height; the empty Favorites card's title floated mid-card; "Layout and navigation" wrapped; the sidebar did not fit. All fixed; the UI audit now checks stretched pages |
+
+Not done live: Firefox (nothing yet), PRD 3 and 4, hidden chats, skip sponsored reels, App lock on a real tab.
+
 ## Re-run on the uncommitted page-cache and redesign tree, 2026-12-10
 
 Run on Windows 11, headless Chrome 156 and Firefox 161, on the working tree on top of `75a6826` (redesign, `src/instagram/page-cache.ts`, the `unavailable` media error). Instagram was never contacted; nothing here is a live result.
@@ -428,9 +449,9 @@ These remain PRD check 8's live part.
 | 2 | Keyboard settings change takes effect and persists after a restart | pass: keyboard change removes post buttons live; the setting survives a browser restart | effect pass; restart persistence pending (temporary add-ons are removed on restart; needs a signed build) | pending |
 | 3 | Feed → reels → messages without duplicate controls or stale actions | pass: three rounds of client-side navigation leave one control per post, none left over, and the action looks up the post now shown | pass (same step) | pending |
 | 4 | Account switch keeps settings and history isolated | pass: settings follow each account; per-account history is fixture-tested | pass (same) | pending |
-| 5 | Permitted download, completion, cancellation or failure recovery | partial: the button, destination menu, media lookup and Save to Gallery (a synthetic file into the real IndexedDB) pass; completion, cancel, retry and failure are fixture-tested; a real file from Instagram's CDN cannot be fetched offline | partial (same) | pending |
-| 6 | Feed filter on and off restores content | pass: Clean feed's sponsored post, and "Hide posts marked as AI", hide and return live | pass (same) | pending |
-| 7 | Kill switch removes controls; native interactions still work | pass: controls, styles and OLED colors go, Instagram's Share still receives clicks, ghost mode releases | pass (same) | pending |
+| 5 | Permitted download, completion, cancellation or failure recovery | partial: the button, destination menu, media lookup and Save to Gallery (a synthetic file into the real IndexedDB) pass; completion, cancel, retry and failure are fixture-tested; a real file from Instagram's CDN cannot be fetched offline | partial (same) | Chrome pass (2026-12-10/11: completion, cancel, failure message and recovery); Firefox pending |
+| 6 | Feed filter on and off restores content | pass: Clean feed's sponsored post, and "Hide posts marked as AI", hide and return live | pass (same) | Chrome pass (2026-12-11, Fewer distractions counts); Firefox pending |
+| 7 | Kill switch removes controls; native interactions still work | pass: controls, styles and OLED colors go, Instagram's Share still receives clicks, ghost mode releases | pass (same) | Chrome pass (2026-12-11, real popup); Firefox pending |
 | 8 | Extended browsing with and without the extension; scrolling and observer counts | synthetic: nodes and listeners identical at 20 and 80 rounds; a forced-layout cost found and fixed (see "Performance (synthetic)"); frame rate not measured | not run: `scripts/perf.mjs` reads Chrome's DevTools metrics, which Firefox's WebDriver BiDi does not offer | pending |
 
 **Other P4 items:**
@@ -439,7 +460,7 @@ These remain PRD check 8's live part.
 - Store material: PRIVACY.md, CHANGELOG.md (with "Not verified yet"), `docs/store/listing.md` (descriptions, single purpose, permission justifications, data usage, reviewer notes), six 1280×800 screenshots from synthetic pages in `docs/store/screenshots/`, icons at 16, 32, 48, 96 and 128 px, the sources zip and README build steps for reviewers.
 - **Blocked:** a signed Firefox build. Signing on addons.mozilla.org needs the owner's AMO account and API keys, and it is an outward-facing submission. Firefox restart persistence (check 2) waits for it.
 
-**Release readiness: not ready.** Every check on synthetic pages passes or is recorded as partial with the reason. PRD and PLANS.md P5 require live verification, and none has been done.
+**Release readiness: not ready.** Every check on synthetic pages passes or is recorded as partial with the reason. Live: checks 5, 6 and 7 pass in Chrome (2026-12-11); checks 1 to 4 and 8 live in Chrome, and every live check in Firefox, are still to do.
 
 ## Known issues
 

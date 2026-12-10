@@ -142,6 +142,12 @@ const PREVIEWS: Record<string, () => HTMLElement> = {
   },
 };
 
+/** What the expander of a card with no options holds. */
+const DETAIL_LABELS: Record<string, string> = {
+  [DM_TEMPLATES.id]: 'Your templates',
+  [COPY_CLEAN_LINK.id]: 'Try a link',
+};
+
 function featureCard(feature: FeatureMeta): HTMLElement {
   const titleId = uniqueId('feature-title');
   const summaryId = uniqueId('feature-summary');
@@ -199,7 +205,7 @@ function featureCard(feature: FeatureMeta): HTMLElement {
       ...members.map(rowFor),
     ));
   }
-  const optionsLabel = options.length === 0 ? 'Preview' : options.length === 1 ? '1 option' : `${options.length} options`;
+  const optionsLabel = options.length === 0 ? (DETAIL_LABELS[feature.id] ?? 'Preview') : options.length === 1 ? '1 option' : `${options.length} options`;
   const { chrome, firefox } = feature.verification;
 
   return h(
@@ -306,7 +312,7 @@ function renderSearch(): void {
   const declined = searchNotOffered(query).slice(0, 3);
   searchResults.replaceChildren(...searchHandles.map((handle) => handle.element), ...declined.map((hit) => notOfferedRow(hit.item)));
   const settingsText =
-    hits.length === 0 ? `No settings match “${query}”.` : `${hits.length} setting${hits.length === 1 ? '' : 's'} match “${query}”.`;
+    hits.length === 0 ? `No settings match “${query}”.` : `${hits.length === 1 ? '1 setting matches' : `${hits.length} settings match`} “${query}”.`;
   searchStatus.textContent =
     hits.length === 0 && declined.length === 0
       ? `No settings match “${query}”. Try a shorter or different word.`

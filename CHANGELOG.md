@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased (2026-12-11)
+
+### Changed
+- The dashboard is organized into pages by where things happen on Instagram: Privacy and safety, Feed and Explore, Reels and video, Stories, Messages, Profiles and activity, Downloads and links, Layout, Appearance. One page shows at a time, the sidebar counts what is on in each, and long cards group their options.
+- A first-run welcome offers four starting points (Standard, Private browsing, Focus and the new Minimal preset).
+- A greyed-out option says what it needs and turns it on with one press.
+- Quick access lists the browser shortcuts as the browser actually set them.
+- The popup keeps Gallery and All settings in reach, and says Ghost mode is not active while paused.
+
+### Fixed (found on live Instagram in Chrome)
+- Notification history stored grouped notifications as fragments.
+- The Ghost button stayed on top of Instagram's Notifications and Search panels.
+- Explore and profile-grid previews got speed and picture-in-picture buttons.
+- A tab left open while InstaHost was reloaded kept broken controls and logged errors; it now clears them and offers to reload.
+- Ghost mode's WebSocket wrapper made Chrome file Instagram's late sends as InstaHost errors.
+- Short dashboard pages stretched to the sidebar's height; empty cards floated their titles.
+
+### Verified live in Chrome
+- Kill switch (PRD 7), a filter off and on (PRD 6), download with cancel and failure recovery (PRD 5), Reels auto-scroll, Notification history, pinned people in the Share list, Ghost button. Firefox has not been checked live yet.
+
 ## 0.1.0 (first release candidate, 2026-12-09)
 
 First version for the Chrome Web Store and addons.mozilla.org. Everything below is tested on synthetic pages in Chrome 156 and Firefox 161. **None of it has been verified on live instagram.com yet**: see "Not verified yet" at the end.

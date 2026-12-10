@@ -84,8 +84,8 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Verification:
   - Fixture-tested: `tests/feature-host.test.ts`, `tests/copy-clean-link.test.ts`
   - Browser smoke-tested (`npm run smoke`, 2026-12-07) in Chrome 156.0.8078.48 and Firefox 161.0.1. Pausing from the popup with the keyboard removed every injected node and style live, the badge showed `OFF`, the native Share control still received clicks, and resuming restored the buttons.
-  - Live Chrome: pending. Live Firefox: pending.
-- Remaining manual check: PRD check 7 on instagram.com in each browser. With a copy-link button visible on a feed post, pause InstaHost from the popup. Confirm the button disappears without a reload and that Like, Comment and Share still work. Resume and confirm the button returns.
+  - Live Chrome 2026-12-11: pass from the real popup: 29 InstaHost nodes to 0, badge `OFF`, Instagram usable, all back on resume. Live Firefox: pending.
+- Remaining manual check: PRD check 7 on instagram.com in Firefox. With a copy-link button visible on a feed post, pause InstaHost from the popup. Confirm the button disappears without a reload and that Like, Comment and Share still work. Resume and confirm the button returns.
 
 ### links.copy-clean-link: Copy clean link for posts and reels
 
@@ -312,6 +312,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - Browser smoke-tested in Chrome 156.0.8078.48 and Firefox 161.0.1: see TESTING.md for the run
   - Chrome and Firefox UI audit on 2026-12-08 checked that Ghost stays compact and More stays clickable on each sampled frame of sidebar expansion and collapse.
   - Live Chrome reports showed a cut-off Ghost button, flicker and a covered More control. The updated placement awaits a signed-in recheck in Chrome and Firefox.
+  - Live Chrome 2026-12-11: the button sat compact above More on the feed, Explore, Reels and Messages, and toggled Ghost mode. **Failed, fixed:** it stayed on top of Instagram's Notifications panel, because opening Search or Notifications removes the icon rail and draws the panel over it. The button now hides while the rail is gone (checked after clicks and keys, and when placement runs) and returns when the panel closes; checked live. A hit test at the dock's spot was tried first and dropped: it hid the button wherever it sat beside the rail (caught by the browser smoke test). Regression test in `tests/ghost-button.test.ts`.
 - Remaining manual checks (both browsers, signed in):
   1. On the feed and in Messages and Reels, confirm that More remains clickable and Ghost stays compact above it.
   2. Move the pointer between the sidebar, Ghost and the options panel. Confirm that both the button and panel stay steady as the sidebar opens or closes.
@@ -413,6 +414,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - Fixture-tested: `tests/video-speed.test.ts`
   - Browser smoke-tested in Chrome 156.0.8078.48 and Firefox 161.0.1. The button changed a synthetic reel's speed to 1.25× and aligned with the mute toggle while clearing the caption and audio credit.
   - Live Chrome (2026-12-10): **failed on the shipped build, fixed.** On Reels, feed videos and stories the button showed on hover but could not be clicked: Instagram's tap-to-pause layer (a sibling branch several levels above the video, whose wrappers set `z-index: 0`) covered the strip. `videoAnchor` now climbs to the highest same-size positioned wrapper (up to 20 levels, stopping at one holding a second video), so the strip stacks above that layer (`tests/video-anchor.test.ts`). With the controls moved there in the live page, the button was on top on a reel, a feed video and a story, and a real click set a reel to 1.25× without pausing it. The rebuilt extension itself is not yet reloaded and re-checked. Live Firefox: pending.
+  - Live Chrome 2026-12-11: feed videos carry speed, picture-in-picture and seek bar. **Failed, fixed:** Explore's hover previews also got speed and picture-in-picture buttons on the tiles. A video inside a post or reel link and outside an `<article>` or dialog is a grid preview (`isGridPreview`, `VIDEO_SELECTORS.previewLink`) and gets none; checked live, test `tests/grid-preview.test.ts`.
 - Remaining manual checks: after reloading the rebuilt extension, on a reel, a feed video and a story, hover the video. The button appears beside the mute toggle without covering any of Instagram's controls (tags, caption, audio credit). It changes the speed audibly and does not pause the video. After a reload, the remembered speed applies. Confirm the mute toggle's label matches `VIDEO_SELECTORS.audioControl`.
 
 ### reels.video-controls: Video controls
@@ -743,7 +745,8 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Review fixes 2026-12-09: the chat's other person skips the inbox column, Notes and your own account; Share rows match any username-like text, so a lower-case name above the username no longer misleads. Regression tests in `tests/larger-features.test.ts` and `tests/ghost-extras.test.ts`.
 - Browser smoke-tested 2026-12-09 (headless Chrome 156.0.8078.48 and Firefox 161.0.1, synthetic pages): a pinned person's row is drawn first in a flex Share list; a shared reel folds and Show brings it back; the Notes row hides while inbox rows stay.
 - **Live, Chrome, 2026-12-09** (signed-in account, InstaHost build of that day): live inbox rows are `div[role=button]` without links, so rows are now matched by title (the open chat's h2 equals the row's first text). Hide this chat sat in the chat bar beside the header's info button, hid the chat's inbox row with the "1 chat hidden" line, and Show restored it. The Notes tray is found as the block before the "Messages" heading (fixture of the live structure, `tests/live-messages.test.ts`); hiding it live was not tried. Pinned people and folded reels: not tried live.
-- **Live, Chrome, 2026-12-10:** the Share dialog is a `[role=dialog]` labelled and headed "Share"; its 20 rows are `div[role=button]` with a picture and a single text, the display name, inside a flex container. No row carries a username, link or named picture (two showed a name written like a username). **Fixed:** the Share list now also leaves out a hidden chat by its title (`rowTitle`, test "Share list names"). **Fixed, then:** pinned people now also match by the name learned when the pinned person's chat is opened (`pinnedNamesKey`, per account, pinned usernames only; tests in `tests/live-messages.test.ts`). Not yet seen working live: pin someone, open their chat, then open Share on a post. Clean feed's hiding of "Share to Threads" in the same dialog worked.
+- **Live, Chrome, 2026-12-10:** the Share dialog is a `[role=dialog]` labelled and headed "Share"; its 20 rows are `div[role=button]` with a picture and a single text, the display name, inside a flex container. No row carries a username, link or named picture (two showed a name written like a username). **Fixed:** the Share list now also leaves out a hidden chat by its title (`rowTitle`, test "Share list names"). **Fixed, then:** pinned people now also match by the name learned when the pinned person's chat is opened (`pinnedNamesKey`, per account, pinned usernames only; tests in `tests/live-messages.test.ts`). Clean feed's hiding of "Share to Threads" in the same dialog worked.
+- **Live, Chrome, 2026-12-11:** pinned people **pass**: with `xorbyin` pinned and their chat opened once, the Share dialog drew that row first (`data-instahost-pin=0`, CSS order) ahead of the others; the pin was removed afterwards. A pinned person missing from Instagram's 20 suggestions cannot be moved up (as documented). Hidden chats in the Share list: not re-checked live.
 
 ### profile.list-filter: Find in lists
 
@@ -774,8 +777,8 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Behavior: while a panel headed "Notifications" is on screen (never the sidebar entry), each row around one account's profile link is kept as text without its age, with when it was first seen, per account (`accountDataKey(account, 'notificationHistory')`, up to 500), written at most once a second. The dashboard's Your history lists them with a search box (every word must appear, accents ignored) and Clear.
 - Options: `notificationHistory.enabled` (off)
 - Implementation: implemented 2026-12-09 (`src/features/notification-history/`, `NOTIFICATIONS` selectors).
-- Verification: fixture-tested (`tests/archive-and-notifications.test.ts`). Live: pending; the panel heading and row structure are modeled.
-- Remaining manual checks: open Notifications, scroll, and confirm the dashboard list matches; confirm the sidebar is never read as a notification.
+- Verification: fixture-tested (`tests/archive-and-notifications.test.ts`, including a fixture built from the live row shape). Live Chrome 2026-12-11: **failed, fixed, then passed.** Instagram's rows hold one `<abbr>` age and several profile links (every name of a grouped notification, people mentioned in a comment), so "one account per row" split them into fragments. Rows are now the largest element around one age; icon titles ("Verified") are left out. After the fix, 21 new entries were whole notifications. Firefox: pending. Entries stored by the earlier build stay until Clear.
+- Remaining manual checks: Firefox; scrolling far down the panel.
 - Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): a notifications panel is stored for the account and listed in Your history.
 - Review fix 2026-12-09: a row's text leaves out its buttons and age, so a notification is kept once when Follow becomes Following. Regression test in `tests/archive-and-notifications.test.ts`.
 
@@ -785,7 +788,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Feasibility: direct support. Manifest `commands` work in Chrome and Firefox, and the browser lets people change the keys.
 - Behavior: Alt+Shift+P pauses or resumes InstaHost (the kill switch); Alt+Shift+G turns Ghost mode on or off for the settings profile of the account seen last; "Open InstaHost settings" has no default key. In the page, Video controls adds K, M, J and L for the video being watched (`reels.video-controls`), Message templates Alt+T.
 - Implementation: implemented 2026-12-09 (`src/core/commands.ts`, `src/core/shortcuts.ts`, background `commands.onCommand`).
-- Verification: fixture-tested (`tests/larger-features.test.ts`, "Keyboard shortcuts"); both built manifests carry the three commands. Pressing the keys in a real browser: pending (the smoke harness cannot send browser-level shortcuts).
+- Verification: fixture-tested (`tests/larger-features.test.ts`, "Keyboard shortcuts"); both built manifests carry the three commands. Live Chrome 2026-12-11: the owner's Chrome had left Alt+Shift+P unassigned (Alt+Shift+G was assigned), so the pause shortcut did nothing. Suggested keys are only suggestions; the dashboard's Quick access now has a Keyboard shortcuts card that shows the key the browser actually set, "Not set" for refused ones, and opens the browser's shortcut settings (`src/entrypoints/options/shortcuts.ts`, test in `tests/welcome.test.ts`).
 - Remaining manual checks: press each shortcut in Chrome and Firefox; check chrome://extensions/shortcuts and Firefox's Manage Extension Shortcuts list them.
 
 ### adv.diagnostics: Troubleshooting report
@@ -1029,7 +1032,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Implementation: implemented (`src/features/reel-autoscroll/`)
 - Verification:
   - Fixture-tested: `tests/reel-autoscroll.test.ts`.
-  - Live Chrome: pending. Live Firefox: pending.
+  - Live Chrome 2026-12-11: pass. Turned on from popup search with the new "Turn on Reels auto-scroll" link; a 47 s reel moved on to the next when it ended, and the next reel sat centred in the viewer. Skipping sponsored reels was not seen (none came up). Live Firefox: pending.
 - Remaining manual checks: turn it on, watch a reel to its end, and confirm the next one comes into view and starts. Confirm that pausing stops it, and that a sponsored reel is skipped. Check whether scrolling the unit into view is how Instagram's viewer moves to the next reel, or whether it needs its own scroller.
 - Known limitations: Instagram's viewer may snap-scroll inside its own container. If `scrollIntoView` does not move it, auto-scroll does nothing and needs a live fix. Sponsored reels are recognized in English only.
 - Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): a real clip recorded in the page plays to its end, and the next reel is scrolled to the top.
