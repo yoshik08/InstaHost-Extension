@@ -414,6 +414,30 @@ describe('Reels scroll lock and inner panels (review fix, 2026-12-09)', () => {
   });
 });
 
+describe('Share list names (live markup, 2026-12-10)', () => {
+  it('leaves a hidden chat out of the Share list by its title when the row shows only a display name', async () => {
+    await storage.setItem(hiddenChatsKey(FIXTURE_ACCOUNT), [
+      { id: '111', peer: null, title: 'Best Friend', at: 1 },
+      { id: '222', peer: 'other', title: null, at: 2 },
+    ]);
+    document.body.innerHTML = feedPage(feedPost('P1'));
+    start(CHAT_TOOLS.id).apply(state({}));
+    await flush();
+    document.body.insertAdjacentHTML('beforeend', `<div role="dialog" aria-label="Share"><h1>Share</h1>
+      <div style="display: flex">
+        <div role="button" data-test="named"><img alt="User avatar" src="data:,"><span>Best Friend</span></div>
+        <div role="button" data-test="namesake"><img alt="User avatar" src="data:,"><span>Best Friends</span></div>
+        <div role="button" data-test="plain"><img alt="User avatar" src="data:,"><span>Someone Else</span></div></div></div>`);
+    await flush();
+    expect(document.querySelector('[data-test="named"]')!.hasAttribute(HIDDEN_CHAT_ATTR)).toBe(true);
+    expect(document.querySelector('[data-test="namesake"]')!.hasAttribute(HIDDEN_CHAT_ATTR)).toBe(false);
+    expect(document.querySelector('[data-test="plain"]')!.hasAttribute(HIDDEN_CHAT_ATTR)).toBe(false);
+    host!.apply(state({ [CHAT_TOOLS.hiddenChats]: false }));
+    await flush();
+    expect(document.querySelector(`[${HIDDEN_CHAT_ATTR}]`)).toBeNull();
+  });
+});
+
 describe('Share list usernames (review fix, 2026-12-09)', () => {
   it('matches a pinned or hidden username even when the name above it is written like a username', async () => {
     await saveList('default', 'pinnedRecipients', ['best.friend']);

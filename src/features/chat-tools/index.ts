@@ -2,11 +2,14 @@
  * Chat tools (FEATURES.md: dm.chat-tools). Each option on its own:
  *
  * - Hidden chats (privacy.hidden-chats, share.hide-hidden-chats): a button in
- *   each chat hides it from the inbox and, by the other person's username,
- *   from the Share list. A line at the top of the inbox says how many are
- *   hidden and shows them for the visit. Stored per Instagram account.
+ *   each chat hides it from the inbox and, by the other person's username or
+ *   the chat's title, from the Share list. A line at the top of the inbox says
+ *   how many are hidden and shows them for the visit. Stored per Instagram
+ *   account.
  * - Pinned people (share.pin-recipients): rows of the Share list whose
  *   username is on the profile's pinned list get a CSS order, so they lead.
+ *   Live, the Share list shows display names only (2026-12-10), so a pin
+ *   matches only when the name shown is the username (COMPATIBILITY.md).
  * - Fold reels (dm.hide-reels-in-chats): a reel link in a chat is replaced by
  *   a one-line note with Show.
  * - Hide the Notes row (notes.hide-tray).
@@ -89,6 +92,20 @@ export function rowUsernames(row: Element): string[] {
     if (USERNAME.test(text) && /[a-z]/.test(text) && !out.includes(text)) out.push(text);
   }
   return out;
+}
+
+/**
+ * The name a Share-list row shows: its first non-empty leaf text. On Instagram
+ * Web (2026-12-10) that is the person's or group's display name, the same text
+ * the inbox and the chat header show as the chat's title.
+ */
+export function rowTitle(row: Element): string | null {
+  for (const leaf of Array.from(row.querySelectorAll('span, div'))) {
+    if (leaf.childElementCount !== 0) continue;
+    const text = leaf.textContent?.trim() ?? '';
+    if (text) return text;
+  }
+  return null;
 }
 
 /** The first candidate username, for display and tests. */
@@ -225,19 +242,22 @@ function startChatTools(ctx: FeatureContext): void {
   const markShare = (root: ParentNode) => {
     if (!on.hidden && !on.pinned) return;
     // No hidden person and nobody pinned: the Share list is left exactly as Instagram drew it.
-    if (!hidden.some((h) => h.peer !== null) && pinned.length === 0 && !shareMarked) return;
+    if (!hidden.some((h) => h.peer !== null || h.title !== null) && pinned.length === 0 && !shareMarked) return;
     if (root === doc.body) shareMarked = false;
     const dialogs = root instanceof Element && root.matches('[role="dialog"]') ? [root] : Array.from(root.querySelectorAll('[role="dialog"]'));
     const owner = root instanceof Element ? root.closest('[role="dialog"]') : null;
     if (owner) dialogs.push(owner);
     const peers = new Set(hidden.map((h) => h.peer).filter((p): p is string => p !== null));
+    const titles = new Set(hidden.map((h) => h.title).filter((t): t is string => t !== null));
     for (const dialog of dialogs) {
       if (dialog.closest('[data-instahost]') || !isShareDialog(dialog)) continue;
       for (const row of Array.from(dialog.querySelectorAll(SELECT.shareRow))) {
         if (!row.querySelector('img') || row.parentElement?.closest(SELECT.shareRow)) continue;
         const names = rowUsernames(row);
-        if (names.length === 0) continue;
-        const hide = on.hidden && !reveal && names.some((name) => peers.has(name));
+        // Live (2026-12-10) the Share list shows only the person's or group's name, the same text as the chat's title.
+        const title = rowTitle(row);
+        if (names.length === 0 && title === null) continue;
+        const hide = on.hidden && !reveal && (names.some((name) => peers.has(name)) || (title !== null && titles.has(title)));
         row.toggleAttribute(HIDDEN_CHAT_ATTR, hide);
         const positions = on.pinned ? names.map((name) => pinned.indexOf(name)).filter((i) => i >= 0) : [];
         const index = positions.length ? Math.min(...positions) : -1;

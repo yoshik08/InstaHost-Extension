@@ -142,6 +142,16 @@ Two existing steps failed first, and both were out-of-date checks, not code bugs
 | Story viewer | Story tools button clickable; Ghost mode was on with every option, so the views were held |
 | Start page | Instagram's home opened the Messages inbox, as the owner's Start page or Messages-only setting asks; the Home button still reached the feed |
 
+**Live, Chrome, 2026-12-10, after reloading the rebuilt extension** (build with the new `videoAnchor`):
+
+| Area | Result |
+| --- | --- |
+| Video speed, seek bar, picture in picture | **pass:** on a reel, real clicks seeked to 75 % (5.56 s of 7.34 s) and set 1.25× without pausing (speed put back to 1× afterwards); every control hit-testable on two feed videos and a video story; in the story the strip sits left of Instagram's mute and pause, the seek bar along the bottom edge |
+| Start page | pass: `/?variant=following` opened the Following feed |
+| Share dialog | `[role=dialog]` labelled and headed "Share"; 20 rows, `div[role=button]` with a picture and one text (the display name), in a flex container. **Found:** no usernames in rows, so hidden chats are now also matched by title (fixed) and pinned people are partial (COMPATIBILITY.md). Clean feed hid "Share to Threads" |
+| Clean feed | pass: 23 feed posts scanned while scrolling; 11 hidden by InstaHost (5 of them sponsored); no visible sponsored or "Suggested for you" post |
+| Kill switch (PRD check 7) | not verifiable here: synthetic Alt+Shift+P does not reach browser extension commands, and Claude in Chrome cannot open the popup. Needs the owner |
+
 ## Automated coverage
 
 | Area | Suite | What is covered |
