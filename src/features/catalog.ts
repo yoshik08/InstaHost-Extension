@@ -995,9 +995,9 @@ export const FEATURES: readonly FeatureMeta[] = [
     summary:
       'Hide chosen chats from your inbox and the Share list, pin people to the top of the Share list, fold reels people send you, and hide the Notes row.',
     feasibility: 'browser equivalent',
-    verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
+    verification: { chrome: 'live-verified', firefox: 'fixture-tested' },
     compatibilityNote:
-      'Hiding is only in this browser: the chats stay in your account, and Instagram’s app and other browsers show them. It is not a privacy guarantee; use App lock to keep the hidden list out of reach. Pinning needs the person in Instagram’s Share list. Pinning was checked in Chrome on Instagram; hidden chats and Firefox are not yet.',
+      'Hiding is only in this browser: the chats stay in your account, and Instagram’s app and other browsers show them. It is not a privacy guarantee; use App lock to keep the hidden list out of reach. Pinning needs the person in Instagram’s Share list. Hidden chats and pinning were checked in Chrome on Instagram; Firefox is not yet.',
     masterSetting: CHAT_TOOLS.enabled,
     keywords: ['hidden chats', 'hide chat', 'archive', 'secret', 'inbox', 'share sheet', 'pin', 'pinned', 'recipients', 'notes', 'reels in chats', 'dm'],
     settings: [

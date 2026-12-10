@@ -38,6 +38,10 @@ Commands come from `package.json` and the npm lockfile (`package-lock.json`). Al
   - Confirmed by reverting only the CLI-path correction: every suite failed again. With the fix, 6 of 6 runs from a lower-case working directory passed.
 - `npm run smoke` needs Node 22.18+ or 23.6+ (built-in TypeScript type stripping, used to import the fixture module). It drives the locally installed browsers through `puppeteer-core`. `CHROME_PATH` and `FIREFOX_PATH` override the default Windows install paths. It never contacts Instagram: requests to `https://www.instagram.com/` are answered with the markup from `tests/fixtures/instagram.ts` (a profile page at `/smoke.someone/`, `{}` for `/api/` paths), and all other requests are aborted. Downloads are therefore checked only up to the media-info request.
 
+## Release run, 2026-12-11
+
+`npm run typecheck` clean; `npm test` 801 of 801 in 74 files; `npm run package` → `instahost-0.1.0-chrome.zip` (396.1 kB), `instahost-0.1.0-firefox.zip` (396.2 kB, larger than on 2026-12-09 because of the bundled fonts); `npm run lint:firefox` 0 errors, 1 known warning. Smoke from the zips unpacked into new folders (`SMOKE_*_EXTENSION`): Chrome 102 of 102, Firefox 98 of 98 plus 3 not verifiable (console of extension pages, the framed App lock form, the extension's own first-run tab). `npm run ui-audit`: 0 errors in both, including every dashboard page, the welcome card and the stretched-layout check.
+
 ## Live, Chrome, 2026-12-11 (owner's signed-in account, real input)
 
 Chrome 156 on Windows 11, the unpacked `.output/chrome-mv3` build reloaded after each fix. Driven with real mouse and keyboard input (Windows `SendInput` from PowerShell, desktop screenshots) because the browser tool cannot open extension pages; page state read with Claude in Chrome. Settings changed for a check were put back afterwards (Fewer distractions off, Reels auto-scroll off, Notification history off, the pinned list empty).
@@ -57,7 +61,10 @@ Chrome 156 on Windows 11, the unpacked `.output/chrome-mv3` build reloaded after
 | Keyboard shortcuts | Chrome left Alt+Shift+P unset in this profile (Alt+Shift+G was set); the new Quick access card shows "Not set" and opens `chrome://extensions/shortcuts` |
 | Dashboard at 1872×990 | **failed, fixed, pass**: a one-card page (Stories) stretched to the sidebar's height; the empty Favorites card's title floated mid-card; "Layout and navigation" wrapped; the sidebar did not fit. All fixed; the UI audit now checks stretched pages |
 
-Not done live: Firefox (nothing yet), PRD 3 and 4, hidden chats, skip sponsored reels, App lock on a real tab.
+| PRD 3, feed → Reels → Messages, three rounds by Instagram's own links | pass: one InstaHost control of each kind per feed post every round, Reels controls present, none left over in Messages |
+| Hidden chats | pass: Hide this chat removed the row from the inbox with "1 chat hidden by InstaHost — Show", the Share list left the chat out, and Show brought it back |
+
+Not done live: Firefox (not signed in to Instagram there; signing in is the owner's step), PRD 4 (one account), PRD 8, skip sponsored reels, App lock on a real tab.
 
 ## Re-run on the uncommitted page-cache and redesign tree, 2026-12-10
 
@@ -447,7 +454,7 @@ These remain PRD check 8's live part.
 | --- | --- | --- | --- | --- |
 | 1 | Clean install; popup and dashboard open without errors | pass: installs from the zip's contents, popup and dashboard render, no console or page errors | pass with a limit: installs as a temporary add-on, popup and dashboard render; this harness cannot read Firefox's extension-page console, so the Browser Console check stays manual | pending |
 | 2 | Keyboard settings change takes effect and persists after a restart | pass: keyboard change removes post buttons live; the setting survives a browser restart | effect pass; restart persistence pending (temporary add-ons are removed on restart; needs a signed build) | pending |
-| 3 | Feed → reels → messages without duplicate controls or stale actions | pass: three rounds of client-side navigation leave one control per post, none left over, and the action looks up the post now shown | pass (same step) | pending |
+| 3 | Feed → reels → messages without duplicate controls or stale actions | pass: three rounds of client-side navigation leave one control per post, none left over, and the action looks up the post now shown | pass (same step) | Chrome pass (2026-12-11, three rounds); Firefox pending |
 | 4 | Account switch keeps settings and history isolated | pass: settings follow each account; per-account history is fixture-tested | pass (same) | pending |
 | 5 | Permitted download, completion, cancellation or failure recovery | partial: the button, destination menu, media lookup and Save to Gallery (a synthetic file into the real IndexedDB) pass; completion, cancel, retry and failure are fixture-tested; a real file from Instagram's CDN cannot be fetched offline | partial (same) | Chrome pass (2026-12-10/11: completion, cancel, failure message and recovery); Firefox pending |
 | 6 | Feed filter on and off restores content | pass: Clean feed's sponsored post, and "Hide posts marked as AI", hide and return live | pass (same) | Chrome pass (2026-12-11, Fewer distractions counts); Firefox pending |
@@ -460,7 +467,7 @@ These remain PRD check 8's live part.
 - Store material: PRIVACY.md, CHANGELOG.md (with "Not verified yet"), `docs/store/listing.md` (descriptions, single purpose, permission justifications, data usage, reviewer notes), six 1280×800 screenshots from synthetic pages in `docs/store/screenshots/`, icons at 16, 32, 48, 96 and 128 px, the sources zip and README build steps for reviewers.
 - **Blocked:** a signed Firefox build. Signing on addons.mozilla.org needs the owner's AMO account and API keys, and it is an outward-facing submission. Firefox restart persistence (check 2) waits for it.
 
-**Release readiness: not ready.** Every check on synthetic pages passes or is recorded as partial with the reason. Live: checks 5, 6 and 7 pass in Chrome (2026-12-11); checks 1 to 4 and 8 live in Chrome, and every live check in Firefox, are still to do.
+**Release readiness: not ready.** Every check on synthetic pages passes or is recorded as partial with the reason. Live: checks 3, 5, 6 and 7 pass in Chrome (2026-12-11); checks 1, 2, 4 and 8 live in Chrome, and every live check in Firefox, are still to do.
 
 ## Known issues
 
