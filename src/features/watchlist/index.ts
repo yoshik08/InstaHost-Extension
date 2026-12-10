@@ -219,7 +219,14 @@ function startWatchlist(ctx: FeatureContext): void {
       event.preventDefault();
       event.stopPropagation();
       const username = button.dataset.username!;
-      const change = watched(username) ? removeWatch(account, username) : addWatch(account, username).then((result) => (result === 'added' ? checkVisited(username, true) : undefined));
+      // Show the new state from the saved list at once: storage change events can arrive well after the write.
+      const sync = () => loadWatchlist(account).then((next) => !scope.disposed && refresh(next));
+      const change = watched(username)
+        ? removeWatch(account, username).then(sync)
+        : addWatch(account, username).then(async (result) => {
+            await sync();
+            if (result === 'added') await checkVisited(username, true);
+          });
       void change.catch(() => ctx.warn('watchlist: list not saved'));
     },
     { capture: true },

@@ -14,6 +14,7 @@ import { saveMedia } from '../core/gallery/save-media';
 import { dashboardHash, isOpenDashboard } from '../core/messages';
 import { runCommand } from '../core/shortcuts';
 import { globalItem, loadSnapshot } from '../core/settings/store';
+import { welcomeItem } from '../core/settings/quick';
 import { DOWNLOADS } from '../features/catalog';
 
 const jobsItem = storage.defineItem<ManagerSnapshot>('session:downloadJobs');
@@ -88,6 +89,11 @@ export default defineBackground(() => {
   // App lock: every browser start begins locked (src/core/app-lock.ts).
   browser.runtime.onStartup.addListener(() => void lockNow());
   browser.runtime.onInstalled.addListener(sync);
+  // First run only: open the welcome screen on the dashboard (src/entrypoints/options/welcome.ts).
+  browser.runtime.onInstalled.addListener((details) => {
+    if (details.reason !== 'install') return;
+    void welcomeItem.setValue('pending').then(() => browser.tabs.create({ url: browser.runtime.getURL('/options.html#welcome') })).catch(() => undefined);
+  });
   sync();
   startDownloads();
   startGallerySaves();

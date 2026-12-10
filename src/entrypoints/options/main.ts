@@ -13,7 +13,7 @@ import type {
   FeatureMeta,
   VerificationLevel,
 } from '../../core/settings/types';
-import { ACCENT, CATEGORIES, CHAT_TOOLS, GHOST_MODE, CHAT_BACKGROUNDS, CONTENT_FILTERS, COPY_CLEAN_LINK, DM_TEMPLATES, EXACT_DATES, FEATURES, FONT, REEL_LIMITS } from '../../features/catalog';
+import { ACCENT, CATEGORIES, FEATURE_ORDER, OPTION_GROUPS, CHAT_TOOLS, GHOST_MODE, CHAT_BACKGROUNDS, CONTENT_FILTERS, COPY_CLEAN_LINK, DM_TEMPLATES, EXACT_DATES, FEATURES, FONT, REEL_LIMITS } from '../../features/catalog';
 import { cleanInstagramLink } from '../../instagram/urls';
 import { createKillSwitch, createSearchField, createSettingRow, createSwitch, saveSetting, type RowHandle } from '../../ui/components';
 import { h, uniqueId } from '../../ui/dom';
@@ -78,6 +78,7 @@ function updateAll(): void {
   profilesSection.update(view);
   historySection.update(directory);
   quickSection.update(state, profileName(directory, state.profileId));
+  for (const { category, element } of navCounts) element.textContent = sectionCount(category, state.values);
 }
 
 const historySection = createHistorySection();
@@ -180,6 +181,25 @@ function featureCard(feature: FeatureMeta): HTMLElement {
   const feasibility = FEASIBILITY_TEXT[feature.feasibility];
   const options = feature.settings.filter((s) => s.id !== feature.masterSetting);
   const preview = PREVIEWS[feature.id]?.();
+  const rowFor = (setting: (typeof options)[number]) => track(createSettingRow(setting, feature, { quietMaster: true, onError: showError }));
+  // Said once per card, instead of under every option, while the feature is off.
+  const offNote = h('p', { class: 'ih-options-off', text: `Turn on ${feature.name} to use these options.`, attrs: { hidden: '' } });
+  if (!feature.alwaysOn && options.length > 0) {
+    handles.push({ element: offNote, update(next) { offNote.hidden = next.values[feature.masterSetting] === true; } });
+  }
+  const groups = OPTION_GROUPS[feature.id] ?? [];
+  const grouped = new Set(groups.flatMap((g) => g.settings));
+  const optionNodes: HTMLElement[] = options.filter((o) => !grouped.has(o.id)).map(rowFor);
+  for (const group of groups) {
+    const members = group.settings.map((id) => options.find((o) => o.id === id)).filter((o) => o !== undefined);
+    if (members.length === 0) continue;
+    const labelId = uniqueId('option-group');
+    optionNodes.push(h('div', { class: 'ih-option-group', attrs: { role: 'group', 'aria-labelledby': labelId } },
+      h('p', { class: 'ih-option-group-label', text: group.label, attrs: { id: labelId } }),
+      ...members.map(rowFor),
+    ));
+  }
+  const optionsLabel = options.length === 0 ? 'Preview' : options.length === 1 ? '1 option' : `${options.length} options`;
   const { chrome, firefox } = feature.verification;
 
   return h(
@@ -200,13 +220,8 @@ function featureCard(feature: FeatureMeta): HTMLElement {
       ? h(
           'details',
           { class: 'ih-options' },
-          h('summary', {}, createIcon(document, 'chevron', 16), h('span', { text: 'Options' })),
-          h(
-            'div',
-            { class: 'ih-options-body' },
-            ...options.map((setting) => track(createSettingRow(setting, feature, { onError: showError }))),
-            preview,
-          ),
+          h('summary', {}, createIcon(document, 'chevron', 16), h('span', { text: optionsLabel })),
+          h('div', { class: 'ih-options-body' }, offNote, ...optionNodes, preview),
         )
       : null,
     h('details', { class: 'ih-options ih-feature-compat' },
@@ -223,15 +238,30 @@ function featureCard(feature: FeatureMeta): HTMLElement {
   );
 }
 
-function categorySection(categoryId: string, name: string): HTMLElement | null {
-  const features = FEATURES.filter((f) => f.category === categoryId);
+const orderOf = (id: string) => {
+  const index = FEATURE_ORDER.indexOf(id);
+  return index === -1 ? FEATURE_ORDER.length + FEATURES.findIndex((f) => f.id === id) : index;
+};
+
+function categorySection(categoryId: string, name: string, summary: string): HTMLElement | null {
+  const features = FEATURES.filter((f) => f.category === categoryId).sort((a, b) => orderOf(a.id) - orderOf(b.id));
   if (features.length === 0) return null;
   return h(
     'section',
     { class: 'ih-category', attrs: { id: `cat-${categoryId}`, 'aria-labelledby': `cat-${categoryId}-title` } },
-    h('h2', { text: name, attrs: { id: `cat-${categoryId}-title`, tabindex: '-1' } }),
+    h('div', { class: 'ih-category-head' },
+      h('h2', { text: name, attrs: { id: `cat-${categoryId}-title`, tabindex: '-1' } }),
+      h('p', { class: 'ih-muted', text: summary }),
+    ),
     ...features.map(featureCard),
   );
+}
+
+/** How many switchable features of a section are on, for the sidebar. */
+function sectionCount(categoryId: string, values: ExtensionState['values']): string {
+  const features = FEATURES.filter((f) => f.category === categoryId && !f.alwaysOn);
+  if (features.length === 0) return '';
+  return `${features.filter((f) => values[f.masterSetting] === true).length}/${features.length}`;
 }
 
 /* Search */
@@ -261,7 +291,7 @@ function renderSearch(): void {
   const query = searchInput.value.trim();
   const searching = query.length > 0;
   searchSection.hidden = !searching;
-  for (const section of browseSections) section.hidden = searching;
+  showActivePage(searching);
   updateNavigation();
   if (!searching) {
     searchHandles = [];
@@ -410,7 +440,7 @@ const navigationGroups = [
     name: 'Settings',
     links: [
       { href: '#quick', label: 'Quick access' },
-      ...CATEGORIES.filter((c) => FEATURES.some((f) => f.category === c.id)).map((c) => ({ href: `#cat-${c.id}`, label: c.name })),
+      ...CATEGORIES.filter((c) => FEATURES.some((f) => f.category === c.id)).map((c) => ({ href: `#cat-${c.id}`, label: c.name, count: c.id })),
     ],
   },
   {
@@ -434,14 +464,14 @@ const navigationGroups = [
 ];
 const sectionIcons: Record<string, IconName> = {
   '#quick': 'bolt',
-  '#cat-links': 'link',
   '#cat-privacy': 'shield',
-  '#cat-filters': 'filter',
+  '#cat-feed': 'filter',
   '#cat-playback': 'play',
-  '#cat-downloads': 'download',
-  '#cat-profiles': 'user',
+  '#cat-stories': 'clock',
   '#cat-messages': 'chat',
-  '#cat-safeguards': 'check',
+  '#cat-profiles': 'user',
+  '#cat-downloads': 'download',
+  '#cat-layout': 'check',
   '#cat-appearance': 'palette',
   '#profiles': 'users',
   '#history': 'clock',
@@ -459,15 +489,21 @@ const sectionSelect = h('select', { class: 'ih-select', attrs: { id: 'section-se
   )),
 );
 const sectionLinks = new Map<string, HTMLAnchorElement>();
+const navCounts: { category: string; element: HTMLElement }[] = [];
 const nav = h('nav', { class: 'ih-nav', attrs: { 'aria-label': 'Settings sections' } },
   h('div', { class: 'ih-nav-panel' }, ...navigationGroups.map((group) => h('div', { class: 'ih-nav-group' },
     h('p', { class: 'ih-eyebrow', text: group.name }),
-    h('ul', {}, ...group.links.map((link) => {
+    h('ul', {}, ...group.links.map((link: { href: string; label: string; count?: string }) => {
       const external = !link.href.startsWith('#');
+      let count: HTMLElement | null = null;
+      if (link.count) {
+        count = h('span', { class: 'ih-nav-count', attrs: { title: 'Features turned on' } });
+        navCounts.push({ category: link.count, element: count });
+      }
       const anchor = h('a', { attrs: { href: link.href } },
         createIcon(document, sectionIcons[link.href] ?? 'info', 17),
         h('span', { text: link.label }),
-        createIcon(document, external ? 'external' : 'chevron', 14),
+        count ?? createIcon(document, external ? 'external' : 'chevron', 14),
       );
       if (!external) sectionLinks.set(link.href, anchor);
       return h('li', {}, anchor);
@@ -480,9 +516,20 @@ function hashTarget(hash: string): HTMLElement | null {
   return document.getElementById(hash.slice(1).split(':')[0] ?? '');
 }
 
-function updateNavigation(): void {
+/** The page (top-level section) a location belongs to; Quick access by default. */
+function activePage(): HTMLElement | undefined {
   const target = hashTarget(location.hash);
-  const active = searchInput.value.trim() ? '' : `#${target?.closest('.ih-category')?.id ?? 'quick'}`;
+  return browseSections.find((section) => target && section.contains(target)) ?? browseSections[0];
+}
+
+/** One section at a time: the dashboard is a set of pages, not one long scroll. */
+function showActivePage(searching: boolean): void {
+  const active = activePage();
+  for (const section of browseSections) section.hidden = searching || section !== active;
+}
+
+function updateNavigation(): void {
+  const active = searchInput.value.trim() ? '' : `#${activePage()?.id ?? 'quick'}`;
   sectionSelect.value = sectionLinks.has(active) ? active : '';
   for (const [href, link] of sectionLinks) {
     if (href === active) link.setAttribute('aria-current', 'location');
@@ -525,7 +572,7 @@ if (app) {
   installLockGate({ content: app, what: 'the dashboard' });
   browseSections.push(quickSection.element);
   for (const category of CATEGORIES) {
-    const section = categorySection(category.id, category.name);
+    const section = categorySection(category.id, category.name, category.summary);
     if (section) browseSections.push(section);
   }
   browseSections.push(profilesSection.element);
@@ -601,6 +648,7 @@ function focusHashTarget(): void {
   const options = target?.querySelector<HTMLDetailsElement>(':scope > .ih-options:not(.ih-feature-compat)');
   if (options) options.open = true;
   const heading = target?.querySelector<HTMLElement>('h2, h3');
-  heading?.scrollIntoView({ block: 'start' });
+  if (target && browseSections.includes(target)) window.scrollTo({ top: 0 });
+  else heading?.scrollIntoView({ block: 'start' });
   heading?.focus({ preventScroll: true });
 }

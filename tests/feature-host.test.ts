@@ -13,7 +13,7 @@ const CATALOG: FeatureMeta[] = [
   {
     id: 'alpha',
     name: 'Alpha',
-    category: 'links',
+    category: 'downloads',
     summary: '',
     feasibility: 'direct support',
     verification: { chrome: 'none', firefox: 'none' },
@@ -23,7 +23,7 @@ const CATALOG: FeatureMeta[] = [
   {
     id: 'broken',
     name: 'Broken',
-    category: 'links',
+    category: 'downloads',
     summary: '',
     feasibility: 'direct support',
     verification: { chrome: 'none', firefox: 'none' },
@@ -33,7 +33,7 @@ const CATALOG: FeatureMeta[] = [
   {
     id: 'absent',
     name: 'Absent',
-    category: 'links',
+    category: 'downloads',
     summary: '',
     feasibility: 'direct support',
     verification: { chrome: 'none', firefox: 'none' },

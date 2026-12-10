@@ -11,9 +11,10 @@ import type { ExtensionState } from '../../core/settings/types';
 import { FEATURES_BY_ID, SETTINGS_BY_ID } from '../../features/catalog';
 import { createSettingRow, type RowHandle } from '../../ui/components';
 import { h } from '../../ui/dom';
+import { createWelcomeCard } from './welcome';
 import { createIcon, type IconName } from '../../ui/icons';
 
-const presetIcons: Record<string, IconName> = { privacy: 'shield', focus: 'target', clean: 'filter', defaults: 'reset' };
+const presetIcons: Record<string, IconName> = { privacy: 'shield', focus: 'target', clean: 'filter', minimal: 'moon', defaults: 'reset' };
 
 export interface QuickSection {
   element: HTMLElement;
@@ -26,6 +27,7 @@ export function createQuickSection(onError: (message: string) => void): QuickSec
   let favoriteRows: RowHandle[] = [];
   let recentRows: RowHandle[] = [];
   const status = h('p', { class: 'ih-muted ih-quick-status', attrs: { role: 'status' } });
+  const welcome = createWelcomeCard(onError);
 
   // --- Presets ---
   const confirmRow = h('div', { class: 'ih-actions ih-preset-confirm', attrs: { hidden: '', role: 'group', 'aria-label': 'Confirm preset' } });
@@ -109,6 +111,7 @@ export function createQuickSection(onError: (message: string) => void): QuickSec
     'section',
     { class: 'ih-category', attrs: { id: 'quick', 'aria-labelledby': 'quick-title' } },
     h('h2', { text: 'Quick access', attrs: { id: 'quick-title', tabindex: '-1' } }),
+    welcome.element,
     h(
       'div',
       { class: 'ih-card ih-presets' },
@@ -127,6 +130,7 @@ export function createQuickSection(onError: (message: string) => void): QuickSec
     update(next, name) {
       state = next;
       profileName = name;
+      welcome.update(next, name);
       for (const row of favoriteRows) row.update(next);
       for (const row of recentRows) row.update(next);
     },

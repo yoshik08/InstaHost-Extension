@@ -415,10 +415,33 @@ async function audit(browserName, browser, base) {
   await openExtensionPage(dashboard, `${base}/options.html`, '#feature-distractions');
   await dashboard.waitForFunction(() => document.querySelector('.ih-profile-bar select')?.options.length > 0, { timeout: 5000 });
   await shot(dashboard, 'dashboard-top');
+  // First-run welcome: shown after a fresh install, as the background marks it.
+  await dashboard.evaluate(() => (globalThis.browser ?? globalThis.chrome).storage.local.set({ 'quick:welcome': 'pending' }));
+  const welcomeShown = await dashboard.waitForFunction(() => document.querySelector('#welcome') && !document.querySelector('#welcome').hidden, { timeout: 5000, polling: 100 }).then(() => true).catch(() => false);
+  if (!welcomeShown) report.push({ browser: browserName, surface: 'dashboard-welcome', severity: 'error', check: 'welcome shown', element: '#welcome', detail: 'never appeared after marking it pending' });
+  else {
+    await dashboard.evaluate(() => { location.hash = '#welcome'; });
+    await new Promise((r) => setTimeout(r, 300));
+    await surface(dashboard, 'dashboard-welcome', 'document', 40, false);
+    await shot(dashboard, 'dashboard-welcome');
+    await dashboard.evaluate(() => [...document.querySelectorAll('#welcome button')].find((b) => b.textContent === 'Skip').click());
+    const gone = await dashboard.waitForFunction(() => document.querySelector('#welcome').hidden, { timeout: 5000, polling: 100 }).then(() => true).catch(() => false);
+    if (!gone) report.push({ browser: browserName, surface: 'dashboard-welcome', severity: 'error', check: 'skip hides welcome', element: '#welcome', detail: 'still shown after Skip' });
+  }
+  /** The dashboard shows one section at a time: open the page that holds the element, as its link would. */
+  const revealPage = async (selector) => {
+    await dashboard.evaluate((sel) => {
+      const el = document.querySelector(sel);
+      const page = el?.closest('main > section');
+      if (page?.hidden) location.hash = `#${el.closest('[id]')?.id ?? page.id}`;
+    }, selector);
+    await new Promise((r) => setTimeout(r, 200));
+  };
   /** Turn a switch on by keyboard; fall back to a click when this browser's keyboard input does not arrive. */
   const switchOn = async (selector) => {
     const state = () => dashboard.$eval(selector, (el) => el.getAttribute('aria-checked')).catch(() => null);
     if ((await state()) === 'true') return;
+    await revealPage(selector);
     await dashboard.focus(selector);
     await dashboard.keyboard.press('Space');
     await new Promise((r) => setTimeout(r, 300));
@@ -439,7 +462,20 @@ async function audit(browserName, browser, base) {
   await new Promise((r) => setTimeout(r, 200));
   for (const id of ['distractions.storiesTray', 'distractions.exploreGrid']) await switchOn(`[data-setting="${id}"] .ih-switch`);
   await new Promise((r) => setTimeout(r, 300));
+  await revealPage('#feature-distractions');
   await surface(dashboard, 'dashboard-wide', 'document', 300, true);
+  // Every other page of the dashboard, one at a time, with every card's options open.
+  const pages = await dashboard.evaluate(() => [...document.querySelectorAll('main > section.ih-category')].map((el) => el.id).filter((id) => id && id !== 'search-results'));
+  for (const id of pages) {
+    await dashboard.evaluate((hash) => { location.hash = hash; }, `#${id}`);
+    await new Promise((r) => setTimeout(r, 250));
+    await dashboard.evaluate((pageId) => { for (const d of document.querySelectorAll(`#${pageId} details`)) d.open = true; }, id);
+    await new Promise((r) => setTimeout(r, 150));
+    const visible = await dashboard.evaluate((pageId) => !document.getElementById(pageId).hidden && [...document.querySelectorAll('main > section.ih-category')].filter((el) => !el.hidden).length === 1, id);
+    if (!visible) report.push({ browser: browserName, surface: `dashboard-page ${id}`, severity: 'error', check: 'one page at a time', element: `#${id}`, detail: 'the page was not the only one shown' });
+    await surface(dashboard, `dashboard-page-${id}`, 'document', 0, true);
+  }
+  await revealPage('#feature-distractions');
   const wideHeader = await dashboard.evaluate(() => ({
     topbar: Math.round(document.querySelector('.ih-topbar')?.getBoundingClientRect().height ?? 0),
     clearance: getComputedStyle(document.documentElement).scrollPaddingTop,
@@ -447,6 +483,7 @@ async function audit(browserName, browser, base) {
   if (parseFloat(wideHeader.clearance) < wideHeader.topbar) {
     report.push({ browser: browserName, surface: 'dashboard-wide', severity: 'error', check: 'focus not obscured', element: '.ih-topbar', detail: `scroll padding ${wideHeader.clearance} < sticky top bar ${wideHeader.topbar}px` });
   }
+  await revealPage('#feature-distractions');
   await dashboard.evaluate(() => {
     const el = document.querySelector('#feature-distractions');
     el?.scrollIntoView({ block: 'start' });
@@ -454,6 +491,7 @@ async function audit(browserName, browser, base) {
   await shot(dashboard, 'dashboard-distractions-card');
 
   // Your history: the growth charts, with the tooltip shown on the second-to-last scan by keyboard.
+  await revealPage('#history');
   const growth = await dashboard
     .waitForFunction(() => document.querySelectorAll('#history .ih-growth-plot').length === 2, { timeout: 5000 })
     .then(() => true)
@@ -476,9 +514,11 @@ async function audit(browserName, browser, base) {
     summary.push({ browser: browserName, surface: 'dashboard-history growth', controls: '', texts: '', tabStops: '', issues: chartBox.tip ? `tooltip "${chartBox.tip}"` : 'no tooltip' });
     await shot(dashboard, 'dashboard-history-growth');
   }
+  await revealPage('#watchlist');
   await dashboard.evaluate(() => document.querySelector('#watchlist')?.scrollIntoView({ block: 'start' }));
   await new Promise((r) => setTimeout(r, 200));
   await shot(dashboard, 'dashboard-watchlist');
+  await revealPage('#backup');
   await dashboard.evaluate(() => document.querySelector('#backup')?.scrollIntoView({ block: 'start' }));
   await shot(dashboard, 'dashboard-backup');
 
@@ -515,7 +555,7 @@ async function audit(browserName, browser, base) {
     return location.hash === '#feature-distractions'
       && document.activeElement === document.querySelector('#feature-distractions h3')
       && document.querySelector('#feature-distractions .ih-options').open
-      && document.querySelector('.ih-nav a[href="#cat-filters"]')?.getAttribute('aria-current') === 'location';
+      && document.querySelector('.ih-nav a[href="#cat-feed"]')?.getAttribute('aria-current') === 'location';
   });
   if (!searchJump) report.push({ browser: browserName, surface: 'dashboard search', severity: 'error', check: 'open feature from search', element: '#search-results', detail: 'the link did not reveal and focus its feature' });
 

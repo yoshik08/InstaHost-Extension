@@ -34,19 +34,27 @@ export type FeasibilityClass =
 export type VerificationLevel = 'none' | 'fixture-tested' | 'live-verified';
 
 export type CategoryId =
-  | 'links'
   | 'privacy'
-  | 'filters'
+  | 'feed'
   | 'playback'
-  | 'downloads'
-  | 'profiles'
+  | 'stories'
   | 'messages'
-  | 'safeguards'
+  | 'profiles'
+  | 'downloads'
+  | 'layout'
   | 'appearance';
 
 export interface CategoryMeta {
   id: CategoryId;
   name: string;
+  /** One plain sentence shown under the section heading. */
+  summary: string;
+}
+
+/** A labelled run of options inside one feature card, in display order. */
+export interface OptionGroup {
+  label: string;
+  settings: readonly string[];
 }
 
 export interface FeatureMeta {

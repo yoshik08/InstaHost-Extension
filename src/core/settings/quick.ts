@@ -15,6 +15,11 @@ export interface RecentChange {
 
 export const favoritesItem = storage.defineItem<string[]>('local:quick:favorites', { fallback: [] });
 export const recentItem = storage.defineItem<RecentChange[]>('local:quick:recent', { fallback: [] });
+/**
+ * First-run welcome: 'pending' from a fresh install (set by the background)
+ * until the person picks a starting point or skips it. Updates never set it.
+ */
+export const welcomeItem = storage.defineItem<'pending' | 'done' | null>('local:quick:welcome', { fallback: null });
 
 export function normalizeFavorites(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];

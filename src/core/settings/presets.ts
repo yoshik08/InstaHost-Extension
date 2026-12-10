@@ -4,7 +4,7 @@
  * defaults" clears every change. What a preset changes is shown before it
  * is applied (presetChanges).
  */
-import { ALL_SETTINGS, CLEAN_FEED, DISTRACTIONS, GHOST_MODE, REEL_LIMITS, SIMPLIFY, VIDEO_CONTROLS } from '../../features/catalog';
+import { ALL_SETTINGS, FEATURES_BY_ID, CLEAN_FEED, DISTRACTIONS, GHOST_MODE, REEL_LIMITS, SIMPLIFY, VIDEO_CONTROLS } from '../../features/catalog';
 import type { SettingValue, SettingValues } from './types';
 
 export interface Preset {
@@ -57,6 +57,19 @@ export const PRESETS: readonly Preset[] = [
       [CLEAN_FEED.suggestedAccounts]: true,
       [CLEAN_FEED.metaAi]: true,
       [CLEAN_FEED.threads]: true,
+    },
+  },
+  {
+    id: 'minimal',
+    name: 'Minimal',
+    description: 'Only a cleaner, darker Instagram: the feed stays free of ads and suggestions, and InstaHost adds no buttons to the page.',
+    values: {
+      ...Object.fromEntries(
+        ['copyCleanLink', 'ghostButton', 'instagramMenu', 'downloads', 'storyTools', 'chatTools', 'dmTemplates', 'profileTools', 'listFilter', 'videoSpeed', 'videoControls'].map(
+          (id): [string, SettingValue] => [FEATURES_BY_ID.get(id)!.masterSetting, false],
+        ),
+      ),
+      [CLEAN_FEED.enabled]: true,
     },
   },
   {

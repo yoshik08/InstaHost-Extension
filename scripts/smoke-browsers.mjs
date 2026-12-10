@@ -125,7 +125,20 @@ async function front(page) {
   await page.bringToFront().catch(() => undefined);
 }
 
+/** The dashboard shows one section at a time: open the page that holds the element, as its link would. */
+async function revealIn(page, selector) {
+  const moved = await page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    const section = el?.closest('main > section');
+    if (!section?.hidden) return false;
+    location.hash = `#${el.closest('[id]')?.id ?? section.id}`;
+    return true;
+  }, selector).catch(() => false);
+  if (moved) await page.waitForFunction((sel) => !document.querySelector(sel)?.closest('main > section')?.hidden, { timeout: 3000, polling: 50 }, selector).catch(() => undefined);
+}
+
 async function pressSwitch(page, selector) {
+  await revealIn(page, selector);
   await page.$eval(selector, (control) => {
     const options = control.closest('details');
     if (options) options.open = true;
@@ -190,6 +203,19 @@ async function exercise(browserName, browser, base, { restart }) {
       .then(() => true)
       .catch(() => false),
   );
+
+  {
+    // A fresh install opens the dashboard's welcome once and marks it pending.
+    const welcome = await popup.evaluate(() => (globalThis.browser ?? globalThis.chrome).storage.local.get('quick:welcome').then((v) => v['quick:welcome'] ?? null));
+    const tabs = (await browser.pages()).map((p) => p.url());
+    const opened = tabs.some((url) => url.includes('options.html#welcome'));
+    const FIRST_RUN = 'first run: a fresh install marks the welcome pending and opens it on the dashboard';
+    if (browserName === 'firefox' && welcome === 'pending' && !opened) {
+      // Firefox's WebDriver BiDi does not list moz-extension:// tabs the extension opened itself.
+      check(browserName, 'first run: a fresh install marks the welcome pending', true, JSON.stringify({ welcome }));
+      results.push({ browser: browserName, check: FIRST_RUN, result: 'info', detail: `not verifiable: Firefox's BiDi does not list the extension's own tab; ${JSON.stringify(tabs)}` });
+    } else check(browserName, FIRST_RUN, welcome === 'pending' && opened, JSON.stringify({ welcome, opened }));
+  }
 
   const instagram = await browser.newPage();
   const instagramLog = [];
@@ -933,6 +959,7 @@ async function exercise(browserName, browser, base, { restart }) {
   step = 'profile notes';
   const noteResult = {};
   try {
+    await revealIn(dashboard, '#notes');
     await dashboard.evaluate(() => document.querySelector('#notes').scrollIntoView());
     await dashboard.evaluate(() => {
       const card = document.querySelector('#notes');
@@ -1568,6 +1595,7 @@ async function exercise(browserName, browser, base, { restart }) {
   const lockResult = {};
   const inPage = {};
   try {
+    await revealIn(dashboard, '#app-lock');
     await dashboard.evaluate(() => document.querySelector('#app-lock').scrollIntoView());
     await dashboard.waitForFunction(() => document.querySelector('#app-lock h3')?.textContent === 'Off', { timeout: 5000, polling: 100 });
     await dashboard.evaluate(() => {

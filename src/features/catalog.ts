@@ -3,19 +3,92 @@
  * the popup, dashboard and content script all import this file.
  * Keep FEATURES.md in step with these entries.
  */
-import type { CategoryMeta, FeatureMeta, SettingDefinition } from '../core/settings/types';
+import type { CategoryMeta, FeatureMeta, OptionGroup, SettingDefinition } from '../core/settings/types';
 
+/**
+ * Sections of the dashboard, grouped by where a feature acts on Instagram
+ * (2026-12-10 reorganization). Order is display order.
+ */
 export const CATEGORIES: readonly CategoryMeta[] = [
-  { id: 'links', name: 'Links and sharing' },
-  { id: 'privacy', name: 'Privacy' },
-  { id: 'filters', name: 'Content filtering' },
-  { id: 'playback', name: 'Video and reels' },
-  { id: 'downloads', name: 'Downloads' },
-  { id: 'profiles', name: 'Profiles' },
-  { id: 'messages', name: 'Messages' },
-  { id: 'safeguards', name: 'Confirm actions' },
-  { id: 'appearance', name: 'Appearance' },
+  { id: 'privacy', name: 'Privacy and safety', summary: 'Control what other people see you do, and confirm actions before they happen.' },
+  { id: 'feed', name: 'Feed and Explore', summary: 'Choose what shows up on Home and Explore: ads, suggestions, counts and topics.' },
+  { id: 'playback', name: 'Reels and video', summary: 'Speed, seeking and muting for every video, plus auto-scroll and daily limits for Reels.' },
+  { id: 'stories', name: 'Stories', summary: 'Copy, download and pace the stories you watch.' },
+  { id: 'messages', name: 'Messages', summary: 'Tidy your inbox, hide or pin chats, and send saved replies.' },
+  { id: 'profiles', name: 'Profiles and activity', summary: 'Extra details on profiles, notes, changes to people you watch, and your own activity.' },
+  { id: 'downloads', name: 'Downloads and links', summary: 'Save posts, reels and audio, view photos in full size, and share clean links.' },
+  { id: 'layout', name: 'Layout and navigation', summary: 'Hide parts of Instagram you never use and choose where it opens.' },
+  { id: 'appearance', name: 'Appearance', summary: 'Colors, fonts and dates. OLED dark is always on.' },
 ];
+
+/** Display order inside each section; features not listed follow in catalog order. */
+export const FEATURE_ORDER: readonly string[] = [
+  'ghostMode', 'ghostButton', 'confirmActions',
+  'cleanFeed', 'contentFilters', 'distractions',
+  'videoControls', 'videoSpeed', 'reelAutoScroll', 'reelLimits',
+  'storyTools',
+  'chatTools', 'dmTemplates', 'chatBackgrounds',
+  'profileTools', 'watchlist', 'followerAnalysis', 'followRequests', 'notificationHistory', 'listFilter',
+  'downloads', 'photoViewer', 'copyCleanLink', 'directLinks',
+  'simplify', 'startPage', 'instagramMenu',
+  'oledTheme', 'accentColor', 'instagramFont', 'exactDates',
+];
+
+/** Sub-headings inside the longer feature cards. Settings not listed come first. */
+export const OPTION_GROUPS: Readonly<Record<string, readonly OptionGroup[]>> = {
+  ghostMode: [
+    { label: 'What to hold back', settings: ['ghostMode.storySeen', 'ghostMode.dmRead', 'ghostMode.typing', 'ghostMode.recentSearch'] },
+    { label: 'Exceptions', settings: ['ghostMode.exceptions', 'ghostMode.chatButton', 'ghostMode.readOnReply'] },
+    { label: 'On this computer only', settings: ['ghostMode.localRead', 'ghostMode.dimWatched'] },
+  ],
+  cleanFeed: [
+    { label: 'Ads and suggestions', settings: ['cleanFeed.sponsored', 'cleanFeed.suggestedPosts', 'cleanFeed.suggestedAccounts', 'cleanFeed.suggestedReels', 'cleanFeed.lives'] },
+    { label: 'AI and other apps', settings: ['cleanFeed.metaAi', 'cleanFeed.aiPosts', 'cleanFeed.threads'] },
+    { label: 'Covers', settings: ['cleanFeed.sensitive'] },
+  ],
+  distractions: [
+    { label: 'Home', settings: ['distractions.homeFeed', 'distractions.storiesTray', 'distractions.autoplay'] },
+    { label: 'Everywhere', settings: ['distractions.counts', 'distractions.socialContext', 'distractions.exploreGrid', 'distractions.highlights'] },
+  ],
+  contentFilters: [
+    { label: 'Words and accounts', settings: ['contentFilters.words', 'contentFilters.accounts', 'contentFilters.inReels', 'contentFilters.inStories'] },
+    { label: 'Like counts', settings: ['contentFilters.maxLikes', 'contentFilters.minLikes'] },
+  ],
+  simplify: [
+    { label: 'Sidebar', settings: ['simplify.reelsTab', 'simplify.exploreTab', 'simplify.createTab', 'simplify.navOrder'] },
+    { label: 'Buttons on posts and reels', settings: ['simplify.repostButton', 'simplify.saveButton', 'simplify.shareButton'] },
+    { label: 'Reels', settings: ['simplify.lockReels'] },
+    { label: 'Messages', settings: ['simplify.callButtons', 'simplify.messagesOnly', 'simplify.messagesOnlySchedule'] },
+  ],
+  videoControls: [
+    { label: 'Controls', settings: ['videoControls.seekBar', 'videoControls.pip', 'videoControls.keys', 'videoControls.alwaysMute'] },
+    { label: 'Details on reels', settings: ['videoControls.reelDate', 'videoControls.reelMusic'] },
+  ],
+  reelLimits: [
+    { label: 'Limits', settings: ['reelLimits.weekdayMinutes', 'reelLimits.weekendMinutes', 'reelLimits.reels'] },
+    { label: 'Behavior', settings: ['reelLimits.strict', 'reelLimits.timer'] },
+  ],
+  downloads: [
+    { label: 'Where buttons appear', settings: ['downloads.inPosts', 'downloads.inReels', 'downloads.audio', 'downloads.voice'] },
+    { label: 'Files', settings: ['downloads.naming', 'downloads.folder', 'downloads.history'] },
+  ],
+  storyTools: [
+    { label: 'Buttons', settings: ['storyTools.copyLink', 'storyTools.download', 'storyTools.mentions'] },
+    { label: 'Playback', settings: ['storyTools.holdAtEnd', 'storyTools.advance'] },
+    { label: 'Your own stories', settings: ['storyTools.archiveOwn'] },
+  ],
+  profileTools: [
+    { label: 'Menu', settings: ['profileTools.menu', 'profileTools.bulk'] },
+    { label: 'On the profile', settings: ['profileTools.fullCounts', 'profileTools.gridStats', 'profileTools.followsYou', 'profileTools.notes'] },
+    { label: 'History', settings: ['profileTools.visitHistory'] },
+  ],
+  confirmActions: [
+    { label: 'Posts and reels', settings: ['confirmActions.likes', 'confirmActions.comments', 'confirmActions.reposts'] },
+    { label: 'Stories', settings: ['confirmActions.storyLikes'] },
+    { label: 'People', settings: ['confirmActions.follows', 'confirmActions.unfollows', 'confirmActions.requests'] },
+    { label: 'Messages', settings: ['confirmActions.calls', 'confirmActions.voice'] },
+  ],
+};
 
 export const COPY_CLEAN_LINK = {
   id: 'copyCleanLink',
@@ -335,7 +408,7 @@ export const FEATURES: readonly FeatureMeta[] = [
   {
     id: COPY_CLEAN_LINK.id,
     name: 'Copy clean link',
-    category: 'links',
+    category: 'downloads',
     summary:
       'Adds a button beside posts and reels that copies a short link without tracking parameters such as igsh and utm_source.',
     feasibility: 'browser equivalent',
@@ -475,7 +548,7 @@ export const FEATURES: readonly FeatureMeta[] = [
   {
     id: INSTAGRAM_MENU.id,
     name: 'InstaHost in Instagram’s menu',
-    category: 'appearance',
+    category: 'layout',
     summary: 'Adds “InstaHost settings” to Instagram’s own More menu, below Settings, so every InstaHost setting is reachable without the toolbar button.',
     feasibility: 'direct support',
     verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
@@ -489,7 +562,7 @@ export const FEATURES: readonly FeatureMeta[] = [
   {
     id: DIRECT_LINKS.id,
     name: 'Direct outside links',
-    category: 'links',
+    category: 'downloads',
     summary:
       'Links to other websites go straight there instead of through Instagram’s redirect, which records each click, and lose tracking tags such as utm_source and fbclid. Note: Instagram’s redirect also warns about known harmful sites; with this on, that warning is skipped.',
     feasibility: 'browser equivalent',
@@ -506,7 +579,7 @@ export const FEATURES: readonly FeatureMeta[] = [
   {
     id: START_PAGE.id,
     name: 'Start page',
-    category: 'appearance',
+    category: 'layout',
     summary:
       'Opens Instagram on the page you choose, such as your Following feed or Messages, instead of Home. Only when you open Instagram fresh: Instagram’s Home button, reloading and going back still show Home.',
     feasibility: 'browser equivalent',
@@ -621,7 +694,7 @@ export const FEATURES: readonly FeatureMeta[] = [
   {
     id: CLEAN_FEED.id,
     name: 'Clean feed',
-    category: 'filters',
+    category: 'feed',
     summary:
       'Quietly removes what Instagram inserts into your feed: sponsored posts, suggested posts and accounts, and Meta AI prompts. Hiding Threads links is an option that starts off. Turning it off brings everything back.',
     feasibility: 'partial support',
@@ -646,7 +719,7 @@ export const FEATURES: readonly FeatureMeta[] = [
   {
     id: DISTRACTIONS.id,
     name: 'Fewer distractions',
-    category: 'filters',
+    category: 'feed',
     summary:
       'Tones Instagram down: hides like and view counts, stops feed videos from playing by themselves, and can hide the stories tray and the Explore grid. Turning it off brings everything back.',
     feasibility: 'partial support',
@@ -669,7 +742,7 @@ export const FEATURES: readonly FeatureMeta[] = [
   {
     id: CONTENT_FILTERS.id,
     name: 'Hidden words and accounts',
-    category: 'filters',
+    category: 'feed',
     summary:
       'Folds away posts and reels that mention words you choose, or come from accounts you choose, leaving a one-line note with a Show button. Lists are kept with each settings profile.',
     feasibility: 'browser equivalent',
@@ -709,7 +782,7 @@ export const FEATURES: readonly FeatureMeta[] = [
   {
     id: SIMPLIFY.id,
     name: 'Simplify Instagram',
-    category: 'filters',
+    category: 'layout',
     summary:
       'Removes parts of Instagram you do not use: the Reels, Explore or Create entries in the sidebar, the call buttons in chats, or everything but messages with Messages-only mode.',
     feasibility: 'browser equivalent',
@@ -880,7 +953,7 @@ export const FEATURES: readonly FeatureMeta[] = [
   {
     id: STORY_TOOLS.id,
     name: 'Story tools',
-    category: 'downloads',
+    category: 'stories',
     summary:
       'While you watch a story, a button in the bottom-right corner copies a clean link to that story or downloads it in full size.',
     feasibility: 'browser equivalent',
@@ -1042,7 +1115,7 @@ export const FEATURES: readonly FeatureMeta[] = [
   {
     id: CONFIRM_ACTIONS.id,
     name: 'Confirm actions',
-    category: 'safeguards',
+    category: 'privacy',
     summary:
       'Asks before an accidental tap likes, follows, unfollows, comments, reposts, starts a call or accepts a follow request. The question appears right beside the button you pressed.',
     feasibility: 'browser equivalent',

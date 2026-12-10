@@ -99,7 +99,14 @@ export interface RowHandle {
 export function createSettingRow(
   setting: SettingDefinition,
   feature: FeatureMeta,
-  options: { showFeature?: boolean; featureHref?: string; description?: string; onError?(message: string): void } = {},
+  options: {
+    showFeature?: boolean;
+    featureHref?: string;
+    description?: string;
+    /** Inside its own feature card, which says once that the feature is off: keep that note for screen readers only. */
+    quietMaster?: boolean;
+    onError?(message: string): void;
+  } = {},
 ): RowHandle {
   const labelId = uniqueId('label');
   const descId = uniqueId('desc');
@@ -145,6 +152,7 @@ export function createSettingRow(
       if (blocker) {
         dep.textContent = `Requires “${blocker.label}” to be on.`;
         dep.hidden = false;
+        dep.classList.toggle('ih-sr-only', options.quietMaster === true && blocker.id === feature.masterSetting);
       } else {
         dep.textContent = '';
         dep.hidden = true;
