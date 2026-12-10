@@ -183,6 +183,30 @@ describe('placement on the page', () => {
     expect(el.style.getPropertyValue('--panel-left')).toBe('257px');
   });
 
+  it('steps aside while Instagram’s Search or Notifications panel replaces the rail, and comes back (live, 2026-12-10)', async () => {
+    const nav = document.querySelector('.sidebar-links') as HTMLElement;
+    const column = document.querySelector('.sidebar') as HTMLElement;
+    nav.getBoundingClientRect = () => rect(12, 80, 220, 420);
+    column.getBoundingClientRect = () => rect(0, 0, 245, window.innerHeight);
+    const more = document.querySelector('.sidebar-more [role="button"]') as HTMLElement;
+    more.getBoundingClientRect = () => rect(12, window.innerHeight - 64, 220, 48);
+    host.apply(state());
+    const el = hostEl()!;
+    expect(el.getAttribute('data-layout')).toBe('sidebar');
+    expect(el.hasAttribute('data-covered')).toBe(false);
+    // Opening the panel: Instagram takes the icon rail out of the page.
+    const parent = column.parentElement!;
+    column.remove();
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    expect(el.hasAttribute('data-covered')).toBe(true);
+    // Closing it: the rail comes back.
+    parent.append(column);
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    expect(el.hasAttribute('data-covered')).toBe(false);
+  });
+
   /** More is a child of the navigation list in this rail layout. */
   const rail = (columnWidth = 72) => {
     const nav = document.querySelector('.sidebar-links') as HTMLElement;
