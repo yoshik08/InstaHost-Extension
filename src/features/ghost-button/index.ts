@@ -23,8 +23,12 @@ import { createIcon } from '../../ui/icons';
 import { GHOST_BUTTON, GHOST_MODE, SETTINGS_BY_ID } from '../catalog';
 import { ghostStatus } from '../ghost-mode';
 import { BLOCKED_EVENT } from '../ghost-mode/protocol';
-import { measureDock } from './measure';
+import { dockCovered, measureDock } from './measure';
+import { findNavigation } from '../../instagram/account';
 import { DOCK_HEIGHT, DOCK_WIDTH, placeDock, type DockPlacement } from './placement';
+
+/** Instagram's side panels slide in over about 300 ms. */
+const COVER_SETTLE_MS = 400;
 import { GHOST_BUTTON_STYLES } from './styles';
 
 export const HOST_NAME = 'ghost-button';
@@ -219,7 +223,29 @@ function startGhostButton(ctx: FeatureContext): void {
   let pin: { viewport: string; path: string; placement: DockPlacement } | null = null;
   let columnRight = 0;
   let anchor: Element | null = null;
+  let sidebar: Element | null = null;
   let observed: Element[] = [];
+  /** Hidden while Instagram draws a panel over its spot in the sidebar, as Instagram's own icons are. */
+  const checkCovered = () => {
+    if (scope.disposed || !placement || !refs.panel.hidden) {
+      refs.host.removeAttribute('data-covered');
+      return;
+    }
+    const x = placement.left + DOCK_WIDTH / 2;
+    const y = win.innerHeight - placement.bottom - DOCK_HEIGHT / 2;
+    // Live (2026-12-10): opening Search or Notifications removes the icon rail and draws the panel
+    // where it was, so a sidebar dock with no navigation left has nothing to sit in.
+    const railGone = placement.layout === 'sidebar' && !findNavigation(doc);
+    refs.host.toggleAttribute('data-covered', railGone || dockCovered(doc, refs.host, sidebar, x, y));
+  };
+  // Instagram opens and closes those panels on a click or a key; look once after its slide settles.
+  let coverTimer: ReturnType<typeof setTimeout> | undefined;
+  const scheduleCoverCheck = () => {
+    scope.clearTimeout(coverTimer);
+    coverTimer = scope.timeout(checkCovered, COVER_SETTLE_MS);
+  };
+  scope.listen(doc, 'click', scheduleCoverCheck, { capture: true, passive: true });
+  scope.listen(doc, 'keyup', scheduleCoverCheck, { capture: true, passive: true });
   const place = () => {
     if (scope.disposed) return;
     const measured = measureDock(doc, win);
@@ -238,6 +264,8 @@ function startGhostButton(ctx: FeatureContext): void {
     placement = next;
     columnRight = measured.column?.right ?? 0;
     anchor = measured.anchor;
+    sidebar = measured.columnElement;
+    checkCovered();
     for (const element of observed) if (!measured.observed.includes(element)) resizeObserver?.unobserve(element);
     for (const element of measured.observed) if (!observed.includes(element)) resizeObserver?.observe(element);
     observed = measured.observed;

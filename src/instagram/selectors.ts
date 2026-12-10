@@ -175,6 +175,13 @@ export const CLEAN_FEED = {
  * of the tagged-people button and the reel caption in the other corner.
  */
 export const VIDEO_SELECTORS = {
+  /**
+   * A grid tile's hover preview (Explore, profile grids): the video sits in a link to its post. Feed
+   * videos are in such links too, but inside an <article>; a post opened in a dialog is a real player.
+   * Live, 2026-12-10.
+   */
+  previewLink: 'a[href*="/p/"], a[href*="/reel/"]',
+  realPlayer: 'article, [role="dialog"]',
   /** Only the mute toggle, never an audio credit link such as "Original audio". English labels. */
   audioControl:
     '[role="button"][aria-label="Toggle audio"], button[aria-label="Toggle audio"], svg[aria-label="Audio is muted"], svg[aria-label="Audio is playing"]',
@@ -448,6 +455,11 @@ export const NOTIFICATIONS = {
   panelMaxDepth: 6,
   /** Rows longer than this are not notifications. */
   maxText: 300,
+  /**
+   * Each notification's age ("1h", "2d"). Live (2026-12-10): one <abbr> per row and no <time>; a row
+   * holds several profile links (every name of a grouped notification, people mentioned in a comment).
+   */
+  age: 'abbr, time',
 } as const;
 
 /** Voice-clip (microphone) button in a conversation's message box (confirm.voice-message). English, modeled. */

@@ -48,6 +48,7 @@ const sameBox = (a: DOMRect, b: DOMRect) =>
  * the video has none.
  */
 export function videoAnchor(video: HTMLVideoElement, win: Window): HTMLElement | null {
+  if (isGridPreview(video)) return null;
   let nearest: HTMLElement | null = null;
   let node = video.parentElement;
   for (let depth = 0; node && depth < 2; depth++, node = node.parentElement) {
@@ -68,6 +69,11 @@ export function videoAnchor(video: HTMLVideoElement, win: Window): HTMLElement |
     if (win.getComputedStyle(node).position !== 'static') best = node;
   }
   return best;
+}
+
+/** A muted hover preview in a grid of posts: it gets no video controls (they would only cover the tile). */
+export function isGridPreview(video: HTMLVideoElement): boolean {
+  return video.closest(VIDEO_SELECTORS.previewLink) !== null && video.closest(VIDEO_SELECTORS.realPlayer) === null;
 }
 
 export const STRIP_STYLES = `

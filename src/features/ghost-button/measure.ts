@@ -27,7 +27,7 @@ function nativeMore(within: ParentNode, win: Window): Element | null {
   return null;
 }
 
-export function measureDock(doc: Document, win: Window): DockMeasurements & { observed: Element[]; anchor: Element | null } {
+export function measureDock(doc: Document, win: Window): DockMeasurements & { observed: Element[]; anchor: Element | null; columnElement: Element | null } {
   const viewport = { width: win.innerWidth, height: win.innerHeight };
   const navEl = findNavigation(doc);
   let column: Element | null = null;
@@ -66,5 +66,17 @@ export function measureDock(doc: Document, win: Window): DockMeasurements & { ob
     }
   }
   const observed = [...new Set([navEl, column, anchor])].filter((el): el is Element => el !== null);
-  return { viewport, nav, column: visibleBox(column, win), more: row ? { row, icon } : null, controls, observed, anchor };
+  return { viewport, nav, column: visibleBox(column, win), more: row ? { row, icon } : null, controls, observed, anchor, columnElement: column ?? navEl };
+}
+
+/**
+ * True when something other than the sidebar is drawn where the dock sits: Instagram's Search
+ * or Notifications panel slides over the rail (live, 2026-12-10). One hit test; the dock itself
+ * is ignored.
+ */
+export function dockCovered(doc: Document, host: Element, sidebar: Element | null, x: number, y: number): boolean {
+  if (!sidebar || typeof doc.elementsFromPoint !== 'function') return false;
+  const top = doc.elementsFromPoint(x, y).find((el) => el !== host && !host.contains(el));
+  if (!top || top === doc.documentElement || top === doc.body) return false;
+  return !sidebar.contains(top) && !top.contains(sidebar);
 }

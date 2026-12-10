@@ -194,6 +194,28 @@ describe('Keep my stories: Downloads off (review fix, 2026-12-09)', () => {
   });
 });
 
+describe('Notification rows as Instagram draws them (live, 2026-12-10)', () => {
+  // Shape seen live: one <abbr> age per row, no <time>, several profile links per row, a Verified badge as an SVG title.
+  const verified = '<svg aria-label="Verified"><title>Verified</title></svg>';
+  const live = `<div data-test="panel"><div><span>Notifications</span></div><div>
+    <div><div><a href="/chryybb/"><img alt="" src="data:,"></a><a href="/sahil.m/"><img alt="" src="data:,"></a></div>
+      <span><a href="/chryybb/">chryybb</a>, <a href="/sahil.m/">sahil.m</a> and 29 others liked your comment: <a href="/doomscrolll.app/">@doomscrolll.app</a> no <abbr>1h</abbr></span>
+      <a href="/p/C1/"><img alt="" src="data:,"></a></div>
+    <div><div><a href="/aamani_ism/"><img alt="" src="data:,"></a></div>
+      <span><a href="/aamani_ism/">aamani_ism</a>${verified} replied to your comment on <a href="/aamani_ism/">aamani_ism</a>’s post: <a href="/sivanii_09/">@sivanii_09</a> thank you <abbr>1d</abbr></span></div>
+    <div><div><a href="/khushi/"><img alt="" src="data:,"></a></div><span><a href="/khushi/">khushi</a> requested to follow you. <abbr>1d</abbr></span><div role="button">Confirm</div></div>
+  </div></div>`;
+
+  it('reads one record per notification, about its first account, with no age, mentions split out or badge text', () => {
+    document.body.innerHTML = live;
+    expect(notificationRows(findPanels(document.body)[0]!).map((r) => [r.username, r.text])).toEqual([
+      ['chryybb', 'chryybb, sahil.m and 29 others liked your comment: @doomscrolll.app no'],
+      ['aamani_ism', 'aamani_ism replied to your comment on aamani_ism ’s post: @sivanii_09 thank you'],
+      ['khushi', 'khushi requested to follow you.'],
+    ]);
+  });
+});
+
 describe('Notification text (review fix, 2026-12-09)', () => {
   it('keeps a notification’s own words, without its buttons or age, so it is stored once as the button changes', async () => {
     const panel = (button: string) => `<div data-test="panel"><div><span>Notifications</span></div><div>

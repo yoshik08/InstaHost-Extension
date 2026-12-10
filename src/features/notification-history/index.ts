@@ -51,14 +51,49 @@ export function rowText(row: Element): string {
   const parts: string[] = [];
   const walker = row.ownerDocument.createTreeWalker(row, 4 /* NodeFilter.SHOW_TEXT */);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (node.parentElement?.closest('button, [role="button"], time, [data-instahost]')) continue;
+    // Buttons (Follow, Confirm), the age, InstaHost's own nodes and icon titles ("Verified") are not words of the notification.
+    if (node.parentElement?.closest('button, [role="button"], time, abbr, svg, [data-instahost]')) continue;
     parts.push(node.textContent ?? '');
   }
   return parts.join(' ');
 }
 
-/** Notification rows in a panel: the largest element around one account's link with no other account in it. */
+/**
+ * Notification rows in a panel. A row is the largest element around one age ("1h") that holds no
+ * other age; it is about the first account it links to. Panels without ages fall back to the
+ * largest element around one account's link with no other account in it.
+ */
 export function notificationRows(panel: Element): NotificationRecord[] {
+  const ages = Array.from(panel.querySelectorAll(SELECT.age)).filter((el) => !el.closest('[data-instahost]'));
+  return ages.length > 0 ? rowsByAge(panel, ages) : rowsByLink(panel);
+}
+
+function record(row: Element, user: string): NotificationRecord | null {
+  const text = stableText(rowText(row));
+  // A row that is only the username is a suggestion or a header, not a notification.
+  if (!text || text.toLowerCase() === user || text.length > SELECT.maxText) return null;
+  return { text, username: user, at: Date.now() };
+}
+
+function rowsByAge(panel: Element, ages: readonly Element[]): NotificationRecord[] {
+  const out: NotificationRecord[] = [];
+  const done = new Set<Element>();
+  for (const age of ages) {
+    let row: Element = age;
+    for (let parent = row.parentElement; parent && parent !== panel && parent.querySelectorAll(SELECT.age).length === 1; parent = row.parentElement) {
+      row = parent;
+    }
+    if (done.has(row)) continue;
+    done.add(row);
+    const user = Array.from(row.querySelectorAll('a[href^="/"]')).map(profileOf).find((name) => name !== null);
+    if (!user) continue;
+    const found = record(row, user);
+    if (found) out.push(found);
+  }
+  return out;
+}
+
+function rowsByLink(panel: Element): NotificationRecord[] {
   const out: NotificationRecord[] = [];
   const done = new Set<Element>();
   for (const link of Array.from(panel.querySelectorAll('a[href^="/"]'))) {
@@ -77,10 +112,8 @@ export function notificationRows(panel: Element): NotificationRecord[] {
     }
     if (done.has(row)) continue;
     done.add(row);
-    const text = stableText(rowText(row));
-    // A row that is only the username is a suggestion or a header, not a notification.
-    if (!text || text.toLowerCase() === user || text.length > SELECT.maxText) continue;
-    out.push({ text, username: user, at: Date.now() });
+    const found = record(row, user);
+    if (found) out.push(found);
   }
   return out;
 }

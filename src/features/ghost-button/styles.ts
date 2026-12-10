@@ -32,6 +32,8 @@ export const GHOST_BUTTON_STYLES = /* css */ `
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
+/* Instagram's Search or Notifications panel is over the sidebar: step aside like its own icons. */
+:host([data-covered]) .dock { visibility: hidden; }
 *, *::before, *::after { box-sizing: border-box; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 button { font: inherit; color: inherit; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
