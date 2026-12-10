@@ -147,3 +147,22 @@ describe('Video speed', () => {
     expect(getLiveScopeCount()).toBe(baselineScopes);
   });
 });
+
+/** Live Instagram (2026-12-09) lays an overlay over videos outside the player wrapper: the strip must still show. */
+describe('strip visibility under Instagram overlays', () => {
+  it('marks the strip when the pointer is over an overlay that sits beside the player wrapper', async () => {
+    const { NEAR_ATTR, trackStripHover } = await import('../src/instagram/video-strip');
+    document.body.innerHTML = `<article><div class="media"><div class="player" style="position:relative"><video></video><div data-instahost-strip data-instahost></div></div><div class="overlay" data-test="overlay"></div></div></article><div data-test="outside"></div>`;
+    const listeners: Array<[string, (e: Event) => void]> = [];
+    trackStripHover(document, (type, handler) => {
+      listeners.push([type, handler]);
+      document.addEventListener(type, handler, true);
+    });
+    const strip = document.querySelector('[data-instahost-strip]')!;
+    document.querySelector('[data-test="overlay"]')!.dispatchEvent(new Event('pointerover', { bubbles: true }));
+    expect(strip.hasAttribute(NEAR_ATTR)).toBe(true);
+    document.querySelector('[data-test="outside"]')!.dispatchEvent(new Event('pointerover', { bubbles: true }));
+    expect(strip.hasAttribute(NEAR_ATTR)).toBe(false);
+    for (const [type, handler] of listeners) document.removeEventListener(type, handler, true);
+  });
+});

@@ -130,7 +130,11 @@ describe('requests', () => {
   it('names sign-in, missing and network failures', async () => {
     const api = (status: number) => new MediaApi({ fetch: async () => new Response('', { status }) });
     await expect(api(401).mediaInfo('A')).rejects.toMatchObject({ code: 'not-signed-in' });
-    await expect(api(404).mediaInfo('A')).rejects.toMatchObject({ code: 'not-found' });
+    const json404 = new MediaApi({ fetch: async () => new Response('{}', { status: 404, headers: { 'content-type': 'application/json' } }) });
+    await expect(json404.mediaInfo('A')).rejects.toMatchObject({ code: 'not-found' });
+    // A web page instead of data says the endpoint is gone, not the post.
+    const html404 = new MediaApi({ fetch: async () => new Response('<!DOCTYPE html>', { status: 404, headers: { 'content-type': 'text/html' } }) });
+    await expect(html404.mediaInfo('A')).rejects.toMatchObject({ code: 'unavailable' });
     const offline = new MediaApi({ fetch: async () => Promise.reject(new TypeError('offline')) });
     await expect(offline.mediaInfo('A')).rejects.toBeInstanceOf(MediaApiError);
     await expect(offline.mediaInfo('A')).rejects.toMatchObject({ code: 'network' });

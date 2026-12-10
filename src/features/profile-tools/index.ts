@@ -95,7 +95,7 @@ export function profileUrl(username: string): string {
 
 const STYLES = `${INJECTED_CONTROL_STYLES}
 ${GRID_STYLES}
-${CONTROL_SELECTOR} svg[data-icon='dots'] { display: block; }
+${CONTROL_SELECTOR} svg[data-icon='sliders'] { display: block; }
 [${FULL_COUNT_ATTR}] { font-size: 0 !important; }
 [${FULL_COUNT_ATTR}] > * { display: none !important; }
 [${FULL_COUNT_ATTR}]::before { content: attr(title); font-size: var(--ih-count-size, inherit); }
@@ -190,7 +190,7 @@ function startProfileTools(ctx: FeatureContext): void {
     button.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-label', 'Profile tools');
     button.title = 'Profile tools (InstaHost)';
-    button.append(createIcon(doc, 'dots'));
+    button.append(createIcon(doc, 'sliders', 22));
     const name = usernameElement(header, profile);
     if (name) name.after(button);
     else header.append(button);

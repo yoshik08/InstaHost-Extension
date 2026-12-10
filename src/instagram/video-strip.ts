@@ -117,3 +117,41 @@ export function isolateControlEvents(
     });
   }
 }
+
+/** Set on a strip while the pointer is anywhere over its player, overlays included. */
+export const NEAR_ATTR = 'data-instahost-near';
+/** A post or dialog is searched, then the climb stops; the page level is never searched. */
+const HOVER_BOUNDARY = 'article, [role="dialog"]';
+const PAGE_LEVEL = 'main, [role="main"], body, html';
+
+/**
+ * Instagram lays transparent overlays over its videos, outside the player
+ * wrapper that holds the strip, so `:hover` on that wrapper never fires.
+ * One delegated pointer listener finds the strip nearest the pointer (a few
+ * levels up, never past a post or dialog) and marks it, so the strip's
+ * controls show whenever the video is hovered. Returns nothing; register the
+ * listener through `listen` so the caller's scope removes it.
+ */
+export function trackStripHover(doc: Document, listen: (type: string, handler: (event: Event) => void) => void): void {
+  let current: Element | null = null;
+  const mark = (strip: Element | null) => {
+    if (strip === current) return;
+    current?.removeAttribute(NEAR_ATTR);
+    strip?.setAttribute(NEAR_ATTR, '');
+    current = strip;
+  };
+  listen('pointerover', (event) => {
+    let node = event.target instanceof Element ? event.target : null;
+    let found: Element | null = null;
+    for (let depth = 0; node && depth < 8 && !found; depth++, node = node.parentElement) {
+      if (node.matches(PAGE_LEVEL)) break;
+      found = node.matches(STRIP_SELECTOR) ? node : node.querySelector(STRIP_SELECTOR);
+      if (node.matches(HOVER_BOUNDARY)) break;
+    }
+    mark(found);
+  });
+  // Leaving the page clears it; moving between elements is handled by pointerover above.
+  listen('pointerout', (event) => {
+    if (!(event as PointerEvent).relatedTarget) mark(null);
+  });
+}

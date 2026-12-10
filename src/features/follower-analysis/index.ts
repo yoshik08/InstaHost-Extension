@@ -33,28 +33,28 @@ export const SCAN_ERRORS: Record<ScanError['code'], string> = {
 
 const DIALOG_STYLES = /* css */ `
 :host { all: initial; position: fixed; inset: 0; z-index: 2147483002; display: grid; place-items: center;
-  font: 400 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #f4f4f6; }
+  font: 400 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #f5f5f5; }
 /* The host's own display would otherwise override [hidden] and leave an invisible layer over the page. */
 :host([hidden]) { display: none !important; }
 .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.6); }
 .dialog { position: relative; display: grid; gap: 14px; width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 64px);
-  overflow: auto; padding: 20px; border-radius: 16px; background: #000; box-shadow: inset 0 0 0 1px #2a2a2e, 0 16px 40px rgba(0,0,0,.8); }
+  overflow: auto; padding: 20px; border-radius: 16px; background: #262626; box-shadow: 0 4px 12px rgba(0,0,0,.25), 0 16px 40px rgba(0,0,0,.45); }
 h2 { margin: 0; font-size: 17px; font-weight: 600; }
 h3 { margin: 0; font-size: 14px; font-weight: 600; }
 p { margin: 0; }
-.muted { color: #a1a1aa; }
+.muted { color: #a8a8a8; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-button { font: inherit; font-weight: 600; height: 34px; padding: 0 14px; border-radius: 10px; cursor: pointer; border: 0;
-  background: transparent; color: #f4f4f6; box-shadow: inset 0 0 0 1px #2a2a2e; }
-button.primary { background: #f4f4f6; color: #000; box-shadow: none; }
-button:hover { background: #121214; }
+button { font: inherit; font-weight: 600; height: 34px; padding: 0 14px; border-radius: 8px; cursor: pointer; border: 0;
+  background: #363636; color: #f5f5f5; }
+button.primary { background: #f5f5f5; color: #000; box-shadow: none; }
+button:hover { background: #1f1f1f; }
 button.primary:hover { background: #fff; }
-button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid #b3afff; outline-offset: 2px; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid #4cb5f9; outline-offset: 2px; }
 button[disabled] { opacity: .5; cursor: default; }
-details { border-top: 1px solid #2a2a2e; padding-top: 10px; }
+details { border-top: 1px solid #363636; padding-top: 10px; }
 summary { cursor: pointer; font-weight: 600; }
 ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
-a { color: #f4f4f6; text-decoration: none; }
+a { color: #f5f5f5; text-decoration: none; }
 a:hover { text-decoration: underline; }
 .close { position: absolute; top: 12px; right: 12px; width: 34px; padding: 0; }
 `;

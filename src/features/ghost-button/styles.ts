@@ -1,10 +1,10 @@
 /**
  * Styles of the ghost button and its panel, inside their shadow root.
- * Direction: one neutral scale on true black, Full OLED (DESIGN.md). Depth
- * comes from hairlines, never grey fills. Violet only marks "on", the active
- * ghost state and focus. Every switch stands beside its proof: the number of
- * signals it held back on this tab. System font, like Instagram's own
- * controls, so the button sits in the sidebar as one of them.
+ * Direction: part of Instagram (DESIGN.md). The button sits in Instagram's
+ * sidebar as one of its entries; the panel is drawn like Instagram's own
+ * menus in dark mode (#262626, 16px corners, soft shadow); Instagram's blue
+ * marks "on"; switches have iOS proportions. Every switch stands beside its
+ * proof: the number of signals it held back on this tab. Instagram's font.
  */
 import { DOCK_HEIGHT, DOCK_WIDTH } from './placement';
 
@@ -17,16 +17,18 @@ export const GHOST_BUTTON_STYLES = /* css */ `
   z-index: 2147483000;
   pointer-events: none;
   --black: #000;
-  --hairline: #2a2a2e;
-  --hairline-strong: #3a3a40;
-  --hover: #121214;
-  --ink: #f4f4f6;
-  --muted: #8d8d96;
-  --accent: #8f89ff;
-  --accent-line: rgba(143, 137, 255, 0.55);
-  --focus: #b3afff;
+  --hairline: #363636;
+  --hairline-strong: #4a4a4a;
+  --hover: #1f1f1f;
+  --ink: #f5f5f5;
+  --muted: #a8a8a8;
+  --accent: #0095f6;
+  --accent-line: rgba(0, 149, 246, 0.6);
+  --elevated: #262626;
+  --elevated-line: #363636;
+  --focus: #4cb5f9;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  font: 400 15px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font: 400 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
@@ -44,9 +46,8 @@ svg { flex: none; }
   width: ${DOCK_WIDTH}px;
   height: ${DOCK_HEIGHT}px;
   border-radius: 12px;
-  background: var(--black);
-  box-shadow: inset 0 0 0 1px var(--hairline);
-  transition: box-shadow 140ms var(--ease);
+  background: transparent;
+  transition: background 140ms var(--ease);
   pointer-events: auto;
 }
 .ghost {
@@ -64,15 +65,21 @@ svg { flex: none; }
 /* The proof: what ghost mode held back on this tab. */
 .count {
   position: absolute;
-  top: 2px;
-  right: 3px;
-  border-radius: 3px;
-  background: var(--black);
+  top: 1px;
+  right: 1px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #0074e0;
+  color: #ffffff;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  font-size: 11px;
-  color: var(--ink);
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
 }
+.count:empty { display: none; }
 .more {
   display: grid;
   place-items: center;
@@ -83,18 +90,16 @@ svg { flex: none; }
   color: var(--muted);
 }
 /* The split between toggle and chevron: an inset rule that never touches the capsule's edge. */
-.divider { margin: 0 10px; background: var(--hairline); }
+.divider { margin: 0 12px; background: rgba(255, 255, 255, 0.08); }
 .more:hover { color: var(--ink); }
 .more svg { transition: transform 200ms var(--ease); }
 :host([data-open]) .more svg { transform: rotate(180deg); }
 
-/* Ghost on: accent outline and icon. */
-:host([data-on]) .dock { box-shadow: inset 0 0 0 1px var(--accent-line); }
+/* Ghost on: the icon turns Instagram blue, like an active entry in Instagram's sidebar; no box. */
 :host([data-on]) .ghost svg { color: var(--accent); }
-:host([data-on]) .divider { background: var(--accent-line); }
 :host([data-no-shim]) .count::before { content: "!"; color: #f2c88f; }
 
-/* The panel: black, hairlines, one list. */
+/* The panel: drawn like Instagram's own "More" menu in dark mode. */
 .panel {
   position: fixed;
   left: var(--panel-left, 16px);
@@ -104,8 +109,8 @@ svg { flex: none; }
   overflow: auto;
   padding: 20px;
   border-radius: 16px;
-  background: var(--black);
-  box-shadow: inset 0 0 0 1px var(--hairline), 0 16px 48px rgba(0, 0, 0, 0.8);
+  background: var(--elevated);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), 0 16px 40px rgba(0, 0, 0, 0.45);
   animation: rise 180ms var(--ease);
   scrollbar-color: var(--hairline-strong) transparent;
   pointer-events: auto;
@@ -113,14 +118,14 @@ svg { flex: none; }
 .panel[hidden] { display: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
 /* The proof: what ghost mode held back on this tab, at the size of a number that matters. */
 .proof { display: flex; align-items: baseline; gap: 10px; margin: 14px 0 2px; }
 .proof[hidden] { display: none; }
 .total { font-size: 40px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .total-label { color: var(--muted); font-size: 14px; }
 .status { margin: 8px 0 16px; color: var(--muted); font-size: 14px; text-wrap: pretty; }
-.signals { list-style: none; margin: 0; padding: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--hairline); }
+.signals { list-style: none; margin: 0; padding: 0; border-radius: 12px; background: rgba(0, 0, 0, 0.28); }
 .signal {
   display: grid;
   grid-template-columns: 1fr auto auto;
@@ -129,35 +134,36 @@ h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
   min-height: 52px;
   padding: 0 14px;
 }
-.signal + .signal { border-top: 1px solid var(--hairline); }
+.signal + .signal { border-top: 1px solid var(--elevated-line); }
 .held { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 15px; min-width: 3ch; text-align: right; color: var(--muted); }
 .signal[data-held] .held { color: var(--ink); }
 .signal[data-held] .held::after { content: " held"; font-weight: 400; font-size: 13px; color: var(--muted); }
 .notice { margin: 14px 0 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
 
-/* Switch: violet when on. */
+/* Switch: iOS proportions, Instagram's blue when on. */
 .switch {
   position: relative;
-  width: 40px;
-  height: 24px;
+  width: 44px;
+  height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 12px;
-  background: var(--hairline);
-  transition: background 140ms var(--ease);
+  border-radius: 13px;
+  background: #4a4a4a;
+  transition: background 200ms var(--ease);
 }
 .thumb {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: var(--ink);
-  transition: transform 180ms var(--ease);
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  transition: transform 200ms var(--ease);
 }
 .switch[aria-checked="true"] { background: var(--accent); }
-.switch[aria-checked="true"] .thumb { transform: translateX(16px); background: var(--black); }
+.switch[aria-checked="true"] .thumb { transform: translateX(18px); }
 .switch[disabled] { opacity: 0.4; }
 
 @media (prefers-reduced-motion: reduce) {

@@ -10,6 +10,7 @@
  * Endpoint paths and field names are modeled, not captured from live
  * Instagram (TESTING.md, "Outstanding live checks").
  */
+import { pageLookup, type PageLookup } from './page-cache-client';
 import { MEDIA_API } from './selectors';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
@@ -248,19 +249,22 @@ export function pictureIdOf(url: unknown): string {
 export function parseProfileInfo(json: unknown): ProfileInfo | null {
   const user = (json as { data?: { user?: Record<string, unknown> } } | null)?.data?.user;
   if (!user || typeof user.username !== 'string') return null;
-  const count = (edge: unknown) => {
+  // REST answers give counts as edges; Instagram's GraphQL profiles give them as plain numbers.
+  const count = (edge: unknown, plain?: unknown) => {
+    if (typeof plain === 'number' && Number.isFinite(plain)) return plain;
     const value = (edge as { count?: unknown } | undefined)?.count;
     return typeof value === 'number' && Number.isFinite(value) ? value : null;
   };
-  const id = typeof user.id === 'string' && /^\d+$/.test(user.id) ? user.id : typeof user.id === 'number' ? String(user.id) : null;
+  const rawId = user.id ?? user.pk;
+  const id = typeof rawId === 'string' && /^\d+$/.test(rawId) ? rawId : typeof rawId === 'number' ? String(rawId) : null;
   return {
     id,
     username: user.username.toLowerCase(),
     fullName: typeof user.full_name === 'string' ? user.full_name : '',
     biography: typeof user.biography === 'string' ? user.biography : '',
-    followers: count(user.edge_followed_by),
-    following: count(user.edge_follow),
-    posts: count(user.edge_owner_to_timeline_media),
+    followers: count(user.edge_followed_by, user.follower_count),
+    following: count(user.edge_follow, user.following_count),
+    posts: count(user.edge_owner_to_timeline_media, user.media_count),
     picture: parseProfilePicture(json),
     followsViewer: typeof user.follows_viewer === 'boolean' ? user.follows_viewer : null,
     links: profileLinks(user),
@@ -280,7 +284,13 @@ function profileLinks(user: Record<string, unknown>): string[] {
   return links;
 }
 
-export type ApiErrorCode = 'rate-limited' | 'not-found' | 'not-signed-in' | 'network' | 'unexpected';
+/**
+ * `unavailable`: Instagram did not answer this endpoint at all (a web page
+ * instead of data, or a 429 with no body), as its old REST endpoints do for
+ * web sessions since late 2026. Unlike `not-found`, it says nothing about
+ * whether the post or profile exists.
+ */
+export type ApiErrorCode = 'rate-limited' | 'not-found' | 'unavailable' | 'not-signed-in' | 'network' | 'unexpected';
 
 export class MediaApiError extends Error {
   constructor(readonly code: ApiErrorCode) {
@@ -299,6 +309,12 @@ export interface MediaApiOptions {
   cacheMs?: number;
   /** Pause after a 429 answer, ms; doubles on each further 429. */
   backoffMs?: number;
+  /**
+   * What Instagram already loaded on this page (src/instagram/page-cache.ts),
+   * asked before any request. Defaults to this page's cache in a page; pass
+   * null to always request.
+   */
+  lookup?: PageLookup | null;
 }
 
 /**
@@ -321,8 +337,10 @@ export class MediaApi {
   readonly #inflight = new Map<string, Promise<unknown>>();
   #pausedUntil = 0;
   #backoff: number;
+  readonly #lookup: PageLookup | null;
 
   constructor(options: MediaApiOptions) {
+    this.#lookup = options.lookup !== undefined ? options.lookup : typeof document !== 'undefined' ? pageLookup(document) : null;
     this.#fetch = options.fetch;
     this.#now = options.now ?? Date.now;
     this.#cacheSize = options.cacheSize ?? 50;
@@ -339,9 +357,22 @@ export class MediaApi {
     return this.#now() < this.#pausedUntil;
   }
 
+  /** Answers taken from the page's own data, without a request; for tests and diagnostics. */
+  fromPage = 0;
+
+  /** A media item Instagram already loaded on this page, parsed; null when it is not there. */
+  #pageMedia(key: { code?: string; pk?: string }, shortcode: string): MediaInfo | null {
+    const item = this.#lookup?.media(key) ?? null;
+    const info = item ? parseMediaItem(item, shortcode) : null;
+    if (info) this.fromPage++;
+    return info;
+  }
+
   async mediaInfo(shortcode: string): Promise<MediaInfo> {
     const pk = shortcodeToPk(shortcode);
     if (!pk) throw new MediaApiError('not-found');
+    const cached = this.#pageMedia({ code: shortcode, pk }, shortcode);
+    if (cached) return cached;
     const json = await this.#get(`media:${pk}`, MEDIA_API.mediaInfo(pk));
     const info = parseMediaInfo(json, shortcode);
     if (!info) throw new MediaApiError('unexpected');
@@ -351,21 +382,31 @@ export class MediaApi {
   /** The files of a media id, such as a story item's id from its URL. */
   async mediaInfoByPk(pk: string, shortcode = pkToShortcode(pk)): Promise<MediaInfo> {
     if (!/^\d{1,25}$/.test(pk)) throw new MediaApiError('not-found');
+    const cached = this.#pageMedia({ pk }, shortcode);
+    if (cached) return cached;
     const json = await this.#get(`media:${pk}`, MEDIA_API.mediaInfo(pk));
     const info = parseMediaInfo(json, shortcode);
     if (!info) throw new MediaApiError('unexpected');
     return info;
   }
 
+  /** A profile Instagram already loaded on this page, in web_profile_info's shape; null when it is not there. */
+  #pageProfile(username: string): unknown {
+    const user = this.#lookup?.user(username) ?? null;
+    if (!user) return null;
+    this.fromPage++;
+    return { data: { user } };
+  }
+
   async profilePicture(username: string): Promise<MediaFile> {
-    const json = await this.#get(`profile:${username}`, MEDIA_API.profileInfo(username));
+    const json = this.#pageProfile(username) ?? (await this.#get(`profile:${username}`, MEDIA_API.profileInfo(username)));
     const file = parseProfilePicture(json);
     if (!file) throw new MediaApiError('unexpected');
     return file;
   }
 
   async profileInfo(username: string): Promise<ProfileInfo> {
-    const json = await this.#get(`profile:${username}`, MEDIA_API.profileInfo(username));
+    const json = this.#pageProfile(username) ?? (await this.#get(`profile:${username}`, MEDIA_API.profileInfo(username)));
     const info = parseProfileInfo(json);
     if (!info) throw new MediaApiError('unexpected');
     return info;
@@ -405,6 +446,9 @@ export class MediaApi {
     } catch {
       throw new MediaApiError('network');
     }
+    const isData = /json|javascript/i.test(response.headers.get('content-type') ?? '');
+    // A web page instead of data: the endpoint is gone for this session, not the item.
+    if (response.status === 404 && !isData) throw new MediaApiError('unavailable');
     if (response.status === 429) {
       this.#pausedUntil = this.#now() + this.#backoff;
       this.#backoff = Math.min(this.#backoff * 2, 15 * 60_000);

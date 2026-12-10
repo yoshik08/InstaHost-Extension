@@ -54,7 +54,7 @@ export const ROUND_JITTER_MS = 10_000;
 const STYLES = `${INJECTED_CONTROL_STYLES}
 .ih-control[data-instahost-control="${BUTTON_NAME}"] { min-width: 32px; height: 32px; padding: 4px 8px; margin-left: 4px; vertical-align: middle; }
 .ih-control[data-instahost-control="${BUTTON_NAME}"] svg { display: block; width: 20px; height: 20px; }
-.ih-control[data-instahost-control="${BUTTON_NAME}"][aria-pressed="true"] svg { color: #8f89ff; }
+.ih-control[data-instahost-control="${BUTTON_NAME}"][aria-pressed="true"] svg { color: #0095f6; }
 `;
 
 const NOTICE_STYLES = `
@@ -65,28 +65,28 @@ const NOTICE_STYLES = `
   max-width: min(360px, calc(100vw - 48px));
   padding: 16px;
   border-radius: 14px;
-  background: #000;
-  box-shadow: inset 0 0 0 1px #3a3a40, 0 8px 24px rgba(0, 0, 0, 0.5);
-  color: #f4f4f6;
-  font: 400 14px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: #262626;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), 0 16px 40px rgba(0, 0, 0, 0.45);
+  color: #f5f5f5;
+  font: 400 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 h2 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
-p { margin: 0 0 12px; color: #8d8d96; font-size: 13px; overflow-wrap: anywhere; }
+p { margin: 0 0 12px; color: #a8a8a8; font-size: 13px; overflow-wrap: anywhere; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 button {
   all: unset;
   box-sizing: border-box;
   min-height: 32px;
   padding: 6px 12px;
-  border-radius: 10px;
-  box-shadow: inset 0 0 0 1px #3a3a40;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px #4a4a4a;
   font: 600 13px/20px inherit;
   font-family: inherit;
   cursor: pointer;
 }
-button.primary { background: #8f89ff; color: #000; box-shadow: none; }
+button.primary { background: #0095f6; color: #000; box-shadow: none; }
 button:hover { opacity: 0.85; }
-button:focus-visible { outline: 2px solid #b3afff; outline-offset: 2px; }
+button:focus-visible { outline: 2px solid #4cb5f9; outline-offset: 2px; }
 `;
 
 /** The notice text for unseen changes: the first change in words, then how many more. */
@@ -99,6 +99,9 @@ export function noticeText(list: readonly WatchEntry[]): string {
   return unseen.length === 1 ? short : `${short} · and ${unseen.length - 1} more`;
 }
 
+/** Wait after a profile opens before checking it, so Instagram's own profile answer is in the page cache. Tests set it to 0. */
+export const WATCH_TIMING = { visitSettleMs: 2500 };
+
 function startWatchlist(ctx: FeatureContext): void {
   const { doc, scope, values, nav, dom, account } = ctx;
   if (!account) return; // The list belongs to an account; without one there is nothing to watch.
@@ -106,6 +109,8 @@ function startWatchlist(ctx: FeatureContext): void {
   const noticeOn = values[WATCHLIST.notice] !== false;
   const dailyOn = values[WATCHLIST.daily] !== false;
   const api = new MediaApi({ fetch: pageFetch() });
+  /** Set when Instagram answers profile requests with a web page: the daily round stops for this visit. */
+  let profileRequestsGone = false;
 
   let list: WatchEntry[] = [];
   const watched = (username: string) => list.some((e) => e.username === username);
@@ -125,6 +130,12 @@ function startWatchlist(ctx: FeatureContext): void {
         return true;
       }
       await releaseClaim(account, username).catch(() => undefined);
+      // Instagram no longer answers profile requests from the web (live, 2026-12-09): never call a profile
+      // missing for that, and stop asking for the rest of this visit. Profiles are still checked when opened.
+      if (code === 'unavailable') {
+        profileRequestsGone = true;
+        return false;
+      }
       if (code !== 'rate-limited') ctx.warn(`watchlist: check failed (${code})`);
       return code !== 'rate-limited';
     }
@@ -133,6 +144,9 @@ function startWatchlist(ctx: FeatureContext): void {
   /** `known`: the caller knows it is watched (just added), before the list in memory catches up. */
   const checkVisited = async (username: string, known = watched(username)) => {
     if (!known) return;
+    // Give Instagram time to load the profile it is opening: InstaHost reads that answer instead of asking.
+    await new Promise<void>((resolve) => scope.timeout(resolve, WATCH_TIMING.visitSettleMs));
+    if (scope.disposed || profileFromPath(nav.url.pathname) !== username) return;
     const claimed = await claimDue(account, Date.now(), VISIT_MAX_AGE_MS, 1, username);
     if (claimed.length && !scope.disposed) await check(username);
   };
@@ -140,7 +154,7 @@ function startWatchlist(ctx: FeatureContext): void {
   const sleep = (ms: number) => new Promise<void>((resolve) => scope.timeout(resolve, ms));
   let roundRunning = false;
   const round = async () => {
-    if (roundRunning || scope.disposed || doc.visibilityState === 'hidden') return;
+    if (roundRunning || scope.disposed || profileRequestsGone || doc.visibilityState === 'hidden') return;
     roundRunning = true;
     try {
       const due = await claimDue(account, Date.now(), DAILY_MAX_AGE_MS, ROUND_LIMIT);

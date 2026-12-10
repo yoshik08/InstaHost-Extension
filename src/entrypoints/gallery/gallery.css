@@ -1,4 +1,4 @@
-/* The Gallery page. Same world as the dashboard: true black, hairlines, one accent. */
+/* The Gallery page. Same world as the dashboard and Instagram: true black, near-black surfaces, hairlines, Instagram's blue. */
 /* Focus and scrolling stop below the sticky top bar (WCAG 2.4.11), as on the dashboard. */
 :root {
   --ih-topbar-clearance: 88px;
@@ -6,7 +6,7 @@
 }
 body {
   min-height: 100vh;
-  background: var(--ih-surface);
+  background: var(--ih-bg);
 }
 .ih-skip {
   position: absolute;
@@ -15,7 +15,7 @@ body {
   z-index: 10;
   padding: var(--ih-space-2) var(--ih-space-3);
   border-radius: var(--ih-radius-sm);
-  background: var(--ih-accent);
+  background: var(--ih-accent-fill);
   color: var(--ih-accent-text);
   transform: translateY(-200%);
 }
@@ -42,9 +42,9 @@ body {
 }
 .ih-brand h1 {
   margin: 0;
-  font-size: var(--ih-text-xl);
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  color: var(--ih-strong);
+  font: 650 var(--ih-text-xl) / 1 var(--ih-display);
+  letter-spacing: -0.02em;
 }
 .ih-brand h1 .ih-muted {
   font-weight: 400;
@@ -117,13 +117,16 @@ body {
   outline-offset: -2px;
 }
 .ih-gallery-nav-item[aria-current='true'] {
-  box-shadow: inset 2px 0 0 var(--ih-accent);
   background: var(--ih-hover);
-  font-weight: 600;
+  color: var(--ih-strong);
+  font-weight: 700;
 }
 .ih-gallery-nav-item > svg {
   color: var(--ih-muted);
   flex: none;
+}
+.ih-gallery-nav-item[aria-current='true'] > svg {
+  color: currentColor;
 }
 .ih-nav-count {
   color: var(--ih-muted);
@@ -192,9 +195,11 @@ main[hidden] {
 }
 .ih-gallery-head h2 {
   margin: 0;
-  font-size: clamp(22px, 2.5vw, 30px);
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  color: var(--ih-strong);
+  font-family: var(--ih-display);
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
@@ -475,262 +480,4 @@ main[hidden] {
 }
 .ih-btn[aria-pressed='true'] {
   box-shadow: inset 0 0 0 2px var(--ih-accent);
-}
-
-/* ------------------------------------------------------------------ */
-/* Neobrutalist AMOLED layer: same palette as the dashboard.           */
-/* Bright borders, hard violet shadows, flat fills, square corners.    */
-/* ------------------------------------------------------------------ */
-:root {
-  --ih-bg: #000000;
-  --ih-surface: #0b0a12;
-  --ih-surface-raised: #0b0a12;
-  --ih-text: #f5f2ff;
-  --ih-muted: #b3adc7;
-  --ih-border: #f5f2ff;
-  --ih-border-strong: #f5f2ff;
-  --ih-shadow: #6a5cff;
-  --ih-hover: #19153a;
-  --ih-accent: #ffe366;
-  --ih-accent-text: #0b0a12;
-  --ih-focus: #ffe366;
-  --ih-bar: #b9a6ff;
-  --ih-danger: #ff8fa3;
-  --ih-radius-sm: 0px;
-  --ih-radius-md: 0px;
-  --ih-radius-lg: 0px;
-  --ih-display: 'Arial Black', 'Segoe UI', system-ui, sans-serif;
-  --ih-topbar-clearance: 96px;
-}
-body {
-  background: var(--ih-bg);
-}
-.ih-topbar {
-  --ih-focus: #0b0a12;
-  padding: var(--ih-space-4) var(--ih-space-6);
-  border-bottom: 3px solid var(--ih-border);
-  background: var(--ih-bar);
-  color: #0b0a12;
-}
-.ih-brand h1 {
-  font-family: var(--ih-display);
-  font-size: 26px;
-  font-weight: 900;
-  letter-spacing: -0.03em;
-}
-.ih-brand h1 .ih-muted {
-  color: #2b2270;
-  font-weight: 900;
-}
-.ih-brand img {
-  border: 2px solid #0b0a12;
-  border-radius: 0;
-}
-.ih-btn {
-  border: 2px solid var(--ih-border);
-  border-radius: 0;
-  background: var(--ih-surface);
-  color: var(--ih-text);
-  box-shadow: 3px 3px 0 var(--ih-shadow);
-  font-weight: 750;
-  transition: transform 120ms var(--ih-ease), box-shadow 120ms var(--ih-ease), background-color 120ms var(--ih-ease);
-}
-.ih-topbar .ih-btn {
-  border-color: #0b0a12;
-  box-shadow: 3px 3px 0 #0b0a12;
-}
-.ih-btn:hover:not(:disabled):not([disabled]) {
-  background: var(--ih-hover);
-}
-.ih-btn:active:not(:disabled):not([disabled]) {
-  transform: translate(2px, 2px);
-  box-shadow: none;
-}
-.ih-btn-primary {
-  background: var(--ih-accent);
-  color: var(--ih-accent-text);
-}
-.ih-btn-primary:hover:not(:disabled):not([disabled]) {
-  background: #fff0a8;
-}
-.ih-btn-danger {
-  background: var(--ih-danger);
-  color: #0b0a12;
-}
-.ih-btn[disabled] {
-  box-shadow: none;
-  opacity: 0.45;
-}
-.ih-input,
-.ih-select,
-.ih-topbar input,
-.ih-topbar select {
-  border: 2px solid var(--ih-border);
-  border-radius: 0;
-  background: var(--ih-surface);
-  color: var(--ih-text);
-}
-.ih-topbar input,
-.ih-topbar select {
-  border-color: #0b0a12;
-}
-
-/* Layout: a real sidebar panel and a wider, airier library. */
-.ih-gallery-layout {
-  grid-template-columns: 280px minmax(0, 1fr);
-  gap: 40px;
-  max-width: 1680px;
-  padding: 36px var(--ih-space-6) 64px;
-}
-.ih-gallery-side {
-  position: sticky;
-  top: var(--ih-topbar-clearance);
-  align-self: start;
-  gap: var(--ih-space-4);
-  padding: var(--ih-space-4);
-  border: 3px solid var(--ih-border);
-  background: var(--ih-surface);
-  box-shadow: 6px 6px 0 var(--ih-shadow);
-}
-.ih-gallery-side > .ih-eyebrow {
-  padding-inline: 0;
-  color: var(--ih-accent);
-  font: 800 12px/1 var(--ih-font-mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.ih-gallery-collections {
-  gap: var(--ih-space-2);
-}
-.ih-gallery-nav-item {
-  border: 2px solid transparent;
-  border-radius: 0;
-  font-weight: 700;
-}
-.ih-gallery-nav-item:hover {
-  border-color: var(--ih-border);
-  background: var(--ih-hover);
-}
-.ih-gallery-nav-item[aria-current='true'] {
-  border-color: var(--ih-border);
-  background: var(--ih-accent);
-  color: var(--ih-accent-text);
-  box-shadow: 3px 3px 0 var(--ih-shadow);
-}
-.ih-nav-count {
-  min-width: 24px;
-  padding: 2px 7px;
-  background: var(--ih-border);
-  color: #0b0a12;
-  font-weight: 800;
-  text-align: center;
-}
-
-/* Heading and toolbar. */
-.ih-gallery-head h2 {
-  font-family: var(--ih-display);
-  font-size: clamp(34px, 4.2vw, 60px);
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-.ih-gallery-toolbar {
-  gap: var(--ih-space-3);
-  padding: var(--ih-space-3) var(--ih-space-4);
-  border: 2px solid var(--ih-border);
-  background: var(--ih-surface);
-  box-shadow: 4px 4px 0 var(--ih-shadow);
-}
-
-/* Cards: big thumbnails, thick borders, hard shadows. */
-.ih-gallery-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-  gap: 32px 28px;
-}
-.ih-gallery-card {
-  border: 3px solid var(--ih-border);
-  border-radius: 0;
-  background: var(--ih-surface);
-  box-shadow: 6px 6px 0 var(--ih-shadow);
-  transition: transform 140ms var(--ih-ease), box-shadow 140ms var(--ih-ease);
-}
-.ih-gallery-card:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 8px 8px 0 var(--ih-shadow);
-}
-.ih-gallery-card:has(.ih-gallery-name input:checked) {
-  border-color: var(--ih-accent);
-  box-shadow: 6px 6px 0 var(--ih-accent);
-}
-.ih-gallery-thumb {
-  aspect-ratio: 4 / 5;
-  border-bottom: 3px solid var(--ih-border);
-  border-radius: 0;
-  background: #000;
-}
-.ih-gallery-badge {
-  left: 0;
-  bottom: 0;
-  padding: 0 10px;
-  border-radius: 0;
-  border-top: 2px solid var(--ih-border);
-  border-right: 2px solid var(--ih-border);
-  background: var(--ih-accent);
-  color: var(--ih-accent-text);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  line-height: 22px;
-  text-transform: uppercase;
-}
-.ih-gallery-meta {
-  gap: var(--ih-space-2);
-  padding: var(--ih-space-3);
-}
-.ih-gallery-name {
-  font-weight: 700;
-}
-
-/* Empty states and the editor. */
-.ih-gallery-empty {
-  padding: 56px var(--ih-space-5);
-  border: 3px dashed var(--ih-border);
-  background: var(--ih-surface);
-}
-.ih-gallery-empty h3 {
-  font-family: var(--ih-display);
-  font-weight: 900;
-}
-.ih-editor-panel {
-  border: 3px solid var(--ih-border);
-  border-radius: 0;
-  box-shadow: 8px 8px 0 var(--ih-shadow);
-}
-main.ih-dropping {
-  outline: 3px dashed var(--ih-accent);
-  outline-offset: -3px;
-}
-:focus-visible {
-  outline: 3px solid var(--ih-focus);
-  outline-offset: 3px;
-}
-.ih-topbar :focus-visible {
-  outline-color: #0b0a12;
-}
-@media (max-width: 820px) {
-  .ih-gallery-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ih-gallery-side {
-    position: static;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ih-btn,
-  .ih-gallery-card {
-    transition: none;
-  }
-  .ih-gallery-card:hover {
-    transform: none;
-  }
 }

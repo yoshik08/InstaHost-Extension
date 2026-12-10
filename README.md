@@ -28,7 +28,7 @@
 
 There is no InstaHost account, no backend, no subscription, no analytics and no remote code. It never asks for your Instagram password and never reads your cookies. Everything it keeps stays in your browser profile, separately for each Instagram account you use.
 
-> **Status: early development.** Every feature below works in Chrome and Firefox on test pages and passes 652 automated tests, but **none has been verified on live instagram.com yet**. Instagram's markup and requests are modeled, not captured, so expect rough edges, and check ghost mode with a second account before you rely on it. [TESTING.md](TESTING.md) lists exactly what was and was not checked.
+> **Status: early development.** Every feature below works in Chrome and Firefox on test pages and passes 773 automated tests. On live instagram.com, **only part has been checked, and only in Chrome**: the feed, a profile, the inbox and a chat, OLED dark, Save to Gallery and Profile tools. Reels, stories, Notifications, Ghost mode as others see it, and everything in Firefox are not checked live yet, so expect rough edges, and check ghost mode with a second account before you rely on it. [TESTING.md](TESTING.md) lists exactly what was and was not checked.
 
 <table>
   <tr><td><b>Platform</b></td><td>Desktop Chrome and Desktop Firefox 140 or later, both Manifest V3</td></tr>
@@ -37,7 +37,7 @@ There is no InstaHost account, no backend, no subscription, no analytics and no 
   <tr><td><b>Your data</b></td><td>Settings, history and the Gallery live in this browser profile, isolated per Instagram account. Nothing is uploaded</td></tr>
   <tr><td><b>Permissions</b></td><td><code>storage</code>, <code>downloads</code>, and access to instagram.com and Instagram's media hosts. Nothing else</td></tr>
   <tr><td><b>Install</b></td><td>From the build output for now: see <a href="#get-started">Get started</a>. Store listings come after live verification</td></tr>
-  <tr><td><b>Tested on</b></td><td>Chrome 156 and Firefox 161 against synthetic Instagram pages. Live Instagram: not yet</td></tr>
+  <tr><td><b>Tested on</b></td><td>Chrome 156 and Firefox 161 against synthetic Instagram pages. Live Instagram: part of it, in Chrome only</td></tr>
 </table>
 
 <p align="center">
@@ -110,7 +110,7 @@ Every feature has its own switch, and most have options. Features marked *off by
 - **OLED dark.** Turns Instagram's dark mode true black, menus and dialogs included. Always on once Instagram's dark mode is on.
 - **Accent color** *(off by default)*. Your color for Instagram's buttons, links and, optionally, sidebar icons.
 - **Instagram font, exact dates, start page** *(off by default)*. Another installed font, "Dec 5, 2026" instead of "3d", and Instagram opening on the page you choose.
-- **Dashboard.** Searchable settings with typo-tolerant search, plain-language explanations, keyboard navigation, presets (Private browsing, Focus, Clean feed only), favorites, recently changed settings and compatibility notes, and live previews of appearance choices. In AMOLED black with a neobrutalist look.
+- **Dashboard.** Searchable settings with typo-tolerant search, plain-language explanations, keyboard navigation, presets (Private browsing, Focus, Clean feed only), favorites, recently changed settings and compatibility notes, and live previews of appearance choices. Designed to feel like part of Instagram: Instagram's dark palette on true black, Apple-clean layout, and Attenly's Geist and Archivo typefaces, bundled with the extension.
 - **Profiles, backup and restore.** Multiple settings profiles linked to accounts, encrypted or plain backups, and merging a backup into another computer. History is never included.
 - **Troubleshooting report.** A report with versions and feature health, and no account names, addresses or page content, that you can attach to an issue.
 
@@ -203,7 +203,7 @@ Controls that find buttons by their label (Like, Share, Repost…) currently mat
 
 ## Limits
 
-- **Nothing is verified on live Instagram yet.** Selectors, labels and request shapes are modeled. The first real-world checks found layout problems that were then fixed, and more are likely. The checks still owed are listed in [TESTING.md](TESTING.md#outstanding-live-checks).
+- **Live Instagram is only partly verified, and only in Chrome.** Many selectors, labels and request shapes are still modeled. The live checks so far found layout problems that were then fixed, and more are likely. The checks still owed are listed in [TESTING.md](TESTING.md#outstanding-live-checks).
 - **Behaviors Instagram Web cannot support** (app gestures, iOS integrations, haptics, app icons, device identifiers, screenshot detection) are not offered. About seventy are listed with reasons in [COMPATIBILITY.md](COMPATIBILITY.md).
 - **Behaviors that defeat other people's privacy choices** (view-once and disappearing media, keeping unsent messages, revealing hidden poll answers, call recording) are declined on purpose.
 - **Firefox needs a signed build to stay installed** across restarts.
@@ -216,7 +216,7 @@ Controls that find buttons by their label (Like, Share, Repost…) currently mat
 - The Gallery's protected collections and encrypted backups use passcode-derived keys. The app lock hides the interface; it is not encryption of your Instagram session.
 - Diagnostic reports hold versions and feature health, never account names, addresses, message text or page content.
 - No telemetry, no analytics, no ads, no remote code. The Firefox manifest declares that no data is collected.
-- Requests InstaHost makes are bounded and paced, with backoff when Instagram rate limits.
+- Requests InstaHost makes are bounded and paced, with backoff when Instagram rate limits. Downloads, Save to Gallery and profile lookups first use what Instagram already loaded on the page, so most of them make no extra request at all.
 
 ## Build from source
 

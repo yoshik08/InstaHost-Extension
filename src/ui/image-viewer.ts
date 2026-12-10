@@ -18,7 +18,7 @@ const PAN_STEP = 60;
 
 const STYLES = /* css */ `
 :host { all: initial; position: fixed; inset: 0; z-index: 2147483002;
-  font: 400 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #f4f4f6; }
+  font: 400 14px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #f5f5f5; }
 :host([hidden]) { display: none; }
 .backdrop { position: absolute; inset: 0; background: #000; }
 .dialog { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto; outline: none; }
@@ -34,12 +34,12 @@ img { max-width: calc(100vw - 32px); max-height: calc(100vh - 136px); border-rad
 .zoomed img { cursor: grab; }
 .dragging img { cursor: grabbing; transition: none; }
 button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px;
-  padding: 0 12px; border-radius: 10px; background: #000; box-shadow: inset 0 0 0 1px #3a3a40; cursor: pointer; font-weight: 600; font-size: 13px; }
-button:hover { background: #121214; }
-button:focus-visible { outline: 2px solid #b3afff; outline-offset: 2px; }
-button:disabled { color: #6b6b73; cursor: default; }
-.level { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; color: #a1a1aa; font-size: 13px; }
-.error { color: #a1a1aa; }
+  padding: 0 12px; border-radius: 8px; background: #000; box-shadow: inset 0 0 0 1px #4a4a4a; cursor: pointer; font-weight: 600; font-size: 13px; }
+button:hover { background: #1f1f1f; }
+button:focus-visible { outline: 2px solid #4cb5f9; outline-offset: 2px; }
+button:disabled { color: #737373; cursor: default; }
+.level { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; color: #a8a8a8; font-size: 13px; }
+.error { color: #a8a8a8; }
 @media (prefers-reduced-motion: reduce) { img { transition: none; } }
 `;
 

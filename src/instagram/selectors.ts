@@ -131,7 +131,7 @@ export const CONFIRM_SELECTORS = {
   dialog: '[role="dialog"]',
   /** A control whose only labelled icon is one of these. */
   repostLabels: ['Repost'] as readonly string[],
-  callLabels: ['Audio call', 'Video call', 'Start audio call', 'Start video call'] as readonly string[],
+  callLabels: ['Audio call', 'Video call', 'Audio Call', 'Video Call', 'Start audio call', 'Start video call'] as readonly string[],
 } as const;
 /** A follow request row: accept and decline buttons side by side. */
 export const ACCEPT_REQUEST_TEXTS: ReadonlySet<string> = new Set(['Confirm']);
@@ -229,10 +229,11 @@ export const SIMPLIFY = {
   exploreLink: 'a[href="/explore/"]',
   homeLink: 'a[href="/"]',
   messagesLink: 'a[href^="/direct/"]',
-  createIcon: 'svg[aria-label="New post"], svg[aria-label="Create"]',
+  /** "Post" is the label seen on live Instagram on 2026-12-09; "New post" and "Create" are older ones. Searched inside the sidebar only. */
+  createIcon: 'svg[aria-label="New post"], svg[aria-label="Create"], svg[aria-label="Post"]',
   searchIcon: 'svg[aria-label="Search"]',
   notificationsIcon: 'svg[aria-label="Notifications"]',
-  callIcon: 'svg[aria-label="Audio call"], svg[aria-label="Video call"], svg[aria-label="Start audio call"], svg[aria-label="Start video call"]',
+  callIcon: 'svg[aria-label="Audio call"], svg[aria-label="Video call"], svg[aria-label="Audio Call"], svg[aria-label="Video Call"], svg[aria-label="Start audio call"], svg[aria-label="Start video call"]',
   clickable: 'a[href], button, [role="button"], [role="link"]',
   repostIcon: 'svg[aria-label="Repost"]',
   /** Save (bookmark) and Share buttons on posts and reels (ui.post-reel-buttons). English labels. */
@@ -360,7 +361,14 @@ export const GHOST_PAGE = {
   /** Profile links in a conversation; the first names the other person. */
   threadProfileLink: 'main a[href^="/"]',
   /** Profile links inside these are the inbox, its Notes or the messages, never the chat's header. */
-  notPeerContainer: '[role="list"], [role="listitem"], [role="grid"], [role="row"], ul, nav',
+  notPeerContainer: '[role="list"], [role="listitem"], [role="grid"], [role="row"], ul, nav, [role="navigation"]',
+  /**
+   * The conversation's header, found from its info button (seen live on
+   * 2026-12-09: the button sits in a group with Audio Call and Video Call, and
+   * the header holds the chat's title in an h2).
+   */
+  threadInfoIcon: 'svg[aria-label="Conversation information"]',
+  threadTitle: 'h2',
   /** Stories-tray items; the owner from the href or the "Story by …" label. */
   trayItem: 'a[href^="/stories/"]:not([href^="/stories/highlights/"]), [role="button"][aria-label^="Story by"], button[aria-label^="Story by"]',
   /** The Send button of a conversation's message box, by text or icon label. */
@@ -379,6 +387,15 @@ export const GHOST_PAGE = {
  */
 export const CHAT_TOOLS = {
   inboxRow: 'a[href^="/direct/t/"]',
+  /**
+   * Live Instagram (2026-12-09) draws inbox rows as div[role=button] without a
+   * link, inside the inbox column (role=navigation). A row is matched by its
+   * title, its first piece of text, which equals the open chat's h2.
+   */
+  inboxColumn: '[role="navigation"]',
+  inboxRowButton: 'div[role="button"]',
+  /** The inbox's "Messages" heading; the Notes tray is the block right before its row. */
+  messagesHeadings: ['Messages'] as readonly string[],
   /** A dialog is the Share list when its heading reads one of these. */
   shareTitles: ['Share', 'Send to', 'Share to'] as readonly string[],
   /** Rows of the Share list: clickable elements showing a picture. */

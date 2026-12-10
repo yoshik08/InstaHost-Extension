@@ -60,20 +60,20 @@ interface Pending {
 
 const STYLES = /* css */ `
 :host { all: initial; position: fixed; inset: 0; z-index: 2147483001; pointer-events: none;
-  font: 400 15px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #f4f4f6; }
+  font: 400 15px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #f5f5f5; }
 .ask { position: fixed; pointer-events: auto; display: grid; gap: 12px; min-width: 220px; max-width: 280px; padding: 14px;
-  border-radius: 14px; background: #000; box-shadow: inset 0 0 0 1px #2a2a2e, 0 16px 40px rgba(0,0,0,.8);
+  border-radius: 14px; background: #262626; box-shadow: 0 4px 12px rgba(0,0,0,.25), 0 16px 40px rgba(0,0,0,.45);
   animation: rise 160ms cubic-bezier(0.16, 1, 0.3, 1); }
 .ask[hidden] { display: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
 p { margin: 0; font-weight: 600; }
 .row { display: flex; justify-content: flex-end; gap: 8px; }
-button { font-family: inherit; font-weight: 600; font-size: 14px; line-height: 1; height: 34px; padding: 0 14px; border-radius: 10px; cursor: pointer; }
-.cancel { border: 0; background: transparent; color: #f4f4f6; box-shadow: inset 0 0 0 1px #2a2a2e; }
-.cancel:hover { box-shadow: inset 0 0 0 1px #3a3a40; background: #121214; }
-.confirm { border: 0; background: #f4f4f6; color: #000; }
-.confirm:hover { background: #fff; }
-button:focus-visible { outline: 2px solid #b3afff; outline-offset: 2px; }
+button { font-family: inherit; font-weight: 600; font-size: 14px; line-height: 1; height: 34px; padding: 0 14px; border-radius: 8px; cursor: pointer; }
+.cancel { border: 0; background: #363636; color: #f5f5f5; }
+.cancel:hover { background: #474747; }
+.confirm { border: 0; background: #0074e0; color: #fff; }
+.confirm:hover { background: #0a83f5; }
+button:focus-visible { outline: 2px solid #4cb5f9; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .ask { animation: none; } }
 `;
 

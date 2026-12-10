@@ -20,10 +20,11 @@ import { storage } from 'wxt/utils/storage';
 import type { FeatureContext } from '../../core/feature';
 import { loadList, watchList } from '../../core/settings/lists';
 import { accountDataKey } from '../../core/settings/store';
-import { storyOwner, threadId, threadPeer, trayOwner } from '../../instagram/direct';
-import { GHOST_PAGE } from '../../instagram/selectors';
+import { inboxRows, storyOwner, threadHeader, threadId, threadPeer, threadTitle, trayOwner } from '../../instagram/direct';
+import { CHAT_TOOLS as CHAT_TOOLS_SELECT, GHOST_PAGE } from '../../instagram/selectors';
 import type { GhostCategory } from '../../instagram/signals';
 import { createIcon } from '../../ui/icons';
+import { CHAT_BAR_STYLES, chatBar, pillStyles, tidyChatBars } from '../../ui/inpage';
 import { GHOST_MODE } from '../catalog';
 import { encodeRelease, RELEASE_EVENT, RELEASED_EVENT, type GhostConfig } from './protocol';
 
@@ -80,6 +81,13 @@ export function releaseHeld(doc: Document, category: GhostCategory, match: strin
 
 type Stamps = Record<string, number>;
 
+/** A short fingerprint of a row's text, to notice when it changes. Never stored. */
+export function textHash(text: string): number {
+  let hash = 5381;
+  for (let i = 0; i < text.length; i++) hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0;
+  return hash;
+}
+
 function cleanStamps(value: unknown, now: number, maxAge: number, limit: number): Stamps {
   if (!value || typeof value !== 'object') return {};
   const entries = Object.entries(value as Record<string, unknown>)
@@ -92,14 +100,8 @@ function cleanStamps(value: unknown, now: number, maxAge: number, limit: number)
 export const PAGE_STYLES = `
 [${LOCAL_READ_ATTR}], [${LOCAL_READ_ATTR}] * { font-weight: 400 !important; }
 [${WATCHED_ATTR}] { opacity: 0.45 !important; filter: grayscale(1) !important; }
-[data-instahost-control="${READ_BUTTON}"] {
-  all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
-  margin: 6px; border-radius: 16px; cursor: pointer; font: 600 13px/1 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  color: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent);
-}
-[data-instahost-control="${READ_BUTTON}"]:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
-[data-instahost-control="${READ_BUTTON}"]:focus-visible { outline: 2px solid #b3afff; outline-offset: 2px; }
-[data-instahost-control="${READ_BUTTON}"] svg { width: 16px; height: 16px; }
+${pillStyles(`[data-instahost-control="${READ_BUTTON}"]`)}
+${CHAT_BAR_STYLES}
 `;
 
 const TEXT = {
@@ -156,12 +158,56 @@ export function startGhostPage(ctx: FeatureContext, base: GhostConfig, post: (co
   let opened: Stamps = {};
   let watched: Stamps = {};
 
+  /**
+   * Rows without a link (live markup, 2026-12-09) are matched by title, and
+   * only while the row still shows what it showed when the chat was opened: a
+   * new message changes the row and brings its unread look back. Kept in
+   * memory, never stored.
+   */
+  const openedTitles = new Map<string, number>();
+  const rememberOpenTitle = () => {
+    if (!localReadOn || !threadId(nav.url.pathname)) return;
+    const title = threadTitle(doc);
+    if (!title || openedTitles.has(title)) return;
+    const row = inboxRows(doc).find((r) => r.id === null && r.title === title);
+    if (row) openedTitles.set(title, textHash(row.row.textContent ?? ''));
+    watchRows();
+  };
+  /**
+   * Instagram may update a row's preview text in place, which the shared DOM
+   * watcher does not report. While a row is marked, one observer on the inbox
+   * column re-checks the marked rows when their text changes.
+   */
+  let rowObserver: MutationObserver | null = null;
+  const watchRows = () => {
+    if (openedTitles.size === 0) {
+      rowObserver?.disconnect();
+      rowObserver = null;
+      return;
+    }
+    const column = doc.querySelector(CHAT_TOOLS_SELECT.inboxColumn);
+    if (!column || rowObserver || !doc.defaultView) return;
+    rowObserver = new doc.defaultView.MutationObserver(() => markInbox(column));
+    rowObserver.observe(column, { characterData: true, childList: true, subtree: true });
+  };
+  scope.add(() => {
+    rowObserver?.disconnect();
+    rowObserver = null;
+  });
   const markInbox = (root: ParentNode) => {
     if (!localReadOn) return;
-    const rows = root instanceof Element && root.matches(GHOST_PAGE.inboxRow) ? [root] : Array.from(root.querySelectorAll(GHOST_PAGE.inboxRow));
-    for (const row of rows) {
-      const id = threadId(row.getAttribute('href') ?? '');
-      if (id && opened[id] !== undefined) row.setAttribute(LOCAL_READ_ATTR, '');
+    for (const { row, id, title } of inboxRows(doc, root)) {
+      if (id) {
+        if (opened[id] !== undefined) row.setAttribute(LOCAL_READ_ATTR, '');
+        continue;
+      }
+      if (!title || !openedTitles.has(title)) continue;
+      if (openedTitles.get(title) === textHash(row.textContent ?? '')) row.setAttribute(LOCAL_READ_ATTR, '');
+      else {
+        row.removeAttribute(LOCAL_READ_ATTR);
+        openedTitles.delete(title);
+        if (openedTitles.size === 0) watchRows();
+      }
     }
   };
   const markTray = (root: ParentNode) => {
@@ -206,6 +252,7 @@ export function startGhostPage(ctx: FeatureContext, base: GhostConfig, post: (co
       opened = { ...cleanStamps(o, now, Number.POSITIVE_INFINITY, OPENED_LIMIT), ...opened };
       watched = { ...cleanStamps(w, now, WATCHED_MS, WATCHED_LIMIT), ...watched };
       remember();
+      rememberOpenTitle();
       if (doc.body) {
         markInbox(doc.body);
         markTray(doc.body);
@@ -213,12 +260,14 @@ export function startGhostPage(ctx: FeatureContext, base: GhostConfig, post: (co
     });
     scope.add(nav.subscribe(() => {
       remember();
+      rememberOpenTitle();
       if (doc.body) {
         markInbox(doc.body);
         markTray(doc.body);
       }
     }));
     scope.add(dom.subscribe((roots) => {
+      rememberOpenTitle();
       for (const root of roots) {
         markInbox(root);
         markTray(root);
@@ -233,6 +282,7 @@ export function startGhostPage(ctx: FeatureContext, base: GhostConfig, post: (co
   };
 
   if (buttonOn) {
+    scope.add(() => tidyChatBars(doc));
     const button = scope.own(doc.createElement('button'));
     button.type = 'button';
     button.setAttribute('data-instahost', '');
@@ -256,17 +306,25 @@ export function startGhostPage(ctx: FeatureContext, base: GhostConfig, post: (co
       }, 2500);
     });
     const place = () => {
-      const main = doc.querySelector('main');
+      // Beside the chat's own call and info buttons; at the top of the page only when that header is not found.
+      const main = threadHeader(doc)?.buttons ?? doc.querySelector('main');
       if (!threadId(nav.url.pathname) || !main) {
         button.remove();
         status.remove();
+        tidyChatBars(doc);
         return;
       }
-      if (button.parentElement !== main) main.prepend(button, status);
+      const bar = chatBar(doc, main);
+      // Mark as read leads the bar; Chat tools' Hide this chat follows it.
+      if (button.parentElement !== bar) {
+        bar.prepend(button, status);
+        tidyChatBars(doc); // a bar left behind at the fallback place
+      }
     };
     scope.add(nav.subscribe(place));
     scope.add(dom.subscribe(() => {
-      if (!button.isConnected) place();
+      // In a chat, follow the header as it renders or re-renders; elsewhere, only clean up.
+      if (threadId(nav.url.pathname) || button.isConnected) place();
     }));
     place();
   }

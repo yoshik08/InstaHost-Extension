@@ -39,7 +39,7 @@ ${note} {
   padding: 0 24px;
   color: inherit;
   text-align: center;
-  font: 400 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font: 400 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 ${note} h2 { margin: 0; font-size: 16px; font-weight: 600; }
 ${note} p { margin: 0; opacity: 0.7; }
@@ -49,7 +49,7 @@ ${note} button {
   box-sizing: border-box;
   padding: 0 16px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
   font-weight: 600;
   line-height: 34px;
@@ -58,7 +58,7 @@ ${note} button {
 }
 ${note} button[data-primary] { border-color: currentColor; }
 ${note} button:hover { opacity: 0.7; }
-${note} button:focus-visible { outline: 2px solid #b3afff; outline-offset: 2px; }
+${note} button:focus-visible { outline: 2px solid #4cb5f9; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { ${note} button { transition: none; } }
 `;
 }

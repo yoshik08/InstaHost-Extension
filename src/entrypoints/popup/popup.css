@@ -12,7 +12,8 @@ body {
   justify-content: space-between;
   gap: var(--ih-space-3);
   padding: var(--ih-space-4);
-  background: var(--ih-surface);
+  border-bottom: 1px solid var(--ih-divider);
+  background: var(--ih-bg);
 }
 .ih-popup-header .ih-kill-label {
   position: absolute;
@@ -32,8 +33,9 @@ body {
 }
 
 .ih-brand h1 {
-  font-size: var(--ih-text-lg);
-  font-weight: 600;
+  color: var(--ih-strong);
+  font: 650 var(--ih-text-lg) / 1 var(--ih-display);
+  letter-spacing: -0.015em;
 }
 
 .ih-brand img {

@@ -38,6 +38,38 @@ Commands come from `package.json` and the npm lockfile (`package-lock.json`). Al
   - Confirmed by reverting only the CLI-path correction: every suite failed again. With the fix, 6 of 6 runs from a lower-case working directory passed.
 - `npm run smoke` needs Node 22.18+ or 23.6+ (built-in TypeScript type stripping, used to import the fixture module). It drives the locally installed browsers through `puppeteer-core`. `CHROME_PATH` and `FIREFOX_PATH` override the default Windows install paths. It never contacts Instagram: requests to `https://www.instagram.com/` are answered with the markup from `tests/fixtures/instagram.ts` (a profile page at `/smoke.someone/`, `{}` for `/api/` paths), and all other requests are aborted. Downloads are therefore checked only up to the media-info request.
 
+## Re-run on the uncommitted page-cache and redesign tree, 2026-12-10
+
+Run on Windows 11, headless Chrome 156 and Firefox 161, on the working tree on top of `75a6826` (redesign, `src/instagram/page-cache.ts`, the `unavailable` media error). Instagram was never contacted; nothing here is a live result.
+
+| Command | Result |
+| --- | --- |
+| `npm run typecheck` | first run: 3 errors in `tests/watchlist.test.ts`; after the fixes below: pass |
+| `npm test` | first run: 3 failed of 773; after the fixes: 773 of 773 pass in 67 files |
+| `npm run package` | Chrome and Firefox zips built (Firefox 388.5 kB) |
+| `npm run lint:firefox` | 0 errors, 0 notices, 1 known warning |
+| `npm run smoke` | first run: Watchlist step failed in both browsers; after the fix: Chrome 100 of 100, Firefox 97 of 97 plus 1 info (restart persistence, as before) |
+| `npm run ui-audit` | 0 issues: Chrome 20 surfaces, Firefox 17 surfaces |
+
+What failed, and why (test bugs; the product code behaved as intended):
+
+- `tests/media-api.test.ts` and `tests/page-cache.test.ts` expected `not-found` for a bare 404 with no content type. Since the media API change, a 404 that is not data (a web page) means the endpoint is gone (`unavailable`), not the post. The tests now send a JSON 404 for `not-found` and also check that an HTML 404 gives `unavailable`.
+- The new Watchlist test "never marks a watched profile missing for an endpoint that is gone" had been written outside the `describe` that defines `fetchMock`, and it read a `status` field that `WatchEntry` does not have. It now lives in "Watchlist on Instagram", starts the feature through the host, asserts a profile request was made, and checks `missing` is false with the old fields kept. Checked by putting the old behavior back (HTML 404 treated as `not-found`): the test fails.
+- Smoke "watchlist": expected exactly one `web_profile_info` request, saw 0. Earlier steps load @smoke.someone's profile on the same page, so the page cache answers the first check without a request, which is the intended saving. The step now accepts at most one request and also requires the dashboard row to read "Checked …", so a check that reads nothing still fails.
+
+**Live check, same day (Chrome, owner's signed-in account, owner-loaded build of this tree, through Claude in Chrome):**
+
+| Check | Result |
+| --- | --- |
+| Page cache installed in the page | yes; on the home feed it held all 4 visible posts by code and id, the carousel with all 7 items |
+| Download menu on a feed carousel, "Save to Gallery" | no `/api/v1/media/…/info/` request; the post was answered from the page |
+| "Save to Gallery" on a feed video | "Saving to Gallery…" then "Saved to Gallery"; only Instagram's own `/ajax/` requests went to www.instagram.com |
+| Profile page cache | the opened profile was captured with `follower_count`, `following_count`, `media_count`, `pk`, biography, links and HD picture; counts matched the page |
+| Profile tools "View profile picture" | the HD picture opened in the viewer with no `web_profile_info` request; Escape closed it and focus returned to Profile tools |
+| Console | no InstaHost errors |
+
+Not checked live: the Watchlist round on a profile not loaded on the page (expected: `unavailable`, never "missing"), Firefox, the Gallery contents page itself (the save was confirmed by its in-page feedback only).
+
 ## Results by layer, 2026-12-09 (PLANS.md P2)
 
 Run on Windows 11 with Node 26.13.0, headless Chrome 156.0.8078.48 and headless Firefox 161.0.1, on the working tree after P1 and P2. Instagram was never contacted. Live results are kept apart: nothing below is a live result.
@@ -85,7 +117,19 @@ Two existing steps failed first, and both were out-of-date checks, not code bugs
 
 **Not covered by any browser step yet:** the browser-level keyboard shortcuts (the harness cannot press them), the story archive, the local seen and read marks, and Find in lists' row counts beyond one dialog. They are fixture-tested.
 
-**Live (signed-in Instagram):** none on 2026-12-09. See "Outstanding live checks".
+**Live (signed-in Instagram), Chrome, 2026-12-09** (the owner's account through Claude in Chrome; only structure and counts were read, no names or messages recorded):
+
+| Area | Result |
+| --- | --- |
+| Feed | pass: posts are `article`; Like, Comment, Repost, Share, Save labels match; Copy clean link and Download sit after Share; Clean feed hid 2 suggested items; video speed, picture in picture and seek bar on feed videos |
+| Stories tray | pass: items are `div[role=button]` labelled "Story by …, not seen"; the tray selector matches through the label (no links) |
+| OLED dark | pass: `__fb-dark-mode` on `<html>`, background variable `0, 0, 0` |
+| Profiles | pass: header, profile menu, Follower analysis on your own profile; exact count from the tooltip, Follow and Message labels, highlights and grid on a large profile |
+| Messages inbox | **failed first, fixed and re-checked:** rows are `div[role=button]` without links; Chat tools and the local read marks now match by title; Hide this chat and Show worked live |
+| Chat page | **failed first, fixed and re-checked:** the old build put the chat buttons at the top of the whole window; the chat bar now sits beside the header's info button |
+| Labels | **fixed:** "Audio Call", "Video Call" and "Post" (Create); "Hide call buttons in chats" then hid both live |
+| Ghost mode, read receipts | partial: opening a chat with Ghost mode on left it unread and the panel counted held read receipts; the other side is not checked |
+| Not checked live | Reels, stories viewer, Notifications panel, the Share dialog, Find in lists, follow requests, downloads, Firefox |
 
 ## Automated coverage
 
@@ -411,5 +455,5 @@ These need a signed-in Instagram account in each browser, and two accounts for i
 5. Firefox: install a signed build (AMO unlisted signing) or use Developer Edition with `xpinstall.signatures.required=false`. Change a setting, restart and confirm it persisted.
 6. PRD checks 3, 7 and 8 on instagram.com in both browsers.
 7. Features and options added 2026-12-09 (P1), each fixture-tested only. Every "Remaining manual checks" line in FEATURES.md for `theme.accent`, `theme.live-previews`, `dm.chat-tools`, `profile.list-filter`, `profile.follow-requests`, `notif.history`, `adv.keyboard-shortcuts`, and the 2026-12-09 additions to `privacy.ghost-mode`, `stories.tools`, `filter.clean-feed`, `filter.distractions`, `nav.simplify`, `reels.video-controls` and `confirm.actions`. Most important: whether Instagram's mark-read and story-seen requests carry the thread and media ids that "Mark as read" and "Mark as seen" match on (Network panel, with Ghost mode on); and whether the sidebar and Share list are flex containers (Sidebar order, pinned people).
-8. The quickest first look (2026-12-09): with InstaHost on, open the feed, a reel, a profile, Messages, a chat, a story and the Notifications panel on instagram.com, then copy the dashboard's Troubleshooting report. Each tab's "Page structure" section counts what every selector and label matches, with no names, addresses or text, so it can be shared. A 0 where the page clearly has the thing (for example `label "Sponsored": 0` beside a sponsored post) names the selector to fix.
+8. Done on 2026-12-09 in Chrome for the feed, a profile, the inbox and one chat (see "Results by layer"); still to do there: Reels, the story viewer, Notifications, the Share dialog, downloads, and everything in Firefox. The quickest first look (2026-12-09): with InstaHost on, open the feed, a reel, a profile, Messages, a chat, a story and the Notifications panel on instagram.com, then copy the dashboard's Troubleshooting report. Each tab's "Page structure" section counts what every selector and label matches, with no names, addresses or text, so it can be shared. A 0 where the page clearly has the thing (for example `label "Sponsored": 0` beside a sponsored post) names the selector to fix.
 9. Rows marked "not assessed, needs a live look" in FEATURES.md (29 on 2026-12-09): look at Instagram Web for each and either add the label to `src/instagram/selectors.ts` or move the row to "Dropped" with the reason.

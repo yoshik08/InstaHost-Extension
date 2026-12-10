@@ -30,7 +30,7 @@ export function settingsItem(link: Element): { item: Element; menu: Element } | 
 
 const STYLES = `
 ${ENTRY_SELECTOR} { cursor: pointer; }
-${ENTRY_SELECTOR}:focus-visible { outline: 2px solid #b3afff; outline-offset: -2px; }
+${ENTRY_SELECTOR}:focus-visible { outline: 2px solid #4cb5f9; outline-offset: -2px; }
 ${ENTRY_SELECTOR} .ih-entry {
   display: flex;
   align-items: center;

@@ -63,15 +63,18 @@ export function accountRows(dialog: Element): { container: Element; rows: Elemen
 const STYLES = `
 [${ROW_HIDDEN_ATTR}] { display: none !important; }
 [data-instahost-control="${FILTER_NAME}"] {
-  box-sizing: border-box; display: grid; gap: 4px; padding: 8px 16px;
-  font: 400 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: inherit;
+  box-sizing: border-box; display: grid; gap: 6px; padding: 8px 16px 12px;
+  font: 400 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: inherit;
 }
+/* Drawn like Instagram's own search field: filled, no border, 8px corners. */
 [data-instahost-control="${FILTER_NAME}"] input {
-  box-sizing: border-box; width: 100%; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-  background: transparent; color: inherit; font: inherit; font-size: 14px;
+  box-sizing: border-box; width: 100%; height: 36px; padding: 0 14px; border: 0; border-radius: 8px;
+  background: color-mix(in srgb, currentColor 12%, transparent); color: inherit; font: inherit; outline: none;
 }
-[data-instahost-control="${FILTER_NAME}"] input:focus-visible { outline: 2px solid #b3afff; outline-offset: 1px; }
-[data-instahost-control="${FILTER_NAME}"] output { opacity: 0.7; }
+[data-instahost-control="${FILTER_NAME}"] input::placeholder { color: color-mix(in srgb, currentColor 55%, transparent); }
+[data-instahost-control="${FILTER_NAME}"] input:focus-visible { box-shadow: 0 0 0 2px #4cb5f9; }
+[data-instahost-control="${FILTER_NAME}"] output { color: color-mix(in srgb, currentColor 62%, transparent); font-size: 12px; }
+[data-instahost-control="${FILTER_NAME}"] output:empty { display: none; }
 `;
 
 function startListFilter(ctx: FeatureContext): void {

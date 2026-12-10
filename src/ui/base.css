@@ -1,4 +1,6 @@
-/* Shared base styles for the popup and dashboard. Requires tokens.css. */
+/* Shared base styles for the popup, dashboard and Gallery. Requires tokens.css.
+   Controls follow Instagram's own: 8px corners, a filled grey secondary
+   button, Instagram's blue for the primary one, iOS-style switches. */
 *,
 *::before,
 *::after {
@@ -60,33 +62,37 @@ p {
   align-items: center;
   justify-content: center;
   gap: var(--ih-space-2);
-  min-height: 36px;
+  min-height: 34px;
   padding: 0 var(--ih-space-4);
-  border: 1px solid var(--ih-border);
-  border-radius: var(--ih-radius-md);
-  background: var(--ih-surface-raised);
+  border: 0;
+  border-radius: var(--ih-radius-sm);
+  background: var(--ih-elevated);
   color: var(--ih-text);
-  font: 600 var(--ih-text-sm) / 1 var(--ih-font);
+  font: 600 var(--ih-text-md) / 1 var(--ih-font);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--ih-duration) var(--ih-ease), border-color var(--ih-duration) var(--ih-ease);
+  transition: background-color var(--ih-duration) var(--ih-ease), color var(--ih-duration) var(--ih-ease), transform 90ms var(--ih-ease);
 }
 .ih-btn:hover {
-  border-color: var(--ih-border-strong);
-  background: var(--ih-hover);
+  background: #333333;
+}
+.ih-btn:active:not([disabled]) {
+  transform: scale(0.98);
 }
 .ih-btn-primary {
-  border-color: var(--ih-text);
-  background: var(--ih-text);
-  color: var(--ih-bg);
+  background: var(--ih-accent-fill);
+  color: var(--ih-accent-text);
 }
 .ih-btn-primary:hover {
-  border-color: var(--ih-text);
-  background: #ffffff;
+  background: var(--ih-accent-fill-hover);
 }
 .ih-btn[disabled] {
   cursor: not-allowed;
-  opacity: 0.5;
-  filter: none;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--ih-border);
+  color: var(--ih-muted);
+  opacity: 1;
 }
 .ih-btn svg {
   width: 18px;
@@ -94,35 +100,35 @@ p {
   flex: none;
 }
 
-/* Switch */
+/* Switch: iOS proportions, Instagram's blue when on. */
 .ih-switch {
   position: relative;
   flex: none;
-  width: 40px;
-  height: 24px;
+  width: 44px;
+  height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--ih-radius-pill);
   background: var(--ih-switch-off);
   cursor: pointer;
-  transition: background-color var(--ih-duration) var(--ih-ease);
+  transition: background-color 220ms var(--ih-ease);
 }
 .ih-switch-thumb {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: var(--ih-text);
-  transition: transform var(--ih-duration) var(--ih-ease), background-color var(--ih-duration) var(--ih-ease);
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 0 1px rgba(0, 0, 0, 0.3);
+  transition: transform 220ms var(--ih-ease);
 }
 .ih-switch[aria-checked='true'] {
   background: var(--ih-accent);
 }
 .ih-switch[aria-checked='true'] .ih-switch-thumb {
-  transform: translateX(16px);
-  background: var(--ih-bg);
+  transform: translateX(18px);
 }
 .ih-switch[aria-disabled='true'] {
   cursor: not-allowed;
@@ -206,11 +212,20 @@ p {
   width: 100%;
   min-height: 38px;
   padding: 0 var(--ih-space-3) 0 36px;
-  border: 1px solid var(--ih-border);
-  border-radius: var(--ih-radius-md);
-  background: var(--ih-surface-raised);
+  border: 1px solid transparent;
+  border-radius: var(--ih-radius-sm);
+  background: var(--ih-field);
   color: var(--ih-text);
   font: inherit;
+  transition: border-color var(--ih-duration) var(--ih-ease), background-color var(--ih-duration) var(--ih-ease);
+}
+.ih-search input:focus {
+  border-color: var(--ih-border-strong);
+  background: #232325;
+  outline: none;
+}
+.ih-search input:focus-visible {
+  box-shadow: 0 0 0 3px rgba(0, 149, 246, 0.35);
 }
 .ih-search input::placeholder {
   color: var(--ih-muted);
@@ -253,9 +268,9 @@ p {
   align-items: center;
   min-height: 22px;
   padding: 0 var(--ih-space-2);
-  border-radius: 999px;
-  background: var(--ih-surface);
-  border: 1px solid var(--ih-border);
+  border-radius: var(--ih-radius-pill);
+  background: var(--ih-elevated);
+  border: 0;
   color: var(--ih-muted);
   font-size: var(--ih-text-xs);
   font-weight: 600;
@@ -268,19 +283,18 @@ p {
 
 /* Danger buttons: solid for the confirming action, quiet for the one that asks */
 .ih-btn-danger {
-  border-color: var(--ih-danger);
-  background: var(--ih-danger);
-  color: var(--ih-bg);
+  background: var(--ih-danger-fill);
+  color: #ffffff;
 }
 .ih-btn-danger:hover {
-  border-color: var(--ih-danger);
-  filter: brightness(1.08);
+  background: #f25c68;
 }
 .ih-btn-quiet-danger {
+  background: transparent;
   color: var(--ih-danger);
 }
 .ih-btn-quiet-danger:hover {
-  border-color: var(--ih-danger);
+  background: rgba(237, 73, 86, 0.12);
 }
 
 /* A button that reads as a link. At least 24px tall, the WCAG 2.5.8 target size. */
@@ -307,13 +321,27 @@ p {
   padding: 0 var(--ih-space-3);
   border: 1px solid var(--ih-border);
   border-radius: var(--ih-radius-sm);
-  background: var(--ih-surface-raised);
+  background: var(--ih-field);
   color: var(--ih-text);
-  font: var(--ih-text-sm) / 1.2 var(--ih-font);
+  font: var(--ih-text-md) / 1.2 var(--ih-font);
+  transition: border-color var(--ih-duration) var(--ih-ease);
 }
 .ih-input:hover,
 .ih-select:hover {
-  border-color: var(--ih-muted);
+  border-color: var(--ih-border-strong);
+}
+.ih-input:focus,
+.ih-select:focus {
+  border-color: var(--ih-accent);
+  outline: none;
+}
+.ih-input:focus-visible,
+.ih-select:focus-visible {
+  box-shadow: 0 0 0 3px rgba(0, 149, 246, 0.35);
+}
+textarea.ih-input {
+  padding-block: var(--ih-space-2);
+  line-height: var(--ih-leading);
 }
 .ih-select {
   padding-right: var(--ih-space-2);
@@ -354,7 +382,7 @@ p {
 .ih-select {
   appearance: none;
   padding-right: 32px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238d8d96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a8a8a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
 }
@@ -370,8 +398,8 @@ p {
 
 /* A disabled primary action is a quiet outline, never a grey slab. */
 .ih-btn-primary[disabled] {
-  border-color: var(--ih-border);
   background: transparent;
+  box-shadow: inset 0 0 0 1px var(--ih-border);
   color: var(--ih-muted);
   opacity: 1;
 }
@@ -380,20 +408,20 @@ p {
 .ih-lock-gate {
   display: grid;
   gap: var(--ih-space-3);
-  width: min(360px, calc(100% - 2 * var(--ih-space-5)));
-  margin: 12vh auto var(--ih-space-6);
-  padding: var(--ih-space-5);
+  width: min(380px, calc(100% - 2 * var(--ih-space-5)));
+  margin: 14vh auto var(--ih-space-6);
+  padding: var(--ih-space-6);
   border: 1px solid var(--ih-border);
   border-radius: var(--ih-radius-lg);
-  background: var(--ih-bg);
+  background: var(--ih-surface);
 }
 .ih-lock-gate[hidden] {
   display: none;
 }
 .ih-lock-gate h1 {
   margin: 0;
-  font-size: var(--ih-text-xl);
-  font-weight: 600;
+  font: 650 var(--ih-text-2xl) / 1.15 var(--ih-display);
+  letter-spacing: -0.02em;
 }
 .ih-lock-gate p {
   margin: 0;

@@ -26,7 +26,7 @@ export const INJECTED_CONTROL_STYLES = `
 /* A slot whose only icon is hidden (Repost trimmed) is removed instead of leaving a gap. */
 [data-ih-rail] > div:has([data-instahost-trim]):not(:has(svg:not([data-instahost-trim] svg))) { display: none !important; }
 .ih-control:hover { opacity: 0.6; }
-.ih-control:focus-visible { outline: 2px solid #b3afff; outline-offset: 2px; }
+.ih-control:focus-visible { outline: 2px solid #4cb5f9; outline-offset: 2px; }
 .ih-control svg { display: none; width: 24px; height: 24px; flex: none; }
 .ih-control[data-state='idle'] svg[data-icon='link'],
 .ih-control[data-state='copied'] svg[data-icon='check'],

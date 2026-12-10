@@ -100,7 +100,7 @@ const STYLES = `${INJECTED_CONTROL_STYLES}
   border-radius: 20px;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
 }
-${CONTROL_SELECTOR} svg[data-icon='dots'] { display: block; }
+${CONTROL_SELECTOR} svg[data-icon='sliders'] { display: block; }
 `;
 
 const TEXT = {
@@ -206,7 +206,7 @@ function startStoryTools(ctx: FeatureContext): void {
   button.setAttribute('aria-expanded', 'false');
   button.setAttribute('aria-label', TEXT.label);
   button.title = `${TEXT.label} (InstaHost)`;
-  button.append(createIcon(doc, 'dots'));
+  button.append(createIcon(doc, 'sliders', 22));
 
   const current = () => storyFromPath(nav.url.pathname);
 

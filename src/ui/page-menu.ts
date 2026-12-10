@@ -19,20 +19,20 @@ export interface PageMenuItem {
 
 const STYLES = /* css */ `
 :host { all: initial; position: fixed; inset: 0; z-index: 2147483001; pointer-events: none;
-  font: 400 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #f4f4f6; }
+  font: 400 14px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #f5f5f5; }
 .menu { position: fixed; pointer-events: auto; display: grid; gap: 2px; min-width: 220px; max-width: 320px; padding: 6px;
-  border-radius: 14px; background: #000; box-shadow: inset 0 0 0 1px #2a2a2e, 0 16px 40px rgba(0,0,0,.8);
+  border-radius: 14px; background: #262626; box-shadow: 0 4px 12px rgba(0,0,0,.25), 0 16px 40px rgba(0,0,0,.45);
   animation: rise 160ms cubic-bezier(0.16, 1, 0.3, 1); }
 .menu[hidden] { display: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
-.title { margin: 4px 10px 6px; font-size: 12px; font-weight: 600; color: #a1a1aa; }
+.title { margin: 4px 10px 6px; font-size: 12px; font-weight: 600; color: #a8a8a8; }
 button { all: unset; box-sizing: border-box; display: flex; align-items: baseline; gap: 8px; width: 100%; min-height: 36px;
-  padding: 8px 10px; border-radius: 10px; cursor: pointer; font-weight: 600; }
-button:hover, button:focus-visible { background: #121214; }
-button:focus-visible { outline: 2px solid #b3afff; outline-offset: -2px; }
-button[aria-disabled="true"] { color: #6b6b73; cursor: default; }
-.detail { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; color: #a1a1aa; }
-.status { margin: 6px 10px 4px; font-size: 12px; color: #a1a1aa; }
+  padding: 8px 10px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+button:hover, button:focus-visible { background: #363636; }
+button:focus-visible { outline: 2px solid #4cb5f9; outline-offset: -2px; }
+button[aria-disabled="true"] { color: #737373; cursor: default; }
+.detail { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; color: #a8a8a8; }
+.status { margin: 6px 10px 4px; font-size: 12px; color: #a8a8a8; }
 .status:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .menu { animation: none; } }
 `;

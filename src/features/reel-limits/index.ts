@@ -47,10 +47,9 @@ ${TIMER_SELECTOR} {
   padding: 0 12px;
   height: 28px;
   border-radius: 14px;
-  background: rgba(0, 0, 0, 0.8);
-  box-shadow: inset 0 0 0 1px #2a2a2e;
-  color: #f4f4f6;
-  font: 600 12px/28px system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: rgba(38, 38, 38, 0.92);
+  color: #f5f5f5;
+  font: 600 12px/28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }

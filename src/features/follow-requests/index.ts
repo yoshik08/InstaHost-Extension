@@ -12,6 +12,7 @@
  */
 import type { FeatureContext, FeatureModule } from '../../core/feature';
 import { FOLLOW_STATE as SELECT, PROFILE } from '../../instagram/selectors';
+import { noteStyles } from '../../ui/inpage';
 import { FOLLOW_REQUESTS } from '../catalog';
 import { profileFromPath } from '../profile-tools';
 import { forgetRequest, loadRequests, recordRequest, settleRequest, type FollowRequest } from './log';
@@ -56,19 +57,7 @@ export function headerFollowState(doc: Document): 'requested' | 'following' | 'f
   return null;
 }
 
-const STYLES = `
-[data-instahost-control="${NOTE_NAME}"] {
-  box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 16px; padding: 10px 14px;
-  border-radius: 12px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 25%, transparent);
-  font: 400 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: inherit;
-}
-[data-instahost-control="${NOTE_NAME}"] p { margin: 0; flex: 1 1 240px; }
-[data-instahost-control="${NOTE_NAME}"] button {
-  all: unset; box-sizing: border-box; height: 28px; padding: 0 12px; border-radius: 14px; cursor: pointer; font-weight: 600;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent);
-}
-[data-instahost-control="${NOTE_NAME}"] button:focus-visible { outline: 2px solid #b3afff; outline-offset: 2px; }
-`;
+const STYLES = noteStyles(`[data-instahost-control="${NOTE_NAME}"]`);
 
 function startFollowRequests(ctx: FeatureContext): void {
   const { doc, scope, values, dom, nav, account } = ctx;

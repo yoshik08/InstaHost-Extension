@@ -15,9 +15,11 @@ import {
   addStripControl,
   ensureStrip,
   isolateControlEvents,
+  NEAR_ATTR,
   releaseStripControl,
   STRIP_SELECTOR,
   STRIP_STYLES,
+  trackStripHover,
 } from '../../instagram/video-strip';
 import { VIDEO_SPEED } from '../catalog';
 
@@ -52,9 +54,9 @@ ${CONTROL_SELECTOR} {
   opacity: 0;
   transition: opacity 140ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-:hover > ${STRIP_SELECTOR} > ${CONTROL_SELECTOR}, ${CONTROL_SELECTOR}:focus-visible, ${CONTROL_SELECTOR}[data-changed] { opacity: 0.9; }
+:hover > ${STRIP_SELECTOR} > ${CONTROL_SELECTOR}, [${NEAR_ATTR}] > ${CONTROL_SELECTOR}, ${CONTROL_SELECTOR}:focus-visible, ${CONTROL_SELECTOR}[data-changed] { opacity: 0.9; }
 ${CONTROL_SELECTOR}:hover { opacity: 1; }
-${CONTROL_SELECTOR}:focus-visible { opacity: 1; outline: 2px solid #b3afff; outline-offset: 2px; }
+${CONTROL_SELECTOR}:focus-visible { opacity: 1; outline: 2px solid #4cb5f9; outline-offset: 2px; }
 ${CONTROL_SELECTOR}[data-changed] { background: rgba(0, 0, 0, 0.85); }
 @media (prefers-reduced-motion: reduce) { ${CONTROL_SELECTOR} { transition: none; } }
 `;
@@ -106,6 +108,8 @@ function startVideoSpeed(ctx: FeatureContext): void {
   };
   scope.listen(doc, 'play', onMedia, { capture: true });
   scope.listen(doc, 'loadedmetadata', onMedia, { capture: true });
+  // Show the strip while the video is hovered, overlays included.
+  trackStripHover(doc, (type, handler) => scope.listen(doc, type, handler, { capture: true }));
 
   // The button's clicks never reach Instagram's own play/pause handlers.
   isolateControlEvents(

@@ -379,13 +379,22 @@ async function exercise(browserName, browser, base, { restart }) {
     return { switch: Boolean(card?.querySelector('.ih-switch')), label: card?.querySelector('.ih-always-on')?.textContent };
   });
   check(browserName, 'OLED dark: always on, the dashboard shows no switch for it', !alwaysOn.switch && alwaysOn.label === 'Always on', JSON.stringify(alwaysOn));
-  const dashboardTheme = await dashboard.evaluate(() => {
+  // Since the 2026-12-09 redesign: true black, a plain page header (no fill, no hard shadow), Attenly's bundled faces.
+  const dashboardTheme = await dashboard.evaluate(async () => {
+    await document.fonts.ready;
     const title = getComputedStyle(document.querySelector('.ih-settings-intro'));
-    return { canvas: getComputedStyle(document.body).backgroundColor, masthead: title.backgroundColor, shadow: title.boxShadow };
+    return {
+      canvas: getComputedStyle(document.body).backgroundColor,
+      header: title.backgroundColor,
+      shadow: title.boxShadow,
+      geist: document.fonts.check('16px Geist'),
+      archivo: document.fonts.check('700 32px Archivo'),
+      bodyFont: getComputedStyle(document.body).fontFamily.split(',')[0].trim(),
+    };
   });
-  // The dashboard was recolored to AMOLED black with deep indigo panels and violet hard shadows on 2026-12-08.
-  check(browserName, 'InstaHost settings uses its AMOLED black canvas, indigo masthead and violet offset shadow',
-    dashboardTheme.canvas === 'rgb(0, 0, 0)' && dashboardTheme.masthead === 'rgb(43, 34, 112)' && /^rgb\(106, 92, 255\) \d+px \d+px 0px/.test(dashboardTheme.shadow),
+  check(browserName, 'InstaHost settings: true black canvas, plain header without hard shadows, bundled Geist and Archivo loaded',
+    dashboardTheme.canvas === 'rgb(0, 0, 0)' && dashboardTheme.header === 'rgba(0, 0, 0, 0)' && dashboardTheme.shadow === 'none'
+      && dashboardTheme.geist && dashboardTheme.archivo && /Geist/.test(dashboardTheme.bodyFont),
     JSON.stringify(dashboardTheme));
 
   step = 'oled: kill switch';
@@ -900,6 +909,14 @@ async function exercise(browserName, browser, base, { restart }) {
     .catch(() => false);
   await new Promise((resolve) => setTimeout(resolve, 500));
   const watchLookups = instagramRequests.filter((url) => url.includes('web_profile_info')).length - watchRequestsBefore;
+  // The first check may be answered from what the page already loaded (src/instagram/page-cache.ts): at most one request, and the profile must have been read.
+  const watchChecked = await dashboard
+    .waitForFunction(
+      () => Array.from(document.querySelectorAll('#watchlist .ih-list-item')).some((row) => row.querySelector('.ih-list-title')?.textContent === '@smoke.someone' && /^Checked /.test(row.querySelector('.ih-list-detail')?.textContent ?? '')),
+      { timeout: 5000, polling: 100 },
+    )
+    .then(() => true)
+    .catch(() => false);
   await dashboard.evaluate((sel) => document.querySelector(sel).click(), WATCH_SWITCH);
   const watchGone = await instagram
     .waitForFunction(() => !document.querySelector('[data-instahost-control="watch-profile"]'), { timeout: 5000, polling: 100 })
@@ -907,9 +924,9 @@ async function exercise(browserName, browser, base, { restart }) {
     .catch(() => false);
   check(
     browserName,
-    'watchlist: the eye button watches the profile (one lookup), the dashboard lists it; off removes the button',
-    watchButton === 'Watch @smoke.someone for changes' && watching && inDashboard && watchLookups === 1 && watchGone,
-    JSON.stringify({ watchButton, watching, inDashboard, watchLookups, watchGone }),
+    'watchlist: the eye button watches the profile (read once, from the page or one lookup), the dashboard lists it as checked; off removes the button',
+    watchButton === 'Watch @smoke.someone for changes' && watching && inDashboard && watchLookups <= 1 && watchChecked && watchGone,
+    JSON.stringify({ watchButton, watching, inDashboard, watchLookups, watchChecked, watchGone }),
   );
 
   step = 'profile notes';

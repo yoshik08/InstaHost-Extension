@@ -13,7 +13,7 @@ import { createHistorySection } from '../src/entrypoints/options/history';
 import { parseProfileInfo, pictureIdOf } from '../src/instagram/media-api';
 import { ALL_SETTINGS, FEATURES, WATCHLIST } from '../src/features/catalog';
 import { FEATURE_MODULES } from '../src/features/runtime';
-import { BUTTON_NAME, NOTICE_HOST, noticeText, ROUND_DELAY_MS, ROUND_GAP_MS, ROUND_JITTER_MS, VISIT_MAX_AGE_MS } from '../src/features/watchlist';
+import { BUTTON_NAME, NOTICE_HOST, noticeText, ROUND_DELAY_MS, ROUND_GAP_MS, ROUND_JITTER_MS, VISIT_MAX_AGE_MS, WATCH_TIMING } from '../src/features/watchlist';
 import {
   addWatch,
   CHANGE_LIMIT,
@@ -48,6 +48,7 @@ const flush = async () => {
 };
 
 beforeEach(() => {
+  WATCH_TIMING.visitSettleMs = 0;
   fakeBrowser.reset();
   document.body.innerHTML = '';
 });
@@ -357,6 +358,19 @@ describe('Watchlist on Instagram', () => {
     ];
     expect(noticeText(list)).toBe('@a: Changed their profile picture · and 1 more');
     expect(noticeText([])).toBe('');
+  });
+  /** Live Instagram (2026-12-09) answers profile requests from the web with a web page (404, text/html). */
+  it('never marks a watched profile missing for an endpoint that is gone', async () => {
+    await addWatch(ME, 'someone');
+    await recordCheck(ME, 'someone', fields(), Date.now() - VISIT_MAX_AGE_MS - 1);
+    fetchMock.mockImplementation(async () => new Response('<!DOCTYPE html><html></html>', { status: 404, headers: { 'Content-Type': 'text/html' } }));
+    host.apply(state());
+    await flush();
+    expect(profileCalls().length).toBeGreaterThan(0);
+    const [entry] = await loadWatchlist(ME);
+    expect(entry!.missing).toBe(false);
+    expect(entry!.fields?.fullName).toBe(fields().fullName);
+    expect(entry!.changes.some((c) => c.field === 'missing')).toBe(false);
   });
 });
 

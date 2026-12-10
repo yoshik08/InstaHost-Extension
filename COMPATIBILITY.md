@@ -287,6 +287,7 @@ Chat tools (`dm.chat-tools`): **browser equivalent**, added 2026-12-09, not yet 
 
 - **Hidden chats are hidden in this browser only.** The chat stays in your account: Instagram's app, other browsers and anyone signed in to your account still see it, and new messages in it still notify you as usual. It is not a privacy guarantee. With App lock on, the dashboard and Instagram tabs are locked, but the inbox line that shows hidden chats is not separately protected.
 - **The Share list** hides a hidden one-to-one chat's person by the username shown in the row; group chats are not matched. Pinning reorders rows with CSS, which works only if Instagram lays the list out as a flex or grid container (live look pending); otherwise pins have no visible effect.
+- **Rows matched by title (seen live, 2026-12-09).** Instagram's inbox rows carry no link to their chat, so a hidden chat is matched by its title, the name shown at the top of the chat and in its row. Two chats with the same title are hidden together, and a chat whose title changes (a renamed group) comes back. "Show chats I opened as read" uses the title only while the row shows what it showed when you opened the chat; a new message brings the unread look back, and the mark is not kept after a reload.
 - **Fold reels** and **the Notes row** are recognized by reel links and by the English "Your note" label.
 
 ### Find in lists

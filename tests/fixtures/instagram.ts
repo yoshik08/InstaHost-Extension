@@ -377,3 +377,36 @@ export function carouselPost(id: string, slides: ReadonlyArray<'photo' | 'video'
     `<div class="media" style="position:relative;overflow:hidden;width:400px;height:400px"><ul style="list-style:none;margin:0;padding:0">${items}</ul></div>`,
   );
 }
+
+/**
+ * Messages as live Instagram drew it on 2026-12-09 (structure only, names
+ * invented): the inbox column is role=navigation; the Notes tray is the block
+ * right before the row with the "Messages" heading; inbox rows are
+ * div[role=button] without links; the open chat's header holds its title in an
+ * h2 and a group with Audio Call, Video Call and Conversation information.
+ */
+export function liveMessagesPage(options: { open?: { title: string; peer: string } | null; rows?: ReadonlyArray<{ title: string; preview: string }> } = {}): string {
+  const rows = options.rows ?? [
+    { title: 'Ava Stone', preview: 'See you soon · 2h' },
+    { title: 'Ben Moss', preview: 'Sent an attachment · 5h' },
+  ];
+  const open = options.open === undefined ? { title: 'Ava Stone', peer: 'ava.stone' } : options.open;
+  const thread = open
+    ? `<div class="thread"><div class="thread-header"><div class="who"><a href="/${open.peer}/"><img alt="" src="data:,"></a><h2>${open.title}</h2></div>
+        <div class="buttons" data-test="header-buttons">
+          <div role="button"><svg aria-label="Audio Call"></svg></div>
+          <div role="button"><svg aria-label="Video Call"></svg></div>
+          <div role="button"><svg aria-label="Conversation information"></svg></div></div></div>
+        <div class="messages"><div role="presentation">hello</div></div>
+        <div role="textbox" contenteditable="true"></div><div role="button"><svg aria-label="Voice clip"></svg></div></div>`
+    : '<div class="empty">Your messages</div>';
+  return `<div id="ig-root">${navBar()}<main role="main"><div class="direct">
+    <div role="navigation" class="inbox">
+      <div class="inbox-head"><span>${FIXTURE_ACCOUNT}</span></div>
+      <div data-test="notes-tray"><div><div role="button"><img alt="" src="data:,"><span>Your note bubble</span></div><div role="button"><img alt="" src="data:,"><span>pal</span></div></div></div>
+      <div class="list-head"><h1>Messages</h1><a href="/direct/requests/">Requests</a></div>
+      <div class="rows">${rows
+        .map((r, i) => `<div><div role="button" tabindex="0" data-test="live-row-${i}"><img alt="" height="56" width="56" src="data:,"><div><span>${r.title}</span><span>${r.preview}</span></div></div></div>`)
+        .join('')}</div>
+    </div>${thread}</div></main></div>`;
+}

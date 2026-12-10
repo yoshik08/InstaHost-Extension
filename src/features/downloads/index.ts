@@ -54,6 +54,7 @@ export const DOWNLOAD_MESSAGES = {
   api: {
     'rate-limited': 'Instagram asked to slow down. Try again in a minute',
     'not-found': "This post isn't available to download",
+    unavailable: "Instagram hasn't loaded this post's files yet. Open the post or scroll to it, then try again",
     'not-signed-in': 'Sign in to Instagram to download',
     network: "Couldn't reach Instagram. Check your connection",
     unexpected: "Couldn't read this post's files",

@@ -34,8 +34,12 @@ export function accentPreview(): RowHandle {
     update(state: ExtensionState) {
       const on = state.values[ACCENT.enabled] === true;
       const chosen = ACCENT_COLORS.find((c) => c.value === Number(state.values[ACCENT.color] ?? 1)) ?? ACCENT_COLORS[0]!;
-      const color = on ? chosen.color : '#0095f6';
+      // Instagram's blue takes white text (the readable shade); the accent colours are light and take black.
+      const color = on ? chosen.color : '#0074e0';
       element.style.setProperty('--ih-sample-accent', color);
+      element.style.setProperty('--ih-sample-ink', on ? '#000000' : '#ffffff');
+      // Links on black take the lighter blue, or the chosen colour itself.
+      element.style.setProperty('--ih-sample-link', on ? chosen.color : '#4cb5f9');
       icon.hidden = !(on && state.values[ACCENT.icons] === true);
       caption.textContent = on ? `${chosen.label} buttons and links` : 'Instagram’s own blue (turn Accent color on to change it)';
     },

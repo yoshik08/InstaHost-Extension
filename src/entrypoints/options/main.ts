@@ -89,7 +89,6 @@ const renderStars = (favorites: readonly string[]) => {
   for (const [id, star] of stars) {
     const on = favorites.includes(id);
     star.setAttribute('aria-pressed', String(on));
-    star.textContent = on ? '★' : '☆';
   }
 };
 favoritesItem.watch((value) => renderStars(normalizeFavorites(value)));
@@ -170,9 +169,8 @@ function featureCard(feature: FeatureMeta): HTMLElement {
   if (!feature.alwaysOn) {
     star = h('button', {
       class: 'ih-star',
-      text: '☆',
       attrs: { type: 'button', 'aria-pressed': 'false', 'aria-label': `Favorite: ${feature.name}`, title: 'Keep in Quick access and the popup' },
-    });
+    }, createIcon(document, 'star', 18));
     star.addEventListener('click', () => {
       toggleFavorite(feature.id).catch(() => showError("Couldn't save that change."));
     });
@@ -444,14 +442,14 @@ const sectionIcons: Record<string, IconName> = {
   '#cat-profiles': 'user',
   '#cat-messages': 'chat',
   '#cat-safeguards': 'check',
-  '#cat-appearance': 'sliders',
-  '#profiles': 'user',
+  '#cat-appearance': 'palette',
+  '#profiles': 'users',
   '#history': 'clock',
   '/gallery.html': 'image',
   '#app-lock': 'lock',
   '#backup': 'folder',
-  '#not-offered': 'info',
-  '#troubleshooting': 'error',
+  '#not-offered': 'ban',
+  '#troubleshooting': 'wrench',
   '#about': 'info',
 };
 const sectionSelect = h('select', { class: 'ih-select', attrs: { id: 'section-select' } },
@@ -544,7 +542,7 @@ if (app) {
       'header',
       { class: 'ih-topbar' },
       h('div', { class: 'ih-topbar-inner' },
-        h('div', { class: 'ih-brand' }, h('span', { class: 'ih-brand-mark' }, createIcon(document, 'sliders', 25)), h('span', { text: 'InstaHost' })),
+        h('div', { class: 'ih-brand' }, h('img', { class: 'ih-brand-mark', attrs: { src: '/icon/48.png', alt: '', width: '42', height: '42' } }), h('span', { text: 'InstaHost' })),
         h('div', { class: 'ih-topbar-search' },
           createSearchField(searchInput, 'Settings search', h('kbd', { class: 'ih-kbd', text: '/', attrs: { 'aria-hidden': 'true' } })),
           h('p', { class: 'ih-sr-only', text: 'Press / to search. Press Escape to clear.', attrs: { id: 'search-hint' } }),

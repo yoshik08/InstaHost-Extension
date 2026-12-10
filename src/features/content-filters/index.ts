@@ -125,18 +125,18 @@ const STYLES = `
   gap: 14px;
   padding: 24px;
   background: #000;
-  color: #f4f4f6;
+  color: #f5f5f5;
   text-align: center;
-  font: 400 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font: 400 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 [data-instahost-control="${STORY_NOTE}"] p { margin: 0; font-weight: 600; }
 [data-instahost-control="${STORY_NOTE}"] div { display: flex; gap: 8px; justify-content: center; }
 [data-instahost-control="${STORY_NOTE}"] button {
-  all: unset; box-sizing: border-box; height: 34px; padding: 0 14px; border-radius: 10px; cursor: pointer; font-weight: 600;
-  box-shadow: inset 0 0 0 1px #2a2a2e;
+  all: unset; box-sizing: border-box; height: 34px; padding: 0 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
+  background: #363636;
 }
-[data-instahost-control="${STORY_NOTE}"] button:hover { background: #121214; }
-[data-instahost-control="${STORY_NOTE}"] button:focus-visible { outline: 2px solid #b3afff; outline-offset: 2px; }
+[data-instahost-control="${STORY_NOTE}"] button:hover { background: #474747; }
+[data-instahost-control="${STORY_NOTE}"] button:focus-visible { outline: 2px solid #4cb5f9; outline-offset: 2px; }
 ${NOTE_SELECTOR} {
   box-sizing: border-box;
   display: flex;
@@ -146,7 +146,7 @@ ${NOTE_SELECTOR} {
   gap: 8px 12px;
   padding: 12px 16px;
   color: inherit;
-  font: 400 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font: 400 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 ${NOTE_SELECTOR} span { opacity: 0.7; }
 ${NOTE_SELECTOR} button {
@@ -154,14 +154,14 @@ ${NOTE_SELECTOR} button {
   box-sizing: border-box;
   padding: 0 14px;
   height: 32px;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
   font-weight: 600;
   line-height: 30px;
   cursor: pointer;
 }
 ${NOTE_SELECTOR} button:hover { opacity: 0.7; }
-${NOTE_SELECTOR} button:focus-visible { outline: 2px solid #b3afff; outline-offset: 2px; }
+${NOTE_SELECTOR} button:focus-visible { outline: 2px solid #4cb5f9; outline-offset: 2px; }
 `;
 
 function startContentFilters(ctx: FeatureContext): void {

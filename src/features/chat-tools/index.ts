@@ -18,8 +18,10 @@ import { storage } from 'wxt/utils/storage';
 import type { FeatureContext, FeatureModule } from '../../core/feature';
 import { loadList, watchList } from '../../core/settings/lists';
 import { accountDataKey } from '../../core/settings/store';
-import { threadId, threadPeer } from '../../instagram/direct';
+import { inboxRows, notesTray, threadHeader, threadId, threadPeer, threadTitle } from '../../instagram/direct';
 import { CHAT_TOOLS as SELECT } from '../../instagram/selectors';
+import { createIcon } from '../../ui/icons';
+import { CHAT_BAR_STYLES, chatBar, noteStyles, pillStyles, tidyChatBars } from '../../ui/inpage';
 import { CHAT_TOOLS } from '../catalog';
 
 export const HIDDEN_CHAT_ATTR = 'data-instahost-hidden-chat';
@@ -36,6 +38,8 @@ export interface HiddenChat {
   id: string;
   /** The other person's username, for the Share list; null in a group chat. */
   peer: string | null;
+  /** The chat's title as the inbox shows it, for inbox rows that carry no link (live markup, 2026-12-09). */
+  title: string | null;
   at: number;
 }
 
@@ -45,10 +49,15 @@ export function normalizeHidden(value: unknown): HiddenChat[] {
   const out: HiddenChat[] = [];
   for (const raw of value) {
     if (!raw || typeof raw !== 'object') continue;
-    const { id, peer, at } = raw as Record<string, unknown>;
+    const { id, peer, title, at } = raw as Record<string, unknown>;
     if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(id) || seen.has(id)) continue;
     seen.add(id);
-    out.push({ id, peer: typeof peer === 'string' && USERNAME.test(peer) ? peer : null, at: typeof at === 'number' ? at : 0 });
+    out.push({
+      id,
+      peer: typeof peer === 'string' && USERNAME.test(peer) ? peer : null,
+      title: typeof title === 'string' && title.trim() && title.length <= 120 ? title.trim() : null,
+      at: typeof at === 'number' ? at : 0,
+    });
     if (out.length >= HIDDEN_LIMIT) break;
   }
   return out;
@@ -90,22 +99,10 @@ export function rowUsername(row: Element): string | null {
 const STYLES = `
 [${HIDDEN_CHAT_ATTR}], [${FOLD_ATTR}], [${NOTES_ATTR}] { display: none !important; }
 ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map((i) => `[${PIN_ATTR}="${i}"] { order: ${i - 40} !important; }`).join('\n')}
-[data-instahost-control="${HIDE_BUTTON}"], [data-instahost-control="${INBOX_NOTE}"] button, [data-instahost-control="${FOLD_NOTE}"] button {
-  all: unset; box-sizing: border-box; display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 15px;
-  cursor: pointer; font: 600 13px/1 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: inherit;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent);
-}
-[data-instahost-control="${HIDE_BUTTON}"] { margin: 6px; }
-[data-instahost-control="${HIDE_BUTTON}"]:hover, [data-instahost-control="${INBOX_NOTE}"] button:hover, [data-instahost-control="${FOLD_NOTE}"] button:hover {
-  background: color-mix(in srgb, currentColor 10%, transparent);
-}
-[data-instahost-control="${HIDE_BUTTON}"]:focus-visible, [data-instahost-control="${INBOX_NOTE}"] button:focus-visible, [data-instahost-control="${FOLD_NOTE}"] button:focus-visible {
-  outline: 2px solid #b3afff; outline-offset: 2px;
-}
-[data-instahost-control="${INBOX_NOTE}"], [data-instahost-control="${FOLD_NOTE}"] {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px;
-  font: 400 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; opacity: 0.85;
-}
+${pillStyles(`[data-instahost-control="${HIDE_BUTTON}"]`)}
+${noteStyles(`[data-instahost-control="${INBOX_NOTE}"]`)}
+${noteStyles(`[data-instahost-control="${FOLD_NOTE}"]`)}
+${CHAT_BAR_STYLES}
 `;
 
 function startChatTools(ctx: FeatureContext): void {
@@ -119,6 +116,7 @@ function startChatTools(ctx: FeatureContext): void {
   const profileId = ctx.state().profileId;
   const inMessages = () => nav.url.pathname.startsWith('/direct/');
 
+  scope.add(() => tidyChatBars(doc));
   scope.add(() => {
     for (const attr of [HIDDEN_CHAT_ATTR, PIN_ATTR, FOLD_ATTR, NOTES_ATTR]) {
       for (const el of Array.from(doc.querySelectorAll(`[${attr}]`))) el.removeAttribute(attr);
@@ -150,6 +148,8 @@ function startChatTools(ctx: FeatureContext): void {
   });
 
   const button = scope.own(doc.createElement('button'));
+  const buttonLabel = doc.createElement('span');
+  button.append(createIcon(doc, 'eye', 16), buttonLabel);
   button.type = 'button';
   button.setAttribute('data-instahost', '');
   button.setAttribute('data-instahost-control', HIDE_BUTTON);
@@ -159,7 +159,7 @@ function startChatTools(ctx: FeatureContext): void {
     const id = threadId(nav.url.pathname);
     if (!id || !key) return;
     const isHidden = hidden.some((h) => h.id === id);
-    hidden = isHidden ? hidden.filter((h) => h.id !== id) : normalizeHidden([{ id, peer: threadPeer(doc, account), at: Date.now() }, ...hidden]);
+    hidden = isHidden ? hidden.filter((h) => h.id !== id) : normalizeHidden([{ id, peer: threadPeer(doc, account), title: threadTitle(doc), at: Date.now() }, ...hidden]);
     void storage.setItem(key, hidden).catch(() => ctx.warn('chat tools: hidden chats not saved'));
     refresh();
     button.focus();
@@ -170,11 +170,9 @@ function startChatTools(ctx: FeatureContext): void {
     if (hidden.length === 0 && !inboxMarked) return;
     if (root === doc.body) inboxMarked = false;
     const ids = new Set(hidden.map((h) => h.id));
-    const rows = root instanceof Element && root.matches(SELECT.inboxRow) ? [root] : Array.from(root.querySelectorAll(SELECT.inboxRow));
-    for (const row of rows) {
-      if (row.closest('[data-instahost]')) continue;
-      const id = threadId(row.getAttribute('href') ?? '');
-      const hide = !reveal && id !== null && ids.has(id);
+    const titles = new Set(hidden.map((h) => h.title).filter((t): t is string => t !== null));
+    for (const { row, id, title } of inboxRows(doc, root)) {
+      const hide = !reveal && ((id !== null && ids.has(id)) || (id === null && title !== null && titles.has(title)));
       row.toggleAttribute(HIDDEN_CHAT_ATTR, hide);
       if (hide) inboxMarked = true;
     }
@@ -185,7 +183,7 @@ function startChatTools(ctx: FeatureContext): void {
       note.remove();
       return;
     }
-    const rows = Array.from(doc.querySelectorAll(SELECT.inboxRow)).filter((row) => !row.closest('[data-instahost]'));
+    const rows = inboxRows(doc).map((r) => r.row);
     const count = hidden.length;
     if (!inMessages() || count === 0 || rows.length === 0) {
       note.remove();
@@ -204,16 +202,23 @@ function startChatTools(ctx: FeatureContext): void {
   const placeButton = () => {
     const id = threadId(nav.url.pathname);
     const main = doc.querySelector('main');
-    if (!id || !main || !key) {
+    // Beside the chat's own call and info buttons; at the top of the page only when that header is not found.
+    const place = threadHeader(doc)?.buttons ?? main;
+    if (!id || !place || !key) {
       button.remove();
+      tidyChatBars(doc);
       return;
     }
     const isHidden = hidden.some((h) => h.id === id);
     const label = isHidden ? 'Show this chat in the inbox' : 'Hide this chat';
-    if (button.textContent !== label) button.textContent = label;
+    if (buttonLabel.textContent !== label) buttonLabel.textContent = label;
     button.setAttribute('aria-pressed', String(isHidden));
     button.title = isHidden ? 'This chat is hidden from your inbox in this browser (InstaHost)' : 'Hide this chat from your inbox and the Share list in this browser (InstaHost)';
-    if (!button.isConnected || button.parentElement !== main) main.prepend(button);
+    const bar = chatBar(doc, place);
+    if (button.parentElement !== bar) {
+      bar.append(button);
+      tidyChatBars(doc); // a bar left behind at the fallback place
+    }
   };
 
   /* The Share list: hidden peers out, pinned people first. */
@@ -278,6 +283,13 @@ function startChatTools(ctx: FeatureContext): void {
   /* The Notes row: the tray holding the "Your note" entry, in Messages only. */
   const hideNotes = (root: Element | null) => {
     if (!on.notes || !inMessages() || !root) return;
+    // Current markup: the block right before the inbox's "Messages" heading (seen live, 2026-12-09).
+    const tray = notesTray(doc);
+    if (tray) {
+      if (!tray.hasAttribute(NOTES_ATTR)) tray.setAttribute(NOTES_ATTR, '');
+      return;
+    }
+    // Older markup: the block around a "Your note" entry.
     const walker = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       if (!SELECT.notesLabels.includes(node.textContent?.trim() ?? '')) continue;
@@ -337,7 +349,7 @@ function startChatTools(ctx: FeatureContext): void {
     }
     if (on.hidden) {
       placeNote();
-      if (!button.isConnected) placeButton();
+      if (threadId(nav.url.pathname) || button.isConnected) placeButton();
     }
   }));
   refresh();

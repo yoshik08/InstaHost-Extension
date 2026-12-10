@@ -20,9 +20,11 @@ import {
   addStripControl,
   ensureStrip,
   isolateControlEvents,
+  NEAR_ATTR,
   releaseStripControl,
   STRIP_SELECTOR,
   STRIP_STYLES,
+  trackStripHover,
   videoAnchor,
 } from '../../instagram/video-strip';
 import { createIcon } from '../../ui/icons';
@@ -117,7 +119,7 @@ ${SEEK_SELECTOR}:hover input::-moz-range-track, ${SEEK_SELECTOR}:hover input::-m
 ${SEEK_SELECTOR} input:focus-visible::-moz-range-track, ${SEEK_SELECTOR} input:focus-visible::-moz-range-progress { height: 5px; }
 ${SEEK_SELECTOR}:hover input::-webkit-slider-thumb, ${SEEK_SELECTOR} input:focus-visible::-webkit-slider-thumb { opacity: 1; }
 ${SEEK_SELECTOR}:hover input::-moz-range-thumb, ${SEEK_SELECTOR} input:focus-visible::-moz-range-thumb { opacity: 1; }
-${SEEK_SELECTOR} input:focus-visible { outline: 2px solid #b3afff; outline-offset: -2px; }
+${SEEK_SELECTOR} input:focus-visible { outline: 2px solid #4cb5f9; outline-offset: -2px; }
 ${SEEK_SELECTOR} output {
   position: absolute;
   left: 8px;
@@ -167,7 +169,7 @@ ${MUSIC_SELECTOR} {
 ${MUSIC_SELECTOR}[data-below-date] { top: 44px; }
 ${MUSIC_SELECTOR} span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 ${MUSIC_SELECTOR}:hover { background: rgba(0, 0, 0, 0.8); }
-${MUSIC_SELECTOR}:focus-visible { outline: 2px solid #b3afff; outline-offset: 2px; }
+${MUSIC_SELECTOR}:focus-visible { outline: 2px solid #4cb5f9; outline-offset: 2px; }
 ${PIP_SELECTOR} {
   display: inline-flex;
   align-items: center;
@@ -183,9 +185,9 @@ ${PIP_SELECTOR} {
   opacity: 0;
   transition: opacity 140ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-:hover > ${STRIP_SELECTOR} > ${PIP_SELECTOR}, ${PIP_SELECTOR}:focus-visible, ${PIP_SELECTOR}[aria-pressed="true"] { opacity: 0.9; }
+:hover > ${STRIP_SELECTOR} > ${PIP_SELECTOR}, [${NEAR_ATTR}] > ${PIP_SELECTOR}, ${PIP_SELECTOR}:focus-visible, ${PIP_SELECTOR}[aria-pressed="true"] { opacity: 0.9; }
 ${PIP_SELECTOR}:hover { opacity: 1; }
-${PIP_SELECTOR}:focus-visible { opacity: 1; outline: 2px solid #b3afff; outline-offset: 2px; }
+${PIP_SELECTOR}:focus-visible { opacity: 1; outline: 2px solid #4cb5f9; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   ${SEEK_SELECTOR} input::-webkit-slider-runnable-track, ${SEEK_SELECTOR} output, ${PIP_SELECTOR} { transition: none; }
 }
@@ -484,6 +486,7 @@ function startVideoControls(ctx: FeatureContext): void {
   if (seekOn || pipOn) {
     scope.add(dom.subscribe(process));
     if (doc.body) process([doc.body]);
+    if (pipOn) trackStripHover(doc, (type, handler) => scope.listen(doc, type, handler, { capture: true }));
   }
 
   // Keyboard shortcuts: one listener on the document, acting on the video being watched.

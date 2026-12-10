@@ -281,6 +281,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): a read-receipt request made in the page world is held, and "Mark as read" sends exactly one request.
 - Review fix 2026-12-09: exceptions read the chat's other person without the inbox column, its Notes or your own account (`threadPeer`), so an exception cannot apply to the wrong chat.
 - Browser smoke-tested 2026-12-09 (headless Chrome 156.0.8078.48 and Firefox 161.0.1, synthetic pages): "Mark a chat read when I reply" releases the chat's held read receipt when a message is sent.
+- **Live, Chrome, 2026-12-09** (signed-in account, InstaHost build of that day): with Ghost mode on, opening a chat left it unread in the inbox and the ghost panel counted read receipts held back, so the read-receipt request names in `src/instagram/signals.ts` match live Instagram. Still unverified from the other person's side (needs a second account). "Mark as read" sits first in the chat bar beside the header's info button. "Show chats I opened as read" marked the open chat's row; on live markup the mark is kept in memory by title and dropped when the row's text changes.
 
 ### privacy.ghost-button: Ghost button on Instagram
 
@@ -348,6 +349,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Added 2026-12-08: `cleanFeed.lives` (off), for `filter.lives`. It hides stories-tray items that carry a whole-text "LIVE" badge (English). Lives elsewhere, such as a live banner in the feed, are not recognized yet.
 - Additions 2026-12-09 (PLANS.md P1 1b): "Hide suggested reels" (`cleanFeed.suggestedReels`, on) hides posts and rows headed "Suggested reels" or "Reels for you"; "Hide posts marked as AI" (`cleanFeed.aiPosts`, off) hides posts with Instagram's "AI info" label. Labels in `CLEAN_FEED` in `src/instagram/selectors.ts`, modeled. Fixture-tested (`tests/cheap-extensions.test.ts`); live check pending.
 - Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): "Hide posts marked as AI" hides an "AI info" post live and leaves others; off shows it.
+- **Live, Chrome, 2026-12-09** (signed-in account, InstaHost build of that day): posts are `article`; two "Suggested for you" items were hidden on the feed; no "Sponsored" post appeared during the check.
 
 ### filter.distractions: Fewer distractions (counts, autoplay, stories tray, Explore grid)
 
@@ -513,6 +515,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - Live Chrome: pending. Live Firefox: pending.
 - Remaining manual checks: on a profile with over 10,000 followers, confirm the exact count shows and the button sits beside the username. Copy each item and paste it. Download the picture. Turn on visit history, visit two profiles, and confirm they appear under the right account in the dashboard.
 - Known limitations: see [COMPATIBILITY.md](COMPATIBILITY.md#profile-tools).
+- **Live, Chrome, 2026-12-09** (signed-in account, InstaHost build of that day): the profile menu button and Follower analysis appear on profiles; a large profile showed the exact follower count from the count's tooltip; highlights and the grid were found.
 
 ### nav.simplify: Simplify Instagram
 
@@ -545,6 +548,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): "Messages first" gives the Messages entry a computed CSS order of -10; Instagram's order restores it.
 - Review fix 2026-12-09: the Reels scroll lock leaves the wheel to a panel that scrolls on its own and holds no video, such as comments.
 - Browser smoke-tested 2026-12-09 (headless Chrome 156.0.8078.48 and Firefox 161.0.1, synthetic pages): Save and Share leave posts while Like stays; "Lock scrolling in Reels" stops the wheel and the down arrow on Reels.
+- **Live, Chrome, 2026-12-09** (signed-in account, InstaHost build of that day): live labels are "Audio Call" and "Video Call" (capital C) and "Post" for Create; the selectors now include them, and "Hide call buttons in chats" hid both call buttons live.
 
 ### reels.limits: Reel limits
 
@@ -737,6 +741,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): "Hide this chat" by keyboard stores the chat for the account and hides its inbox row with the note; forgetting it shows the row.
 - Review fixes 2026-12-09: the chat's other person skips the inbox column, Notes and your own account; Share rows match any username-like text, so a lower-case name above the username no longer misleads. Regression tests in `tests/larger-features.test.ts` and `tests/ghost-extras.test.ts`.
 - Browser smoke-tested 2026-12-09 (headless Chrome 156.0.8078.48 and Firefox 161.0.1, synthetic pages): a pinned person's row is drawn first in a flex Share list; a shared reel folds and Show brings it back; the Notes row hides while inbox rows stay.
+- **Live, Chrome, 2026-12-09** (signed-in account, InstaHost build of that day): live inbox rows are `div[role=button]` without links, so rows are now matched by title (the open chat's h2 equals the row's first text). Hide this chat sat in the chat bar beside the header's info button, hid the chat's inbox row with the "1 chat hidden" line, and Show restored it. The Notes tray is found as the block before the "Messages" heading (fixture of the live structure, `tests/live-messages.test.ts`); hiding it live was not tried. Pinned people and folded reels: not tried live.
 
 ### profile.list-filter: Find in lists
 
@@ -1151,6 +1156,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 Unless a row says otherwise, feasibility is **unassessed**, implementation is **not started** and verification is **none**.
 Rows that merge behaviors from several releases list every source. Independently configurable options stay as separate rows.
 Rows already decided as never-build, and rows cut as low value, are listed under "Dropped from the inventory" at the end of this file.
+- **Live, Chrome, 2026-12-09** (signed-in account, InstaHost build of that day): Instagram's dark mode class `__fb-dark-mode` is on `<html>` and `--ig-primary-background` computed to `0, 0, 0` with InstaHost on.
 
 ### Links and sharing
 

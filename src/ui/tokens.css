@@ -1,18 +1,42 @@
-/* Shared design tokens for the popup, dashboard and injected controls.
-   Direction: one neutral scale on true black (Full OLED), one violet accent
-   for "on", the active ghost state and focus only. See DESIGN.md.
-   Keep src/ui/control-styles.ts and src/features/ghost-button/styles.ts in
-   step with these values. */
+/* Shared design tokens for the popup, dashboard and Gallery (DESIGN.md).
+   Direction: InstaHost belongs to Instagram. Instagram's dark palette on true
+   black, Instagram's blue as the one accent, Apple-clean spacing and type in
+   Attenly's faces (Geist for text, Archivo for headings), bundled with the
+   extension (public/fonts, SIL Open Font License), never fetched.
+   Controls injected into instagram.com use Instagram's own font and colours
+   instead (src/ui/inpage.ts, src/ui/control-styles.ts). */
+
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/Archivo-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
 
-  --ih-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ih-font: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ih-display: 'Archivo', 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --ih-font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Consolas, monospace;
+
+  /* Type: a quiet ramp, Instagram-sized body text. */
   --ih-text-xs: 12px;
   --ih-text-sm: 13px;
   --ih-text-md: 14px;
   --ih-text-lg: 16px;
   --ih-text-xl: 20px;
+  --ih-text-2xl: 24px;
+  --ih-text-3xl: 32px;
   --ih-leading: 1.45;
 
   --ih-space-1: 4px;
@@ -21,42 +45,62 @@
   --ih-space-4: 16px;
   --ih-space-5: 24px;
   --ih-space-6: 32px;
+  --ih-space-7: 48px;
 
-  --ih-radius-sm: 6px;
-  --ih-radius-md: 10px;
-  --ih-radius-lg: 14px;
+  --ih-radius-sm: 8px;
+  --ih-radius-md: 12px;
+  --ih-radius-lg: 16px;
+  --ih-radius-pill: 999px;
 
-  /* Ground: pure black on every surface. Depth comes from hairlines, never from grey fills. */
+  /* Ground and surfaces: Instagram's dark mode on true black. */
   --ih-bg: #000000;
-  --ih-surface: #000000;
-  --ih-surface-raised: #000000;
-  --ih-border: #2a2a2e;
-  --ih-border-strong: #3a3a40;
-  --ih-hover: #121214;
+  --ih-surface: #0f0f0f;
+  --ih-surface-raised: #1c1c1e;
+  --ih-elevated: #262626;
+  --ih-field: #1c1c1e;
+  --ih-border: rgba(255, 255, 255, 0.09);
+  --ih-border-strong: rgba(255, 255, 255, 0.16);
+  --ih-divider: rgba(255, 255, 255, 0.07);
+  --ih-hover: rgba(255, 255, 255, 0.06);
+  --ih-pressed: rgba(255, 255, 255, 0.1);
 
-  /* The neutral scale. */
-  --ih-text: #f4f4f6;
-  --ih-muted: #8d8d96;
-  --ih-switch-off: #2a2a2e;
+  /* Ink. */
+  --ih-text: #f5f5f5;
+  --ih-strong: #ffffff;
+  --ih-muted: #a8a8a8;
+  --ih-switch-off: #3a3a3c;
 
-  /* One accent. */
-  --ih-accent: #8f89ff;
-  --ih-accent-text: #000000;
-  --ih-focus: #b3afff;
+  /* One accent: Instagram's blue. Filled buttons use the deeper shade so white text stays readable. */
+  --ih-accent: #0095f6;
+  --ih-accent-fill: #0074e0;
+  --ih-accent-fill-hover: #0a83f5;
+  --ih-accent-text: #ffffff;
+  --ih-link: #4cb5f9;
+  --ih-focus: #4cb5f9;
 
   /* States, only where they mean something. */
-  --ih-warn-bg: #1a1408;
-  --ih-warn-text: #f2c88f;
-  --ih-success: #5fd39a;
-  --ih-danger: #ff8a7f;
+  --ih-warn-bg: rgba(255, 178, 62, 0.1);
+  --ih-warn-text: #ffc266;
+  --ih-success: #58c322;
+  --ih-danger: #ff5c6c;
+  --ih-danger-fill: #ed4956;
 
-  --ih-duration: 140ms;
-  --ih-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ih-shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 40px rgba(0, 0, 0, 0.6);
+
+  --ih-duration: 160ms;
+  --ih-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-synthesis: none;
 }
 
 ::selection {
-  background: var(--ih-accent);
-  color: var(--ih-accent-text);
+  background: rgba(0, 149, 246, 0.45);
+  color: var(--ih-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -21,7 +21,7 @@ describe('Live previews', () => {
   it('shows the accent color on a sample button and link, and Instagram’s blue while off', () => {
     const preview = accentPreview();
     preview.update(state({}));
-    expect(preview.element.style.getPropertyValue('--ih-sample-accent')).toBe('#0095f6');
+    expect(preview.element.style.getPropertyValue('--ih-sample-accent')).toBe('#0074e0');
     expect(preview.element.textContent).toContain('Instagram’s own blue');
     expect(preview.element.getAttribute('role')).toBe('group');
     expect(preview.element.getAttribute('aria-label')).toBe('Preview');

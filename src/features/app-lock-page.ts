@@ -15,11 +15,11 @@ const PAGE_STYLE = `html[${LOCKED_ATTR}] body { visibility: hidden !important; }
 
 const COVER_STYLE = `
 :host { all: initial; position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center;
-  background: #000; color: #f4f4f6; font: 400 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  background: #000; color: #f5f5f5; font: 400 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
 .card { display: grid; justify-items: center; gap: 12px; max-width: 360px; padding: 32px; text-align: center; }
-svg { width: 40px; height: 40px; color: #8f89ff; }
+svg { width: 40px; height: 40px; color: #0095f6; }
 h1 { margin: 0; font-size: 20px; font-weight: 600; }
-p { margin: 0; color: #8d8d96; }
+p { margin: 0; color: #a8a8a8; }
 `;
 
 export interface PageLock {

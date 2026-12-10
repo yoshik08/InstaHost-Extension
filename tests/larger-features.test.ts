@@ -82,9 +82,9 @@ const shareDialog = () => `<div role="dialog" data-test="share"><div><h1>Share</
 
 describe('Chat tools', () => {
   it('validates stored hidden chats and recognizes the Share list and its usernames', () => {
-    expect(normalizeHidden([{ id: '111', peer: 'Friend' }, { id: '111' }, { id: 'bad id!' }, { id: '2', peer: 'sam', at: 5 }])).toEqual([
-      { id: '111', peer: null, at: 0 },
-      { id: '2', peer: 'sam', at: 5 },
+    expect(normalizeHidden([{ id: '111', peer: 'Friend' }, { id: '111' }, { id: 'bad id!' }, { id: '2', peer: 'sam', title: ' Sam K ', at: 5 }])).toEqual([
+      { id: '111', peer: null, title: null, at: 0 },
+      { id: '2', peer: 'sam', title: 'Sam K', at: 5 },
     ]);
     document.body.innerHTML = shareDialog();
     expect(isShareDialog(document.querySelector('[data-test="share"]')!)).toBe(true);
