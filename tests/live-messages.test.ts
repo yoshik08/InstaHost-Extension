@@ -128,6 +128,20 @@ describe('Ghost mode on the live markup', () => {
     expect(document.querySelector('[data-instahost-control="chat-bar"]')).toBeNull();
   });
 
+  it('places no chat bar over the loading skeleton after a restart into a chat, then places it in the header (live, 2026-12-11)', async () => {
+    // Instagram's skeleton: a main with placeholder blocks, no header, no message box.
+    document.body.innerHTML = '<main data-test="skeleton"><div><div></div><div></div></div></main>';
+    start(CHAT_TOOLS.id, GHOST_MODE.id).apply(state({ [GHOST_MODE.enabled]: true }));
+    await flush();
+    expect(document.querySelector('[data-instahost-control="chat-bar"]')).toBeNull();
+    document.body.innerHTML = liveMessagesPage();
+    await flush();
+    const bars = document.querySelectorAll('[data-instahost-control="chat-bar"]');
+    expect(bars).toHaveLength(1);
+    expect(bars[0]!.closest('[data-test="header-buttons"]')).not.toBeNull();
+    expect(bars[0]!.querySelectorAll('button')).toHaveLength(2);
+  });
+
   it('shows the opened chat as read while its row is unchanged, and unread again when a new message changes it', async () => {
     document.body.innerHTML = liveMessagesPage();
     start(GHOST_MODE.id).apply(state({ [GHOST_MODE.enabled]: true }));

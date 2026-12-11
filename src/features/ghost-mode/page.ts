@@ -20,7 +20,7 @@ import { storage } from 'wxt/utils/storage';
 import type { FeatureContext } from '../../core/feature';
 import { loadList, watchList } from '../../core/settings/lists';
 import { accountDataKey } from '../../core/settings/store';
-import { inboxRows, storyOwner, threadHeader, threadId, threadPeer, threadTitle, trayOwner } from '../../instagram/direct';
+import { inboxRows, storyOwner, chatBarPlace, threadId, threadPeer, threadTitle, trayOwner } from '../../instagram/direct';
 import { CHAT_TOOLS as CHAT_TOOLS_SELECT, GHOST_PAGE } from '../../instagram/selectors';
 import type { GhostCategory } from '../../instagram/signals';
 import { createIcon } from '../../ui/icons';
@@ -306,8 +306,8 @@ export function startGhostPage(ctx: FeatureContext, base: GhostConfig, post: (co
       }, 2500);
     });
     const place = () => {
-      // Beside the chat's own call and info buttons; at the top of the page only when that header is not found.
-      const main = threadHeader(doc)?.buttons ?? doc.querySelector('main');
+      // Beside the chat's own call and info buttons; nowhere while the chat is still loading.
+      const main = chatBarPlace(doc);
       if (!threadId(nav.url.pathname) || !main) {
         button.remove();
         status.remove();

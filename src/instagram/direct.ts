@@ -4,7 +4,7 @@
  * in a chat, and the owner of a stories-tray item. Paths are not localized;
  * the tray label ("Story by …") is English. Modeled, not captured.
  */
-import { CHAT_TOOLS, GHOST_PAGE, RESERVED_ROOT_PATHS } from './selectors';
+import { CHAT_TOOLS, COMPOSER, GHOST_PAGE, RESERVED_ROOT_PATHS } from './selectors';
 
 const USERNAME = /^[a-z0-9._]{1,30}$/;
 
@@ -73,6 +73,20 @@ export function threadHeader(doc: Document): ThreadHeader | null {
     }
   }
   return null;
+}
+
+/**
+ * Where the chat bar goes: beside the header's call and info buttons. When that
+ * header is not found, the top of `main`, but only once the conversation has
+ * rendered (its message box exists). While Instagram still shows its loading
+ * skeleton (after a restart straight into a chat) there is no place yet, so the
+ * bar is not stranded above the skeleton; the caller places it on a later change.
+ */
+export function chatBarPlace(doc: Document): Element | null {
+  const buttons = threadHeader(doc)?.buttons;
+  if (buttons) return buttons;
+  const main = doc.querySelector('main');
+  return main?.querySelector(COMPOSER.textbox) ? main : null;
 }
 
 /** The open conversation's title, or null. */

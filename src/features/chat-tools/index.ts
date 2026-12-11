@@ -22,7 +22,7 @@ import { storage } from 'wxt/utils/storage';
 import type { FeatureContext, FeatureModule } from '../../core/feature';
 import { loadList, watchList } from '../../core/settings/lists';
 import { accountDataKey } from '../../core/settings/store';
-import { inboxRows, notesTray, threadHeader, threadId, threadPeer, threadTitle } from '../../instagram/direct';
+import { inboxRows, chatBarPlace, notesTray, threadId, threadPeer, threadTitle } from '../../instagram/direct';
 import { CHAT_TOOLS as SELECT } from '../../instagram/selectors';
 import { createIcon } from '../../ui/icons';
 import { CHAT_BAR_STYLES, chatBar, noteStyles, pillStyles, tidyChatBars } from '../../ui/inpage';
@@ -258,9 +258,8 @@ function startChatTools(ctx: FeatureContext): void {
 
   const placeButton = () => {
     const id = threadId(nav.url.pathname);
-    const main = doc.querySelector('main');
-    // Beside the chat's own call and info buttons; at the top of the page only when that header is not found.
-    const place = threadHeader(doc)?.buttons ?? main;
+    // Beside the chat's own call and info buttons; nowhere while the chat is still loading.
+    const place = chatBarPlace(doc);
     if (!id || !place || !key) {
       button.remove();
       tidyChatBars(doc);

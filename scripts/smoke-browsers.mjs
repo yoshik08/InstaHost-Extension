@@ -1989,7 +1989,9 @@ async function exercise(browserName, browser, base, { restart }) {
   await attempt('chat tools and ghost: mark as read', async () => {
     step = 'chat tools: hidden chats';
     await instagram.goto('https://www.instagram.com/direct/t/111/');
+    // A rendered chat has its message box; without one InstaHost waits, as it does over the loading skeleton.
     await instagram.waitForSelector('main');
+    await instagram.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend', '<div role="textbox" contenteditable="true" aria-label="Message"></div>'));
     const hideButton = '[data-instahost-control="hide-chat"]';
     const offered = await waitIn(instagram, (s) => document.querySelector(s)?.textContent === 'Hide this chat', hideButton);
     await front(instagram);
@@ -2011,6 +2013,8 @@ async function exercise(browserName, browser, base, { restart }) {
     step = 'ghost: mark as read';
     await featureOn('ghostMode', true);
     await instagram.goto('https://www.instagram.com/direct/t/111/');
+    await instagram.waitForSelector('main');
+    await instagram.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend', '<div role="textbox" contenteditable="true" aria-label="Message"></div>'));
     const readButton = '[data-instahost-control="ghost-mark-read"]';
     const hasButton = await waitIn(instagram, (s) => document.querySelector(s), readButton);
     const before = instagramRequests.filter((u) => u.includes('/api/graphql')).length;

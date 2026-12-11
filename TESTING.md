@@ -38,6 +38,10 @@ Commands come from `package.json` and the npm lockfile (`package-lock.json`). Al
   - Confirmed by reverting only the CLI-path correction: every suite failed again. With the fix, 6 of 6 runs from a lower-case working directory passed.
 - `npm run smoke` needs Node 22.18+ or 23.6+ (built-in TypeScript type stripping, used to import the fixture module). It drives the locally installed browsers through `puppeteer-core`. `CHROME_PATH` and `FIREFOX_PATH` override the default Windows install paths. It never contacts Instagram: requests to `https://www.instagram.com/` are answered with the markup from `tests/fixtures/instagram.ts` (a profile page at `/smoke.someone/`, `{}` for `/api/` paths), and all other requests are aborted. Downloads are therefore checked only up to the media-info request.
 
+## Chat bar placement fix, 2026-12-11
+
+`npm run typecheck` clean; `npm test` 802 of 802 (new: no chat bar over the loading skeleton, then one bar in the header). `npm run build`, then `npm run smoke`: no failures in Chrome or Firefox (Firefox's 3 known not-verifiable steps). `npm run ui-audit`: `instagram-chat` 0 issues in both. Synthetic chat pages (unit fixtures, smoke, UI audit) now include a message box, since InstaHost places the chat bar's fallback only once one exists. Live check outstanding: restart Chrome straight into a chat (`/direct/t/<id>/`) and confirm no buttons appear above the skeleton and that both appear beside the call buttons once the chat loads.
+
 ## Release run, 2026-12-11
 
 `npm run typecheck` clean; `npm test` 801 of 801 in 74 files; `npm run package` → `instahost-0.1.0-chrome.zip` (396.1 kB), `instahost-0.1.0-firefox.zip` (396.2 kB, larger than on 2026-12-09 because of the bundled fonts); `npm run lint:firefox` 0 errors, 1 known warning. Smoke from the zips unpacked into new folders (`SMOKE_*_EXTENSION`): Chrome 102 of 102, Firefox 98 of 98 plus 3 not verifiable (console of extension pages, the framed App lock form, the extension's own first-run tab). `npm run ui-audit`: 0 errors in both, including every dashboard page, the welcome card and the stretched-layout check.

@@ -847,6 +847,8 @@ async function audit(browserName, browser, base) {
   await setFeature('ghostMode', true);
   await instagram.bringToFront().catch(() => undefined);
   await instagram.goto('https://www.instagram.com/direct/t/111/');
+  await instagram.waitForSelector('main');
+  await instagram.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend', '<div role="textbox" contenteditable="true" aria-label="Message"></div>'));
   const chatButtons = await instagram
     .waitForFunction(() => document.querySelector('[data-instahost-control="hide-chat"]') && document.querySelector('[data-instahost-control="ghost-mark-read"]'), { timeout: 8000, polling: 100 })
     .then(() => true)

@@ -72,7 +72,7 @@ const inbox = () => `<div id="ig-root">${navBar()}<main role="main"><div class="
     <a href="/direct/t/111/" data-test="row-111"><img alt="" src="data:,"><span>friend</span></a>
     <a href="/direct/t/222/" data-test="row-222"><img alt="" src="data:,"><span>other</span></a></div></main></div>`;
 const thread = (id = '111', peer = 'friend') => `<div id="ig-root">${navBar()}<main role="main"><div class="head"><a href="/${peer}/">${peer}</a></div>
-  <div class="messages"><div class="msg"><a href="/reel/R1/" data-test="reel-msg"><img alt="" src="data:,"></a></div><div class="msg">hello</div></div></main></div>`.replace('111', id);
+  <div class="messages"><div class="msg"><a href="/reel/R1/" data-test="reel-msg"><img alt="" src="data:,"></a></div><div class="msg">hello</div></div><div role="textbox" contenteditable="true" aria-label="Message"></div></main></div>`.replace('111', id);
 const shareDialog = () => `<div role="dialog" data-test="share"><div><h1>Share</h1></div><input placeholder="Search">
   <div class="list">
     <div role="button" data-test="share-zoe"><img alt="" src="data:,"><div><span>Zoe</span><span>zoe</span></div></div>
