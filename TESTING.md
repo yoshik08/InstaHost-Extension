@@ -26,7 +26,8 @@ Commands come from `package.json` and the npm lockfile (`package-lock.json`). Al
 | Synthetic performance comparison (Chrome) | `npm run perf` (after `npm run build`; `PERF_ROUNDS` sets the rounds) | See "Performance (synthetic)" below |
 | Everything except smoke | `npm run check` | typecheck + tests + package |
 | Smoke test an unpacked store zip (P4 clean install) | `npm run package`, unzip each zip into a new folder, then `SMOKE_CHROME_EXTENSION=<folder> node scripts/smoke-browsers.mjs chrome` and `SMOKE_FIREFOX_EXTENSION=<folder> node scripts/smoke-browsers.mjs firefox` | 2026-12-09: Chrome 96 of 96, Firefox 93 of 93 plus 1 not verifiable |
-| Store screenshots | `node scripts/store-screenshots.mjs` (after `npm run build`) | writes six 1280×800 PNGs to `docs/store/screenshots/` from synthetic pages |
+| Store screenshots and Chrome promo tiles | `npm run screenshots` (after `npm run build`) | writes six 1280×800 PNGs and the 440×280 and 1400×560 promo tiles to `docs/store/screenshots/` from synthetic pages. 2026-12-11: the capture of screenshot 2 timed out in 2 of 4 runs; the script now brings each tab to the front and retries once, and the next 3 runs passed |
+| Submit to addons.mozilla.org | `npm run sign:firefox` (listed) or `npm run sign:firefox -- --unlisted`, after `npm run package`, with `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET` set | not run (needs the owner's AMO keys); without keys it stops with a message, checked 2026-12-11 |
 | Regenerate icons | `npm run icons` | writes `public/icon/*.png` |
 | Development mode with live reload | `npm run dev`, `npm run dev:firefox` | not run |
 
@@ -37,6 +38,10 @@ Commands come from `package.json` and the npm lockfile (`package-lock.json`). Al
   - Until 2026-12-07 it corrected only the working directory. The CLI path, resolved from the script's own location, kept the lower-case spelling, which caused the intermittent "no tests" runs recorded earlier.
   - Confirmed by reverting only the CLI-path correction: every suite failed again. With the fix, 6 of 6 runs from a lower-case working directory passed.
 - `npm run smoke` needs Node 22.18+ or 23.6+ (built-in TypeScript type stripping, used to import the fixture module). It drives the locally installed browsers through `puppeteer-core`. `CHROME_PATH` and `FIREFOX_PATH` override the default Windows install paths. It never contacts Instagram: requests to `https://www.instagram.com/` are answered with the markup from `tests/fixtures/instagram.ts` (a profile page at `/smoke.someone/`, `{}` for `/api/` paths), and all other requests are aborted. Downloads are therefore checked only up to the media-info request.
+
+## Store submission run, 2026-12-11
+
+On the tree after `35277e4` plus the store material (no extension code changed): `npm run typecheck` clean; `npm test` 802 of 802 in 74 files; `npm run package` → `instahost-0.1.0-chrome.zip` (396.1 kB), `instahost-0.1.0-firefox.zip` (396.2 kB), `instahost-0.1.0-sources.zip`; `npm run lint:firefox` 0 errors, 1 known warning (Firefox for Android). **Source reproducibility:** the sources zip unpacked into an empty folder, `npm ci && npm run build:firefox` → all 31 files of `.output/firefox-mv3` byte-identical (SHA-256) to the package. Smoke from the zips unpacked into new folders: Chrome 102 of 102; Firefox 98 of 98 plus 3 not verifiable (first-run tab, extension-page console, framed App lock form). `npm run ui-audit`: 0 errors in both; Firefox's 6 "not verifiable" notes for focus and narrow layout as before. `npm run screenshots`: 6 screenshots and 2 promo tiles. Live checks unchanged: see docs/store/SUBMIT.md "Gate".
 
 ## Chat bar placement fix, 2026-12-11
 

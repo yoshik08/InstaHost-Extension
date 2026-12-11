@@ -66,7 +66,14 @@ Link to PRIVACY.md in the repository, for example https://github.com/yoshik08/In
 
 ## Screenshots
 
-`docs/store/screenshots/` (1280×800 PNG, made from synthetic pages by `node scripts/store-screenshots.mjs` after `npm run build`; no real account or person appears).
+`docs/store/screenshots/` (1280×800 PNG, made from synthetic pages by `npm run screenshots` after `npm run build`; no real account or person appears). Upload `1-` to `6-` in order.
+
+Chrome promo tiles, from the same script: `promo-small-440x280.png` (required) and `promo-marquee-1400x560.png` (optional).
+
+## URLs
+
+- Homepage: https://github.com/yoshik08/InstaHost-Extension
+- Support: https://github.com/yoshik08/InstaHost-Extension/issues
 
 ## Firefox reviewer notes
 
@@ -75,5 +82,7 @@ Link to PRIVACY.md in the repository, for example https://github.com/yoshik08/In
 
 ## Before you submit
 
-- TESTING.md must show the live checks for every feature named in the description, or the description must drop the feature or mark it as not yet verified. As of 2026-12-09 nothing is verified on live Instagram (PLANS.md P5).
+Step-by-step for both stores, what is ready and what still gates a release: [SUBMIT.md](SUBMIT.md).
+
+- TESTING.md must show the live checks for every feature named in the description, or the description must drop the feature or mark it as not yet verified. As of 2026-12-11, Chrome has live passes for PRD checks 3, 5, 6 and 7 and several features; Firefox has none (SUBMIT.md, "Gate").
 - Run `npm run typecheck`, `npm test`, `npm run package`, `npm run lint:firefox`, `npm run smoke`, `npm run ui-audit` on the commit you submit.

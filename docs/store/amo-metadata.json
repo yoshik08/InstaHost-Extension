@@ -1,0 +1,17 @@
+{
+  "categories": ["social-communication"],
+  "summary": {
+    "en-US": "Customize Instagram Web in your own browser: a cleaner feed, ghost mode for story views and read receipts, downloads to a local Gallery, video controls and focus tools. Open source, local only, no account, analytics or backend."
+  },
+  "homepage": {
+    "en-US": "https://github.com/yoshik08/InstaHost-Extension"
+  },
+  "support_url": {
+    "en-US": "https://github.com/yoshik08/InstaHost-Extension/issues"
+  },
+  "tags": ["privacy", "download", "video"],
+  "version": {
+    "license": "MIT",
+    "approval_notes": "Build from the uploaded source: Node.js 22.12+ (built with 26.13.0) and npm 11, then `npm ci` and `npm run build:firefox`. The output is `.output/firefox-mv3/` and matches the submitted package byte for byte (checked 2026-12-11 on Windows 11). WXT 0.21 bundles the TypeScript with Vite; no minification beyond Vite's defaults; no remote code.\n\nThe `world: \"MAIN\"` content script (ghost.js, Ghost mode) wraps fetch, XMLHttpRequest, sendBeacon and WebSocket.send on www.instagram.com only to hold back the story-seen, read-receipt and typing signals listed in src/instagram/signals.ts, when the user turns those options on. Everything else is forwarded unchanged.\n\nNo data is collected or sent anywhere except Instagram's own site and media servers, for actions the user takes (privacy policy: PRIVACY.md in the source). Testing needs a signed-in Instagram account; without one, the popup and the settings page (Settings link in the popup) can be reviewed directly."
+  }
+}

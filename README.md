@@ -173,7 +173,8 @@ The output is `.output/firefox-mv3/` (or `.output/chrome-mv3/`). The code is Typ
 
 - [PRIVACY.md](PRIVACY.md): what InstaHost stores (only in your browser), the requests it makes (only to Instagram and its media servers), and what it never does.
 - [CHANGELOG.md](CHANGELOG.md): what is in each version, and what is not verified yet.
-- [docs/store/](docs/store/listing.md): store descriptions, permission justifications and screenshots made from synthetic pages (`node scripts/store-screenshots.mjs`).
+- [docs/store/](docs/store/listing.md): store descriptions, permission justifications and screenshots made from synthetic pages (`npm run screenshots`).
+- [docs/store/SUBMIT.md](docs/store/SUBMIT.md): how to submit to the Chrome Web Store and addons.mozilla.org, and what still gates a release.
 
 ## FAQ
 
@@ -227,11 +228,13 @@ Controls that find buttons by their label (Like, Share, Repost…) currently mat
 | Build both browsers | `npm run build` |
 | Build and zip both browsers | `npm run package` |
 | Type check | `npm run typecheck` |
-| Tests (652 in 58 files) | `npm test` (use this, not `npx vitest`; see [TESTING.md](TESTING.md)) |
+| Tests (802 in 74 files) | `npm test` (use this, not `npx vitest`; see [TESTING.md](TESTING.md)) |
 | Lint the Firefox build | `npm run lint:firefox` |
 | Smoke test the packages in installed Chrome and Firefox | `npm run smoke` |
 | Audit the UI (names, focus, contrast, overflow) | `npm run ui-audit` |
 | Synthetic performance run | `npm run perf` |
+| Store screenshots and promo tiles | `npm run screenshots` |
+| Submit the Firefox package to addons.mozilla.org | `npm run sign:firefox` (needs AMO API keys; see [docs/store/SUBMIT.md](docs/store/SUBMIT.md)) |
 | Type check, test and package | `npm run check` |
 
 Built with TypeScript, [WXT](https://wxt.dev/) and Vitest. Read [ARCHITECTURE.md](ARCHITECTURE.md) before adding a feature: each feature declares its settings, dependencies, capability detection, start and cleanup, and shares the selectors, navigation and media discovery in `src/instagram/`.

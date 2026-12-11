@@ -21,6 +21,8 @@
     "icons": "node scripts/generate-icons.mjs",
     "check": "npm run typecheck && npm run test && npm run package",
     "lint:firefox": "web-ext lint --source-dir .output/firefox-mv3",
+    "sign:firefox": "node scripts/sign-firefox.mjs",
+    "screenshots": "node scripts/store-screenshots.mjs",
     "smoke": "node scripts/smoke-browsers.mjs",
     "ui-audit": "node scripts/ui-audit.mjs",
     "perf": "node scripts/perf.mjs"
