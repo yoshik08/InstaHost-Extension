@@ -13,18 +13,18 @@
 - Notification history stored grouped notifications as fragments.
 - The Ghost button stayed on top of Instagram's Notifications and Search panels.
 - Explore and profile-grid previews got speed and picture-in-picture buttons.
-- A tab left open while InstaHost was reloaded kept broken controls and logged errors; it now clears them and offers to reload.
-- Ghost mode's WebSocket wrapper made Chrome file Instagram's late sends as InstaHost errors.
+- A tab left open while TheGram was reloaded kept broken controls and logged errors; it now clears them and offers to reload.
+- Ghost mode's WebSocket wrapper made Chrome file Instagram's late sends as TheGram errors.
 - Short dashboard pages stretched to the sidebar's height; empty cards floated their titles.
 
 ### Fixed (found on live Instagram in Firefox, 2026-12-11)
 - Photos Instagram stores as HEIC but sends as JPEG were saved with a `.heic` name; they are now named `.jpg`.
 - A post opened on its own page or in the post dialog had no Download or Copy link button.
-- After Firefox reloaded or updated InstaHost under an open tab, every stylesheet and the Ghost button were there twice.
+- After Firefox reloaded or updated TheGram under an open tab, every stylesheet and the Ghost button were there twice.
 - After the first-run welcome, the dashboard stayed scrolled past its title and focus was left on a hidden button.
 
 ### Verified live in Firefox 162
-- Install from the store zip, first-run welcome, popup and dashboard with no InstaHost console errors, a keyboard settings change (PRD 2, effect), navigation (PRD 3), downloads with cancel (PRD 5), a filter on and off (PRD 6), the kill switch (PRD 7), Ghost mode holding a story view, focus rings and the narrow dashboard. Not yet: restart persistence (needs a signed build), account switching, extended browsing.
+- Install from the store zip, first-run welcome, popup and dashboard with no TheGram console errors, a keyboard settings change (PRD 2, effect), navigation (PRD 3), downloads with cancel (PRD 5), a filter on and off (PRD 6), the kill switch (PRD 7), Ghost mode holding a story view, focus rings and the narrow dashboard. Not yet: restart persistence (needs a signed build), account switching, extended browsing.
 
 ### Verified live in Chrome
 - Kill switch (PRD 7), a filter off and on (PRD 6), download with cancel and failure recovery (PRD 5), Reels auto-scroll, Notification history, pinned people in the Share list, Ghost button.
@@ -35,7 +35,7 @@ First version for the Chrome Web Store and addons.mozilla.org. Everything below 
 
 ### Privacy
 - Ghost mode: hold back story views, read receipts and typing, each on its own, and stop Instagram saving what you open from search. Send one on purpose with **Mark as seen** (Story tools) or **Mark as read** (in a chat), or let chosen people see you.
-- App lock: a passcode over Instagram and InstaHost's own pages.
+- App lock: a passcode over Instagram and TheGram's own pages.
 - Direct outside links, Copy clean link, Confirm actions (likes, follows, unfollows, comments, reposts, calls, follow requests, voice messages).
 
 ### Feed and filtering
@@ -57,7 +57,7 @@ First version for the Chrome Web Store and addons.mozilla.org. Everything below 
 - Dashboard with typo-tolerant search, presets, favorites, recently changed settings, live previews and compatibility notes. Settings profiles per account, backups (optionally encrypted), a troubleshooting report, keyboard shortcuts (Alt+Shift+P, Alt+Shift+G).
 
 ### Not verified yet
-- No feature has been checked on live instagram.com. The selectors, labels and request names InstaHost relies on are modeled from public sources and saved pages. See TESTING.md, "Outstanding live checks".
+- No feature has been checked on live instagram.com. The selectors, labels and request names TheGram relies on are modeled from public sources and saved pages. See TESTING.md, "Outstanding live checks".
 - Ghost mode has not been checked with a second account.
 - Labels are matched in English only; other Instagram languages leave some features inactive (COMPATIBILITY.md, "Languages").
 - Firefox: settings after a browser restart need a signed build to confirm.

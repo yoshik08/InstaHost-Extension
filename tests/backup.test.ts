@@ -62,7 +62,7 @@ describe('backup files', () => {
   it('refuses other files, newer versions and absurd iteration counts', async () => {
     await expect(readBackupFile('not json', '', ALL_SETTINGS)).rejects.toMatchObject({ code: 'not-a-backup' });
     await expect(readBackupFile('{"format":"other"}', '', ALL_SETTINGS)).rejects.toMatchObject({ code: 'not-a-backup' });
-    await expect(readBackupFile('{"format":"instahost-settings","version":99}', '', ALL_SETTINGS)).rejects.toMatchObject({ code: 'newer-version' });
+    await expect(readBackupFile('{"format":"thegram-settings","version":99}', '', ALL_SETTINGS)).rejects.toMatchObject({ code: 'newer-version' });
     const text = JSON.parse(await createBackupFile(sample(), 'correct horse', new Date(), FAST));
     text.kdf.iterations = 1;
     await expect(readBackupFile(JSON.stringify(text), 'correct horse', ALL_SETTINGS)).rejects.toMatchObject({ code: 'damaged' });
@@ -70,7 +70,7 @@ describe('backup files', () => {
 
   it('drops unknown settings, wrong types, unlisted choices and malformed profiles', async () => {
     const dirty = {
-      format: 'instahost-settings',
+      format: 'thegram-settings',
       version: 1,
       encrypted: false,
       data: {

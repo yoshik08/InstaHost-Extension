@@ -12,8 +12,8 @@ import { findNavigation } from '../../instagram/account';
 import { ACCENT_VARIABLES, DARK_SCOPE_SELECTOR } from '../../instagram/selectors';
 import { ACCENT, ACCENT_COLORS } from '../catalog';
 
-export const ACCENT_ATTR = 'data-instahost-accent';
-export const ACCENT_NAV_ATTR = 'data-instahost-accent-nav';
+export const ACCENT_ATTR = 'data-thegram-accent';
+export const ACCENT_NAV_ATTR = 'data-thegram-accent-nav';
 
 /** The stylesheet for one color choice. */
 export function accentRules(value: number, color: string, hover: string): string {

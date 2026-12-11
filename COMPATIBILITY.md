@@ -1,4 +1,4 @@
-# InstaHost compatibility
+# TheGram compatibility
 
 Browser and Instagram Web limitations, and the supported alternatives.
 
@@ -6,28 +6,28 @@ Browser and Instagram Web limitations, and the supported alternatives.
 
 | Browser | Target | Build output | Tested version | Notes |
 | --- | --- | --- | --- | --- |
-| Chrome (desktop) | Manifest V3, service worker background | `.output/chrome-mv3/`, `.output/instahost-0.1.0-chrome.zip` | 156.0.8078.48 (smoke test, synthetic page) | Installs unpacked. |
-| Firefox (desktop) | Manifest V3, background scripts, Firefox 140 or later | `.output/firefox-mv3/`, `.output/instahost-0.1.0-firefox.zip` | 161.0.1 (smoke test, synthetic page); 162.0 (live on instagram.com, 2026-12-11) | Firefox release builds need a signed add-on for permanent installation. |
+| Chrome (desktop) | Manifest V3, service worker background | `.output/chrome-mv3/`, `.output/thegram-0.1.0-chrome.zip` | 156.0.8078.48 (smoke test, synthetic page) | Installs unpacked. |
+| Firefox (desktop) | Manifest V3, background scripts, Firefox 140 or later | `.output/firefox-mv3/`, `.output/thegram-0.1.0-firefox.zip` | 161.0.1 (smoke test, synthetic page); 162.0 (live on instagram.com, 2026-12-11) | Firefox release builds need a signed add-on for permanent installation. |
 
 ### Firefox: minimum version and Android
 
 `strict_min_version` is `140.0` because the manifest declares `data_collection_permissions` (no data collected).
-`web-ext lint` warns that Firefox for Android only supports that key from version 142. InstaHost targets desktop Firefox only, so the warning is accepted and Android is not supported.
+`web-ext lint` warns that Firefox for Android only supports that key from version 142. TheGram targets desktop Firefox only, so the warning is accepted and Android is not supported.
 
 ### Firefox: host permission
 
-In Firefox MV3 the user can withhold or revoke the `https://www.instagram.com/*` host permission (about:addons → InstaHost → Permissions).
-Without it, the content script does not run and the popup cannot read any tab's address. The popup then says "Allow InstaHost to run on instagram.com to use this on the current tab." and shows an "Allow on instagram.com" button that calls `permissions.request`.
+In Firefox MV3 the user can withhold or revoke the `https://www.instagram.com/*` host permission (about:addons → TheGram → Permissions).
+Without it, the content script does not run and the popup cannot read any tab's address. The popup then says "Allow TheGram to run on instagram.com to use this on the current tab." and shows an "Allow on instagram.com" button that calls `permissions.request`.
 Because the address of every tab is hidden in that state, the message appears on non-Instagram tabs too.
 
 ### Firefox: add-on reloaded or updated under an open tab
 
-Firefox injects the content scripts again into tabs that are already open when the add-on is reloaded or updated, and the old copy stops without running its cleanup (seen live, Firefox 162, 2026-12-11). The new copy removes what the old one left (InstaHost's own elements, and its `data-instahost-*` marks on Instagram's elements) before it starts, so the page has one of each control without a reload. The App lock's cover and its page mark are left alone. Chrome does not inject into open tabs; there the old copy notices it is orphaned and offers "Reload".
+Firefox injects the content scripts again into tabs that are already open when the add-on is reloaded or updated, and the old copy stops without running its cleanup (seen live, Firefox 162, 2026-12-11). The new copy removes what the old one left (TheGram's own elements, and its `data-thegram-*` marks on Instagram's elements) before it starts, so the page has one of each control without a reload. The App lock's cover and its page mark are left alone. Chrome does not inject into open tabs; there the old copy notices it is orphaned and offers "Reload".
 
 ### Firefox: settings after a restart
 
 Settings persistence across a browser restart is verified in Chrome only.
-In Firefox the smoke test installs InstaHost as a temporary add-on, which Firefox removes, along with its storage, at shutdown. Verifying persistence needs a signed build (see TESTING.md).
+In Firefox the smoke test installs TheGram as a temporary add-on, which Firefox removes, along with its storage, at shutdown. Verifying persistence needs a signed build (see TESTING.md).
 
 ## Instagram Web
 
@@ -36,22 +36,22 @@ In Firefox the smoke test installs InstaHost as a temporary add-on, which Firefo
 Account detection and per-account settings: **direct support**, verified on synthetic pages only.
 
 - **How the account is found.**
-  - InstaHost reads the username from the profile link in Instagram's navigation bar: the desktop sidebar, or the bottom bar of a narrow window. It never reads cookies, tokens or network responses.
+  - TheGram reads the username from the profile link in Instagram's navigation bar: the desktop sidebar, or the bottom bar of a narrow window. It never reads cookies, tokens or network responses.
   - The bar is recognized by its Explore (`/explore/`) and Reels (`/reels/`) links, which are not localized, so detection works in every interface language.
-  - If the bar links to more than one profile, or what looks like a bar contains page content, InstaHost treats the account as unknown rather than guessing.
+  - If the bar links to more than one profile, or what looks like a bar contains page content, TheGram treats the account as unknown rather than guessing.
 - **Pages without a navigation bar.**
   - The login page and the full-screen story viewer opened directly from a link have no bar.
-  - InstaHost waits 5 seconds, then uses the settings of the most recently seen account.
+  - TheGram waits 5 seconds, then uses the settings of the most recently seen account.
   - In that state features are told no account is confirmed and must not store per-account data.
   - Once the bar appears, features restart for the confirmed account.
 - **Detection is sticky within a page.** Once a page has shown an account, losing the bar (for example when opening a story) keeps that account. Only a different username changes it.
 - **Usernames are the key.**
-  - Renaming your Instagram account makes InstaHost see a new account with its own default profile.
+  - Renaming your Instagram account makes TheGram see a new account with its own default profile.
   - To keep your settings, link the new username to the old profile in the dashboard (**Profiles and accounts**), then **Forget** the old username.
 - **What isolation means.**
-  - Isolation separates InstaHost's settings and stored data between accounts in this browser profile. It does not change what other people can see on Instagram.
+  - Isolation separates TheGram's settings and stored data between accounts in this browser profile. It does not change what other people can see on Instagram.
   - Usernames are stored locally in `storage.local`, so the popup and dashboard can show them. They are never logged in diagnostics.
-- **Popup on a tab opened before installation.** The popup asks the Instagram tab's content script which account it shows. A tab opened before InstaHost was installed or updated has no content script, so the popup shows the most recently seen account until the tab is reloaded.
+- **Popup on a tab opened before installation.** The popup asks the Instagram tab's content script which account it shows. A tab opened before TheGram was installed or updated has no content script, so the popup shows the most recently seen account until the tab is reloaded.
 - **Live verification is pending** in both browsers. The navigation-bar fixture (`navBar()` in `tests/fixtures/instagram.ts`) has not been compared with live markup.
 
 ### Ghost mode
@@ -59,12 +59,12 @@ Account detection and per-account settings: **direct support**, verified on synt
 Ghost mode: **browser equivalent** for story views and typing, **partial support** for read receipts. **Unverified on live Instagram**, including whether other accounts see any difference.
 
 - **How it works on the web.**
-  - RyukGram hooks the iOS app. InstaHost cannot, so it stops the signals Instagram's web page sends, using a script in the page's own world. That script wraps `fetch`, `XMLHttpRequest`, `sendBeacon` and `WebSocket.send`.
+  - RyukGram hooks the iOS app. TheGram cannot, so it stops the signals Instagram's web page sends, using a script in the page's own world. That script wraps `fetch`, `XMLHttpRequest`, `sendBeacon` and `WebSocket.send`.
   - Only the requests and frames named in `src/instagram/signals.ts` are affected. Those names come from open-source projects (see FEATURES.md) and Instagram can rename them at any time. A renamed signal is simply sent again. Ghost mode cannot detect that on its own, which is why the popup shows what was actually held back.
 - **Read receipts are only partly covered.** One source reports that Instagram Web also confirms reads from a SharedWorker, a background script shared by Instagram tabs. Page scripts cannot reach it, and Manifest V3 offers no cross-browser way to filter its requests by name. Blocking the page's own read request may also leave chats looking unread in your own inbox.
 - **Typing.** Typing frames are recognized by their field names. A frame carrying message text is never dropped, so a message that mentions those words is still sent.
-- **Tabs opened before installing or updating InstaHost.** The page script is added only when a page loads. Such tabs keep sending every signal until reloaded, and the popup says so on them.
-- **While the page loads.** Recognized signals wait until InstaHost knows the account's settings, normally a fraction of a second. On a page without Instagram's navigation bar, such as a story opened from a link, they can wait up to the 5-second account fallback. If no settings arrive within 15 seconds, they are sent, so a broken InstaHost cannot break Instagram.
+- **Tabs opened before installing or updating TheGram.** The page script is added only when a page loads. Such tabs keep sending every signal until reloaded, and the popup says so on them.
+- **While the page loads.** Recognized signals wait until TheGram knows the account's settings, normally a fraction of a second. On a page without Instagram's navigation bar, such as a story opened from a link, they can wait up to the 5-second account fallback. If no settings arrive within 15 seconds, they are sent, so a broken TheGram cannot break Instagram.
 - **What it does not hide.** Your active status, live viewing, likes, replies and reactions are separate signals, not covered yet. Instagram may also infer activity in other ways, for example from media requests or its own server-side records. Ghost mode changes what this browser sends; it is not a guarantee of what others can see.
 - **Mark as seen and Mark as read (2026-12-09).** The page script keeps the last 20 signals it held back, for 30 minutes, and sends one again only when you press "Mark as seen" (Story tools menu) or "Mark as read" (in a chat), or reply with "Mark a chat read when I reply" on. It picks the newest held signal that contains the story's media id or the chat's thread id. Whether Instagram's requests carry those ids is not yet verified; when nothing matches, the button says nothing was held back. Instagram may report a story view only as you move on, so "Mark as seen" can find nothing until then. Signals older than 30 minutes, or from a page that was reloaded, are gone.
 - **Exceptions (2026-12-09).** "Let chosen people see me" lets story views through on the stories of accounts on one list, and read receipts in one-to-one chats with accounts on another. Ghost mode follows the page: a signal Instagram sends late, after you moved on, follows the page you are on then. Group chats and per-story choices are not offered. The other person in a chat is read from the first profile link in the conversation, which is modeled.
@@ -88,7 +88,7 @@ Fewer distractions (`filter.distractions`): **partial support**, verified on syn
 
 - **Only what this browser shows.** Hiding counts does not hide your own counts from anyone else, and Instagram still records views and plays. This is not a privacy setting.
 - **English labels for counts and stories.** Counts are found next to the Like, Comment, Share and Repost icons by their English accessible labels. Story items are found by `/stories/` links or the label "Story by …". With another interface language the counts beside icons and a label-only tray stay visible. Add the translated labels to `DISTRACTIONS` in `src/instagram/selectors.ts` to extend it.
-- **Comment counts stay** in "View all N comments" links. Hiding the link would remove the way to open the comments, and InstaHost does not rewrite Instagram's text.
+- **Comment counts stay** in "View all N comments" links. Hiding the link would remove the way to open the comments, and TheGram does not rewrite Instagram's text.
 - **Autoplay covers feed videos only.** Reels and stories are made to play on their own and are left alone. A video that starts within 1.5 s of a click or key press inside its post counts as started by you. Videos it paused stay paused when the feature is turned off.
 - **The stories tray needs at least two stories** to be recognized, so a tray with a single story stays visible.
 - **Explore** is replaced only at `/explore/`. "Show Explore this time" lasts until you navigate away. Search and hashtag pages are not affected.
@@ -101,16 +101,16 @@ Video speed (`reels.playback-speed`): **browser equivalent**.
 - One button steps through the speeds, instead of RyukGram's hold-to-open playback menu. Seek, next/previous and picture-in-picture are separate rows.
 - The speed applies to every video on the page at once.
 - The button lines up beside Instagram's mute toggle, found by its English labels ("Toggle audio", "Audio is muted", "Audio is playing"). Without that toggle it sits 48px from the bottom-right corner, where the toggle normally is. At 1× it shows only on hover or keyboard focus. A video whose wrapper is not positioned within two levels gets no button but still plays at the chosen speed.
-- Instagram may reset the speed when it swaps a video's source. InstaHost applies it again when the video loads or starts.
+- Instagram may reset the speed when it swaps a video's source. TheGram applies it again when the video loads or starts.
 
 ### Video controls
 
 Video controls (`reels.video-controls`): **browser equivalent**.
 
-- **Seek bar.** Instagram Web shows no timeline on reels and stories; InstaHost adds a native range input along the bottom edge of each player. Photo stories have no media timeline, so they get none, and neither does a video whose wrapper is not positioned within two levels. Story navigation by arrow keys is suspended only while the seek bar has focus.
+- **Seek bar.** Instagram Web shows no timeline on reels and stories; TheGram adds a native range input along the bottom edge of each player. Photo stories have no media timeline, so they get none, and neither does a video whose wrapper is not positioned within two levels. Story navigation by arrow keys is suspended only while the seek bar has focus.
 - **Picture in picture.** Shown only where the page may request it (`document.pictureInPictureEnabled`). The smoke test found it supported in Chrome 156 and Firefox 161. Older Firefox versions do not let pages open picture in picture; there the button is hidden and Firefox's own picture-in-picture toggle does the same job. If Instagram disables picture in picture on a player, the button re-enables it for that video because the user asked.
-- **Song on a reel (`reels.music-info`): partial.** InstaHost shows the song or original sound that Instagram names for the reel and copies it; it cannot identify music that has no credit. Identifying a song from its audio needs a fingerprint database or a remote recognition service, and CLAUDE.md excludes both a backend and sending content to third parties; capturing the tab's audio would also need an extra permission. The label comes from Instagram's media answer, whose field names are modeled and not yet checked on the live site; a reel with no credit, or an answer in another shape, shows nothing.
-- **Start every video muted.** Each new source is muted once when it loads or starts. Instagram's own mute icon may still show "Audio is playing" for a moment, because InstaHost mutes the element and not Instagram's internal state. Unmuting with Instagram's button keeps sound for the current video. RyukGram's hold gestures, next/previous buttons and the expanded player are not reproduced.
+- **Song on a reel (`reels.music-info`): partial.** TheGram shows the song or original sound that Instagram names for the reel and copies it; it cannot identify music that has no credit. Identifying a song from its audio needs a fingerprint database or a remote recognition service, and CLAUDE.md excludes both a backend and sending content to third parties; capturing the tab's audio would also need an extra permission. The label comes from Instagram's media answer, whose field names are modeled and not yet checked on the live site; a reel with no credit, or an answer in another shape, shows nothing.
+- **Start every video muted.** Each new source is muted once when it loads or starts. Instagram's own mute icon may still show "Audio is playing" for a moment, because TheGram mutes the element and not Instagram's internal state. Unmuting with Instagram's button keeps sound for the current video. RyukGram's hold gestures, next/previous buttons and the expanded player are not reproduced.
 
 ### Downloads
 
@@ -118,12 +118,12 @@ Downloads (`dl.posts`): **browser equivalent**.
 
 - **What is covered.** Photos, videos and every item of a carousel, from feed posts, post pages and the Reels viewer, in the largest version Instagram offers to this account. Stories and profile pictures are covered by Story tools and Profile tools. Audio extraction is an opt-in reel button. It works only when Instagram serves the reel as separate video and audio tracks (a DASH manifest), and saves that track as `.m4a` without converting it to MP3. Voice messages get a button only when Instagram plays them from a regular file; whether it does is unverified, and `blob:` voice notes cannot be saved. A quality picker is not done yet.
 - **How files are found.** One request to Instagram's media-info endpoint per click, with the browser's session (ARCHITECTURE.md, "Downloads"). If Instagram changes or removes that endpoint, downloads fail with "Couldn't read this post's files" and nothing else is affected. After a "slow down" answer every download pauses for at least 30 seconds.
-- **Permitted content.** Only media the signed-in account can already open is returned by Instagram. View-once and disappearing messages are never downloaded (see below). An owner's choice to disallow downloads of their reels is not yet detected; InstaHost does not know which field carries it on the web.
-- **Post pages (2026-12-11).** A post opened on its own page or in the post dialog has no `<article>` in Instagram's markup; InstaHost recognizes it from its own Like–Comment–Share row instead, and only for Downloads and Copy clean link (filters leave a post you opened alone).
+- **Permitted content.** Only media the signed-in account can already open is returned by Instagram. View-once and disappearing messages are never downloaded (see below). An owner's choice to disallow downloads of their reels is not yet detected; TheGram does not know which field carries it on the web.
+- **Post pages (2026-12-11).** A post opened on its own page or in the post dialog has no `<article>` in Instagram's markup; TheGram recognizes it from its own Like–Comment–Share row instead, and only for Downloads and Copy clean link (filters leave a post you opened alone).
 - **File type (2026-12-11).** Instagram stores many photos as HEIC but sends JPEG (`stp=dst-jpg…` in the address); files are named for what is actually sent.
 - **Progress** counts finished files ("2 of 5"). A single large video shows a spinner, not a percentage.
-- **Firefox and Chrome** both save to the default download folder, in an `InstaHost` subfolder unless that option is off. If the browser is set to ask where to save each file, it asks for each one.
-- **HD (2026-12-09).** InstaHost saves the largest photo and video version Instagram lists for this account. Instagram sometimes serves a higher-quality video only as separate DASH video and audio tracks. Combining them would mean re-encoding or muxing in the browser, which InstaHost does not do, so those tracks are not offered as a video download (the audio track alone is, through the audio button).
+- **Firefox and Chrome** both save to the default download folder, in an `TheGram` subfolder unless that option is off. If the browser is set to ask where to save each file, it asks for each one.
+- **HD (2026-12-09).** TheGram saves the largest photo and video version Instagram lists for this account. Instagram sometimes serves a higher-quality video only as separate DASH video and audio tracks. Combining them would mean re-encoding or muxing in the browser, which TheGram does not do, so those tracks are not offered as a video download (the audio track alone is, through the audio button).
 - **Audio to the Gallery (2026-12-09).** The reel audio button now opens the same menu as the download button; Save to Gallery files the sound in the author's collection.
 - **Private accounts' long links** carry the media id in their first 11 characters; that reading is unverified for codes longer than 11.
 
@@ -156,7 +156,7 @@ Reels auto-scroll (`reels.auto-scroll`): **browser equivalent**. It relies on In
 
 Reel limits (`reels.limits`): **browser equivalent**.
 
-- It is a self-control aid, not enforcement. Turning the feature off, pausing InstaHost or using another browser lifts it. Upstream's strict countdown before turning limits off is not reproduced.
+- It is a self-control aid, not enforcement. Turning the feature off, pausing TheGram or using another browser lifts it. Upstream's strict countdown before turning limits off is not reproduced.
 - Only Instagram's Reels pages count. Reels watched inside the feed, a post dialog or a chat are not counted or covered.
 - Counting reels relies on Instagram putting each reel's code in the address as you scroll. If it does not, only time limits work.
 - Usage is per browser. Time on the phone app or another computer is not included.
@@ -167,7 +167,7 @@ Reel limits (`reels.limits`): **browser equivalent**.
 Story tools (`stories.tools`): **browser equivalent**.
 
 - Stories are identified by their address. If Instagram opens a story without the media id in the address, only highlights' page fallback is available, and copying the link is disabled.
-- Highlights: Instagram's address names the highlight, not the item. InstaHost saves what the viewer shows: the largest photo, or a video only when it is a direct file. A video streamed in pieces (`blob:`) cannot be saved from a highlight yet.
+- Highlights: Instagram's address names the highlight, not the item. TheGram saves what the viewer shows: the largest photo, or a video only when it is a direct file. A video streamed in pieces (`blob:`) cannot be saved from a highlight yet.
 - Viewing a story to download it is a normal view. Whether the owner sees you in the viewer list depends on Ghost mode, not on Story tools.
 - The button sits in the window's bottom-right corner rather than among the viewer's controls, because the viewer's markup is unverified.
 - "Don't move on by itself" assumes the viewer advances when a video story reaches its end. Photo stories are timed by Instagram and cannot be held; Instagram's own pause button (or holding the mouse down) still works for them.
@@ -195,15 +195,15 @@ Message templates (`dm.templates`): **browser equivalent**. Inserting relies on 
 
 App lock (`privacy.app-lock`): **browser equivalent**.
 
-- **What it protects:** what Instagram shows in this browser, from people using your computer. Instagram tabs, InstaHost's popup, dashboard and Gallery stay covered until the passcode is entered in InstaHost.
+- **What it protects:** what Instagram shows in this browser, from people using your computer. Instagram tabs, TheGram's popup, dashboard and Gallery stay covered until the passcode is entered in TheGram.
 - **What it does not protect:**
   - Your Instagram account: your login still works in other browsers, apps and devices.
-  - This browser against someone who can open its developer tools, disable or remove InstaHost, or read the profile folder. The lock is a cover, not encryption; only the Gallery's protected collections are encrypted.
+  - This browser against someone who can open its developer tools, disable or remove TheGram, or read the profile folder. The lock is a cover, not encryption; only the Gallery's protected collections are encrypted.
   - The tab's title and icon, which still show what Instagram sets.
   - Instagram's own notifications, if you allowed them in the browser.
-- **Forgotten passcode:** there is no recovery. Remove InstaHost's data, or reinstall it, to clear the lock; that also clears InstaHost's settings.
-- **Where the passcode is typed:** keys typed into instagram.com can be read by the page's scripts, so the form on the Instagram lock screen is not part of Instagram's page. It is InstaHost's own page (`unlock.html`) in a frame inside a closed shadow root; Instagram's scripts cannot read a cross-origin frame. The popup, dashboard and Gallery unlock too.
-- **Side effect of that frame:** `unlock.html` is web-accessible on www.instagram.com, so a script there could detect that InstaHost is installed by trying to load it. It learns nothing else: the page holds only the form.
+- **Forgotten passcode:** there is no recovery. Remove TheGram's data, or reinstall it, to clear the lock; that also clears TheGram's settings.
+- **Where the passcode is typed:** keys typed into instagram.com can be read by the page's scripts, so the form on the Instagram lock screen is not part of Instagram's page. It is TheGram's own page (`unlock.html`) in a frame inside a closed shadow root; Instagram's scripts cannot read a cross-origin frame. The popup, dashboard and Gallery unlock too.
+- **Side effect of that frame:** `unlock.html` is web-accessible on www.instagram.com, so a script there could detect that TheGram is installed by trying to load it. It learns nothing else: the page holds only the form.
 - **Auto-lock** counts time since unlocking, not inactivity. The browser's `idle` API would need an extra permission.
 
 ### Gallery
@@ -217,7 +217,7 @@ Gallery (`gallery.local`): **browser equivalent**.
   - It cannot stop someone with access to your unlocked computer from capturing the screen.
   - A forgotten passcode cannot be recovered, by design.
   - Unprotected collections are stored as plain files in the browser's storage.
-- **Where it lives:** the browser profile's IndexedDB for the extension. Clearing the extension's data, uninstalling InstaHost, or a profile reset deletes the gallery. Export what matters.
+- **Where it lives:** the browser profile's IndexedDB for the extension. Clearing the extension's data, uninstalling TheGram, or a profile reset deletes the gallery. Export what matters.
 - **Storage quota:** browsers limit how much an extension may store, roughly a share of free disk space. A full disk makes adding fail with a message.
 - **Saving from Instagram:** the download menu on posts and Reels adds available photos and videos to the detected account’s Gallery. This needs access to Instagram’s media CDN hosts. A signed-in CDN check on Instagram is pending.
 - **Firefox private windows** may refuse IndexedDB for extensions, depending on the Firefox version and settings. The gallery then cannot open there.
@@ -234,8 +234,8 @@ Full-size photos (`media.viewer-zoom`): **browser equivalent**.
 
 Private profile notes (`profile.notes`): **browser equivalent**.
 
-- **Written in InstaHost, not on Instagram:** the editor is in the dashboard, so Instagram's page never receives the keys.
-- **Shown out of the page's reach:** the note is in a closed shadow root that Instagram's scripts cannot read through the DOM. Anyone looking at the screen still sees it, and it is stored unencrypted in the browser's extension storage, like the rest of InstaHost's history.
+- **Written in TheGram, not on Instagram:** the editor is in the dashboard, so Instagram's page never receives the keys.
+- **Shown out of the page's reach:** the note is in a closed shadow root that Instagram's scripts cannot read through the DOM. Anyone looking at the screen still sees it, and it is stored unencrypted in the browser's extension storage, like the rest of TheGram's history.
 
 ### Watchlist
 
@@ -259,7 +259,7 @@ Start page (`nav.launch-tab`): **browser equivalent** of the app's launch tab.
 
 - **Only fresh visits.** It acts only when Instagram is opened at its plain address in a new navigation. Bookmarks to other Instagram pages, reloads, back and forward, and Instagram's own Home button are left alone, so Home stays reachable.
 - **Feed addresses.** The Following and Favorites feeds use Instagram Web's `?variant=following` and `?variant=favorites` addresses. They are modeled, not verified live. If Instagram drops them, Instagram decides what that address shows.
-- **A brief first view.** Instagram starts rendering Home before InstaHost's settings are read, so Home may show for a moment before the chosen page.
+- **A brief first view.** Instagram starts rendering Home before TheGram's settings are read, so Home may show for a moment before the chosen page.
 
 ### Exact dates
 
@@ -273,12 +273,12 @@ Exact dates (`ui.custom-date-format`): **browser equivalent**.
 
 Follower analysis (`analyzer.followers`): **browser equivalent**.
 
-- **Own account only.** InstaHost reads only the signed-in account's lists, the authorized data PRD asks for, and only on request. Other people's lists, background scans and watchlists are not offered.
-- **Reading, not acting.** RyukGram's batch unfollow and bulk removal would be automated actions on the account (Instagram's terms and CLAUDE.md's out-of-scope automation), so InstaHost links to profiles instead.
+- **Own account only.** TheGram reads only the signed-in account's lists, the authorized data PRD asks for, and only on request. Other people's lists, background scans and watchlists are not offered.
+- **Reading, not acting.** RyukGram's batch unfollow and bulk removal would be automated actions on the account (Instagram's terms and CLAUDE.md's out-of-scope automation), so TheGram links to profiles instead.
 - **Size and pace.** About 3 seconds per 50 accounts, so 2,000 followers take about 2 minutes. Lists over 10,000 are refused. Repeated "slow down" answers stop the scan with a message rather than retrying indefinitely.
 - **Accuracy.** Instagram may omit some accounts from these lists (for example restricted or deactivated ones), so counts can differ slightly from the profile header.
 - **Endpoints** are modeled and unverified live; if they change, the scan stops with "Instagram answered in an unexpected way".
-- **Growth** is measured only at your own scans, so the chart shows the counts on those days, not daily history. Instagram Web offers no follower history to read, and InstaHost does not scan in the background.
+- **Growth** is measured only at your own scans, so the chart shows the counts on those days, not daily history. Instagram Web offers no follower history to read, and TheGram does not scan in the background.
 
 ### Confirm actions
 
@@ -294,7 +294,7 @@ Chat tools (`dm.chat-tools`): **browser equivalent**, added 2026-12-09, not yet 
 
 - **Hidden chats are hidden in this browser only.** The chat stays in your account: Instagram's app, other browsers and anyone signed in to your account still see it, and new messages in it still notify you as usual. It is not a privacy guarantee. With App lock on, the dashboard and Instagram tabs are locked, but the inbox line that shows hidden chats is not separately protected.
 - **The Share list (seen live, 2026-12-10)** shows each person or group by display name only: no username, no link, and a generic picture label. A hidden chat is therefore left out of the Share list by its title (the same name), as well as by username where one is shown, so hidden groups are left out too, and anyone else with exactly the same display name is left out with them.
-- **Pinned people need one visit to their chat.** Pins are usernames and the Share list shows names, so InstaHost remembers the name shown at the top of a pinned person's one-to-one chat when you open it (kept in this browser, per Instagram account, and only for people you pinned; unpinning forgets it). Until then, a pin takes effect only if the person's name is written exactly as their username. Someone else with the same display name is moved up too. The list is a flex container, so reordering works once a row matches.
+- **Pinned people need one visit to their chat.** Pins are usernames and the Share list shows names, so TheGram remembers the name shown at the top of a pinned person's one-to-one chat when you open it (kept in this browser, per Instagram account, and only for people you pinned; unpinning forgets it). Until then, a pin takes effect only if the person's name is written exactly as their username. Someone else with the same display name is moved up too. The list is a flex container, so reordering works once a row matches.
 - **Rows matched by title (seen live, 2026-12-09).** Instagram's inbox rows carry no link to their chat, so a hidden chat is matched by its title, the name shown at the top of the chat and in its row. Two chats with the same title are hidden together, and a chat whose title changes (a renamed group) comes back. "Show chats I opened as read" uses the title only while the row shows what it showed when you opened the chat; a new message brings the unread look back, and the mark is not kept after a reload.
 - **Fold reels** and **the Notes row** are recognized by reel links and by the English "Your note" label.
 
@@ -309,7 +309,7 @@ Find in lists (`profile.list-filter`): **partial support**, added 2026-12-09.
 
 Follow requests log (`profile.follow-requests`): **browser equivalent**, added 2026-12-09.
 
-- Only requests sent from this browser while the feature is on are logged. Instagram never says whether a request was declined, withdrawn by you elsewhere, or expired, so InstaHost says "no longer pending". It learns this when you open the profile again.
+- Only requests sent from this browser while the feature is on are logged. Instagram never says whether a request was declined, withdrawn by you elsewhere, or expired, so TheGram says "no longer pending". It learns this when you open the profile again.
 - The "Requested", "Following" and "Follow" labels are English; other interface languages are not covered yet.
 
 ### Notification history
@@ -333,18 +333,18 @@ Keyboard shortcuts (`adv.keyboard-shortcuts`): **direct support**, added 2026-12
 
 ### Languages
 
-`adv.localization`: **partial support**. InstaHost's own pages are in English only. Features that find Instagram's elements by address or path work in every Instagram language. Features that match Instagram's English labels (Sponsored, Suggested for you, Follow, Requested, Notifications and others, all in `src/instagram/selectors.ts`) need Instagram set to English for now. Adding a language means adding its labels there.
+`adv.localization`: **partial support**. TheGram's own pages are in English only. Features that find Instagram's elements by address or path work in every Instagram language. Features that match Instagram's English labels (Sponsored, Suggested for you, Follow, Requested, Notifications and others, all in `src/instagram/selectors.ts`) need Instagram set to English for now. Adding a language means adding its labels there.
 
 ### Disappearing and view-once media
 
-**Incompatible with security and privacy.** InstaHost will not offer anything that defeats view-once or disappearing media, including:
+**Incompatible with security and privacy.** TheGram will not offer anything that defeats view-once or disappearing media, including:
 
 - opening view-once media without it counting as viewed;
 - replaying it after it is consumed;
 - saving or screenshotting it without the sender's notice;
 - catching it while Instagram is closed.
 
-CLAUDE.md requires InstaHost to "Respect account authorization and content access restrictions and disappearing media expectations" and to "Limit archives and downloads to accessible content the user is permitted to retain". The sender chose that their media should vanish. RyukGram (`dm.view-once-limits` and related rows) and Inssist's "Peek at photos and videos sent in DMs anonymously" are noted in FEATURES.md for completeness only.
+CLAUDE.md requires TheGram to "Respect account authorization and content access restrictions and disappearing media expectations" and to "Limit archives and downloads to accessible content the user is permitted to retain". The sender chose that their media should vanish. RyukGram (`dm.view-once-limits` and related rows) and Inssist's "Peek at photos and videos sent in DMs anonymously" are noted in FEATURES.md for completeness only.
 
 Asked again on 2026-12-08 ("don't mark seen for one-time or two-time view pictures and videos, and view them anonymously in the browser"), this stays declined for the same reason: it is the first bullet above. Changing it means changing CLAUDE.md first, which is the owner's call.
 
@@ -356,7 +356,7 @@ The same reasoning covers these rows, classified 2026-12-08:
 - **Replay limits:** unlimited replays of direct stories (`dm.unlimited-replays`).
 - **Instants:** auto-saving or screenshotting Instants (`instants.auto-save`, `instants.allow-screenshots`). Instants are also app-only.
 
-### Other restrictions InstaHost will not work around
+### Other restrictions TheGram will not work around
 
 **Incompatible with security and privacy** (CLAUDE.md: "Respect account authorization and content access restrictions"):
 
@@ -371,7 +371,7 @@ The same reasoning covers these rows, classified 2026-12-08:
 ### Not offered
 
 - `profile.local-spoofs` (fake follower counts, usernames, bios and growth shown only to you): a convincing local fake works as a tool for misleading screenshots, and a fake clearly labelled as such has no use. Declined 2026-12-09.
-- `ui.context-actions`: per-context default tap actions are app behavior; InstaHost's buttons each have their own switch instead.
+- `ui.context-actions`: per-context default tap actions are app behavior; TheGram's buttons each have their own switch instead.
 
 ### Unavailable on the web (added 2026-12-09)
 
@@ -387,11 +387,11 @@ The same reasoning covers these rows, classified 2026-12-08:
 - **iOS integration:** the Safari open-in-app extension, the share sheet and photo library, Live Text, Shortcuts, app icons, liquid glass, haptics, the native color picker, app-switcher shroud, notification mirroring and sounds, push delivery checks, device and vendor ID masking, location spoofing.
 - **App internals:** MobileConfig, the app's file sandbox, its media cache, TestFlight popups, Instants, Meta glasses tools.
 - **Capture detection:** pages cannot detect screenshots or recording, so hiding the interface during capture is impossible. For the same reason Instagram Web has no screenshot detection to turn off.
-- **Saved-file encryption:** downloads are written by the browser into the downloads folder, so InstaHost keeps no copy of saved media to encrypt.
+- **Saved-file encryption:** downloads are written by the browser into the downloads folder, so TheGram keeps no copy of saved media to encrypt.
 
 ### Native on Instagram Web
 
-**Browser equivalent, InstaHost adds nothing:**
+**Browser equivalent, TheGram adds nothing:**
 
 - copying caption and comment text (selectable on the web);
 - the Home button (always in the sidebar), playing reels inside the feed, muting a chat (its details), activity status (Settings), and "Seen" under your last message;
@@ -404,20 +404,20 @@ The same reasoning covers these rows, classified 2026-12-08:
 OLED dark (RyukGram's theme picker): **partial support**.
 
 - **Requires Instagram's own dark mode.**
-  - InstaHost darkens Instagram's dark appearance further. It changes nothing while Instagram is light.
+  - TheGram darkens Instagram's dark appearance further. It changes nothing while Instagram is light.
   - Turn on dark mode in Instagram with More → Switch appearance.
   - RyukGram's Light and Dark choices correspond to that Instagram setting.
 - **No force option.**
-  - RyukGram can force a theme regardless of Instagram's setting. InstaHost cannot yet: forcing would mean imitating Instagram's own dark-mode switch, which has not been examined on live Instagram. This is tracked as `theme.force`.
+  - RyukGram can force a theme regardless of Instagram's setting. TheGram cannot yet: forcing would mean imitating Instagram's own dark-mode switch, which has not been examined on live Instagram. This is tracked as `theme.force`.
 - **No keyboard theme.** The on-screen keyboard belongs to the device, not to the web page (`theme.keyboard`).
 - **No separate chat switch.** Messages turn black only where they use the same color variables as the rest of Instagram. This is unverified live (`theme.oled-chat`).
 - **Color variables are unverified.**
   - The variable names in `THEME_VARIABLES` (`src/instagram/selectors.ts`) come from a model of Instagram Web's stylesheet, not from live Instagram.
-  - InstaHost changes only variables the page defines and whose value is already dark and opaque. A wrong guess therefore leaves a surface unchanged rather than breaking it.
-  - If none match on a dark page, only the page background turns black, and the console shows one InstaHost warning.
+  - TheGram changes only variables the page defines and whose value is already dark and opaque. A wrong guess therefore leaves a surface unchanged rather than breaking it.
+  - If none match on a dark page, only the page background turns black, and the console shows one TheGram warning.
 - **Media is unaffected.** Photos, videos and profile pictures are never recolored.
 - **On by default, Full OLED.** OLED dark and black menus and dialogs are on from installation (user direction, 2026-12-07). Both can still be turned off in the dashboard.
-- **InstaHost’s appearance** follows the surface. Settings uses a neobrutalist palette with a warm paper background. The popup, Gallery, and in-page Ghost control use OLED styling.
+- **TheGram’s appearance** follows the surface. Settings uses a neobrutalist palette with a warm paper background. The popup, Gallery, and in-page Ghost control use OLED styling.
 
 ### Ghost button placement
 
@@ -429,7 +429,7 @@ Placement uses Instagram’s navigation markup and the accessible label or icon 
 
 Copy clean link for posts and reels: **browser equivalent**.
 
-- **Native share sheet is unchanged.** RyukGram rewrites the link copied by Instagram's own "Copy link". InstaHost adds a separate "Copy clean link" button and a popup quick action.
+- **Native share sheet is unchanged.** RyukGram rewrites the link copied by Instagram's own "Copy link". TheGram adds a separate "Copy clean link" button and a popup quick action.
   - Instagram's native "Copy link" still includes tracking parameters.
   - Whether it can be rewritten is tracked as `links.strip-tracking-native`.
   - The dashboard shows this limitation beside the feature.

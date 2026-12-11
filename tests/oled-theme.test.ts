@@ -97,7 +97,7 @@ describe('OLED dark on a page', () => {
     values: resolveValues({ [GHOST_BUTTON.enabled]: false, ...overrides }, ALL_SETTINGS),
   });
   const variable = (name: string) => getComputedStyle(root).getPropertyValue(name).trim();
-  const themeStyle = () => document.head.querySelector<HTMLStyleElement>(`style[data-instahost="${OLED_THEME.id}"]`);
+  const themeStyle = () => document.head.querySelector<HTMLStyleElement>(`style[data-thegram="${OLED_THEME.id}"]`);
   const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
   beforeEach(() => {
@@ -194,7 +194,7 @@ describe('OLED dark on a page', () => {
     host.apply(state());
     host.apply(state({}, true));
     expect(root.hasAttribute(OLED_ATTR)).toBe(false);
-    expect(document.querySelectorAll('[data-instahost]')).toHaveLength(0);
+    expect(document.querySelectorAll('[data-thegram]')).toHaveLength(0);
     expect(host.dom.observing).toBe(false);
   });
 
@@ -213,6 +213,6 @@ describe('OLED dark on a page', () => {
   it('runs alongside Copy clean link without affecting it', () => {
     host.apply(state());
     expect(host.status('copyCleanLink')).toBe('running');
-    expect(document.querySelectorAll('[data-instahost-control="copy-clean-link"]')).toHaveLength(1);
+    expect(document.querySelectorAll('[data-thegram-control="copy-clean-link"]')).toHaveLength(1);
   });
 });

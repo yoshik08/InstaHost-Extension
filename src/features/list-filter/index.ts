@@ -13,7 +13,7 @@ import type { FeatureContext, FeatureModule } from '../../core/feature';
 import { ACCOUNT_LIST as SELECT, RESERVED_ROOT_PATHS } from '../../instagram/selectors';
 import { LIST_FILTER } from '../catalog';
 
-export const ROW_HIDDEN_ATTR = 'data-instahost-filtered';
+export const ROW_HIDDEN_ATTR = 'data-thegram-filtered';
 export const FILTER_NAME = 'list-filter';
 
 const USERNAME = /^[a-z0-9._]{1,30}$/;
@@ -33,7 +33,7 @@ export function fold(text: string): string {
 
 /** The account rows of a list in `dialog`, and the element holding them; null when it is not a list of accounts. */
 export function accountRows(dialog: Element): { container: Element; rows: Element[] } | null {
-  const links = Array.from(dialog.querySelectorAll(SELECT.profileLink)).filter((link) => !link.closest('[data-instahost]'));
+  const links = Array.from(dialog.querySelectorAll(SELECT.profileLink)).filter((link) => !link.closest('[data-thegram]'));
   const byUser = new Map<string, Element>();
   for (const link of links) {
     const user = profileOf(link);
@@ -62,19 +62,19 @@ export function accountRows(dialog: Element): { container: Element; rows: Elemen
 
 const STYLES = `
 [${ROW_HIDDEN_ATTR}] { display: none !important; }
-[data-instahost-control="${FILTER_NAME}"] {
+[data-thegram-control="${FILTER_NAME}"] {
   box-sizing: border-box; display: grid; gap: 6px; padding: 8px 16px 12px;
   font: 400 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: inherit;
 }
 /* Drawn like Instagram's own search field: filled, no border, 8px corners. */
-[data-instahost-control="${FILTER_NAME}"] input {
+[data-thegram-control="${FILTER_NAME}"] input {
   box-sizing: border-box; width: 100%; height: 36px; padding: 0 14px; border: 0; border-radius: 8px;
   background: color-mix(in srgb, currentColor 12%, transparent); color: inherit; font: inherit; outline: none;
 }
-[data-instahost-control="${FILTER_NAME}"] input::placeholder { color: color-mix(in srgb, currentColor 55%, transparent); }
-[data-instahost-control="${FILTER_NAME}"] input:focus-visible { box-shadow: 0 0 0 2px #4cb5f9; }
-[data-instahost-control="${FILTER_NAME}"] output { color: color-mix(in srgb, currentColor 62%, transparent); font-size: 12px; }
-[data-instahost-control="${FILTER_NAME}"] output:empty { display: none; }
+[data-thegram-control="${FILTER_NAME}"] input::placeholder { color: color-mix(in srgb, currentColor 55%, transparent); }
+[data-thegram-control="${FILTER_NAME}"] input:focus-visible { box-shadow: 0 0 0 2px #4cb5f9; }
+[data-thegram-control="${FILTER_NAME}"] output { color: color-mix(in srgb, currentColor 62%, transparent); font-size: 12px; }
+[data-thegram-control="${FILTER_NAME}"] output:empty { display: none; }
 `;
 
 function startListFilter(ctx: FeatureContext): void {
@@ -92,7 +92,7 @@ function startListFilter(ctx: FeatureContext): void {
     const entry = boxes.get(container);
     if (!entry) return;
     const query = fold(entry.input.value);
-    const rows = Array.from(container.children).filter((row) => row !== entry.box && !row.matches('[data-instahost]'));
+    const rows = Array.from(container.children).filter((row) => row !== entry.box && !row.matches('[data-thegram]'));
     let shown = 0;
     for (const row of rows) {
       const match = !query || fold(row.textContent ?? '').includes(query);
@@ -103,7 +103,7 @@ function startListFilter(ctx: FeatureContext): void {
   };
 
   const attach = (dialog: Element) => {
-    if (dialog.closest('[data-instahost]')) return;
+    if (dialog.closest('[data-thegram]')) return;
     const found = accountRows(dialog);
     if (!found) return;
     const { container } = found;
@@ -112,12 +112,12 @@ function startListFilter(ctx: FeatureContext): void {
       return;
     }
     const box = doc.createElement('div');
-    box.setAttribute('data-instahost', '');
-    box.setAttribute('data-instahost-control', FILTER_NAME);
+    box.setAttribute('data-thegram', '');
+    box.setAttribute('data-thegram-control', FILTER_NAME);
     const input = doc.createElement('input');
     input.type = 'search';
     input.placeholder = 'Find in this list';
-    input.setAttribute('aria-label', 'Find in this list (InstaHost)');
+    input.setAttribute('aria-label', 'Find in this list (TheGram)');
     input.autocomplete = 'off';
     input.spellcheck = false;
     const status = doc.createElement('output');

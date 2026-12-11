@@ -4,14 +4,14 @@
  * nothing in it can be seen, clicked or focused) and its media is paused; a
  * cover in a closed shadow root holds the passcode form. The form is not part
  * of Instagram's page: keys typed into instagram.com can be read by the page's
- * own scripts, so the form is InstaHost's own page (unlock.html) in a frame,
+ * own scripts, so the form is TheGram's own page (unlock.html) in a frame,
  * which Instagram's scripts cannot read. Without a frame URL the cover only
  * says to unlock from the toolbar button.
  */
 export const LOCK_HOST = 'app-lock';
 /** How long the page stays hidden waiting for the lock state before it is shown anyway. */
 export const FAIL_OPEN_MS = 1500;
-export const LOCKED_ATTR = 'data-instahost-locked';
+export const LOCKED_ATTR = 'data-thegram-locked';
 
 const PAGE_STYLE = `html[${LOCKED_ATTR}] body { visibility: hidden !important; }`;
 
@@ -37,14 +37,14 @@ export interface PageLock {
 }
 
 export interface PageLockOptions {
-  /** InstaHost's unlock page (unlock.html), framed on the cover so the passcode is typed there. */
+  /** TheGram's unlock page (unlock.html), framed on the cover so the passcode is typed there. */
   unlockUrl?: string;
 }
 
 export function createPageLock(doc: Document, options: PageLockOptions = {}): PageLock {
   const root = doc.documentElement;
   const style = doc.createElement('style');
-  style.setAttribute('data-instahost', 'app-lock-style');
+  style.setAttribute('data-thegram', 'app-lock-style');
   style.textContent = PAGE_STYLE;
   let host: HTMLElement | null = null;
   let locked = false;
@@ -56,7 +56,7 @@ export function createPageLock(doc: Document, options: PageLockOptions = {}): Pa
 
   const cover = () => {
     const element = doc.createElement('div');
-    element.setAttribute('data-instahost', LOCK_HOST);
+    element.setAttribute('data-thegram', LOCK_HOST);
     const shadow = element.attachShadow({ mode: 'closed' });
     const css = doc.createElement('style');
     css.textContent = COVER_STYLE;
@@ -94,11 +94,11 @@ export function createPageLock(doc: Document, options: PageLockOptions = {}): Pa
       });
       const hint = doc.createElement('p');
       hint.className = 'hint';
-      hint.textContent = 'The passcode box belongs to InstaHost, not Instagram: Instagram’s page cannot read what you type in it.';
+      hint.textContent = 'The passcode box belongs to TheGram, not Instagram: Instagram’s page cannot read what you type in it.';
       card.append(frame, hint);
     } else {
       const text = doc.createElement('p');
-      text.textContent = 'Click the InstaHost button in the toolbar and enter your passcode to unlock. For your safety, the passcode is never typed into this page.';
+      text.textContent = 'Click the TheGram button in the toolbar and enter your passcode to unlock. For your safety, the passcode is never typed into this page.';
       card.append(text);
     }
     shadow.append(css, card);

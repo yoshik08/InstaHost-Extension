@@ -1,7 +1,7 @@
 /**
  * Dashboard: "Troubleshooting" (adv.logs). Reads a content-free report from
  * the open Instagram tabs on request, to copy or save for an issue report.
- * Nothing is sent anywhere by InstaHost.
+ * Nothing is sent anywhere by TheGram.
  */
 import { browser } from 'wxt/browser';
 import { browserName, formatReport } from '../../core/diagnostics-report';
@@ -59,7 +59,7 @@ export function createDiagnosticsSection(): HTMLElement {
   });
   save.addEventListener('click', () => {
     const url = URL.createObjectURL(new Blob([report.textContent ?? ''], { type: 'text/plain' }));
-    const link = h('a', { attrs: { href: url, download: `instahost-report-${new Date().toISOString().slice(0, 10)}.txt` } });
+    const link = h('a', { attrs: { href: url, download: `thegram-report-${new Date().toISOString().slice(0, 10)}.txt` } });
     document.body.append(link);
     link.click();
     link.remove();
@@ -73,7 +73,7 @@ export function createDiagnosticsSection(): HTMLElement {
     h('h2', { text: 'Troubleshooting', attrs: { id: 'troubleshooting-title', tabindex: '-1' } }),
     h('p', {
       class: 'ih-muted',
-      text: 'If something does not work, create a report to attach to an issue. It lists InstaHost’s version, your browser, which features run or failed and why, and recent warnings from open Instagram tabs. It holds no account names, addresses, messages or page content, and InstaHost sends it nowhere: you decide where to paste it.',
+      text: 'If something does not work, create a report to attach to an issue. It lists TheGram’s version, your browser, which features run or failed and why, and recent warnings from open Instagram tabs. It holds no account names, addresses, messages or page content, and TheGram sends it nowhere: you decide where to paste it.',
     }),
     h('div', { class: 'ih-card ih-report-card' }, h('div', { class: 'ih-actions' }, read, copy, save), status, report),
   );

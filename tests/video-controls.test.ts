@@ -9,8 +9,8 @@ import { formatTime, PIP_NAME, reelDateText, SEEK_NAME } from '../src/features/v
 import { FEATURE_MODULES } from '../src/features/runtime';
 import { feedPage, reelItem, reelsPage, videoBlock } from './fixtures/instagram';
 
-const SEEK = `[data-instahost-control="${SEEK_NAME}"]`;
-const PIP = `[data-instahost-control="${PIP_NAME}"]`;
+const SEEK = `[data-thegram-control="${SEEK_NAME}"]`;
+const PIP = `[data-thegram-control="${PIP_NAME}"]`;
 let host: FeatureHost;
 let baselineScopes: number;
 const state = (overrides: Record<string, boolean> = {}, killSwitch = false): ExtensionState => ({
@@ -154,9 +154,9 @@ describe('Picture in picture', () => {
     const button = document.querySelector<HTMLButtonElement>(`[data-test="video-V1"] ${PIP}`)!;
     expect(button.getAttribute('aria-label')).toBe('Picture in picture');
     const strip = button.parentElement!;
-    expect(strip.hasAttribute('data-instahost-strip')).toBe(true);
-    expect(strip.querySelectorAll('[data-instahost-control="video-speed"]')).toHaveLength(1);
-    expect(Number(button.style.order)).toBeGreaterThan(Number(strip.querySelector<HTMLElement>('[data-instahost-control="video-speed"]')!.style.order));
+    expect(strip.hasAttribute('data-thegram-strip')).toBe(true);
+    expect(strip.querySelectorAll('[data-thegram-control="video-speed"]')).toHaveLength(1);
+    expect(Number(button.style.order)).toBeGreaterThan(Number(strip.querySelector<HTMLElement>('[data-thegram-control="video-speed"]')!.style.order));
 
     video('V1').disablePictureInPicture = true;
     const instagram = vi.fn();
@@ -187,9 +187,9 @@ describe('Picture in picture', () => {
     expect(document.querySelectorAll(PIP)).toHaveLength(2);
     host.apply(state({ [VIDEO_CONTROLS.pip]: false }));
     expect(document.querySelectorAll(PIP)).toHaveLength(0);
-    expect(document.querySelectorAll('[data-instahost-strip] [data-instahost-control="video-speed"]')).toHaveLength(2);
+    expect(document.querySelectorAll('[data-thegram-strip] [data-thegram-control="video-speed"]')).toHaveLength(2);
     host.apply(state({ [VIDEO_SPEED.enabled]: false, [VIDEO_CONTROLS.pip]: false }));
-    expect(document.querySelectorAll('[data-instahost-strip]')).toHaveLength(0);
+    expect(document.querySelectorAll('[data-thegram-strip]')).toHaveLength(0);
   });
 });
 
@@ -219,7 +219,7 @@ describe('cleanup', () => {
     host.apply(state());
     expect(document.querySelectorAll(SEEK).length).toBeGreaterThan(0);
     host.apply(state({ [VIDEO_CONTROLS.enabled]: false }));
-    expect(document.querySelectorAll(`${SEEK}, ${PIP}, [data-instahost-strip]`)).toHaveLength(0);
+    expect(document.querySelectorAll(`${SEEK}, ${PIP}, [data-thegram-strip]`)).toHaveLength(0);
     expect(getLiveScopeCount()).toBe(baselineScopes);
     host.apply(state());
     expect(document.querySelectorAll(SEEK)).toHaveLength(2);
@@ -262,14 +262,14 @@ describe('Reel dates', () => {
     host.apply(state({ [VIDEO_CONTROLS.reelDate]: true }));
     video('R1').dispatchEvent(new Event('play'));
     for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
-    const pill = document.querySelector('[data-instahost-control="reel-date"]')!;
+    const pill = document.querySelector('[data-thegram-control="reel-date"]')!;
     expect(pill.textContent).toMatch(/^Yesterday · /);
     video('R1').dispatchEvent(new Event('play'));
     for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(document.querySelectorAll('[data-instahost-control="reel-date"]')).toHaveLength(1);
+    expect(document.querySelectorAll('[data-thegram-control="reel-date"]')).toHaveLength(1);
     host.apply(state({ [VIDEO_CONTROLS.enabled]: false }));
-    expect(document.querySelector('[data-instahost-control="reel-date"]')).toBeNull();
+    expect(document.querySelector('[data-thegram-control="reel-date"]')).toBeNull();
   });
 });
 

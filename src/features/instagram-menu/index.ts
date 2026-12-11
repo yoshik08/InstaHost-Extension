@@ -1,8 +1,8 @@
 /**
- * InstaHost in Instagram's menu (FEATURES.md: nav.instagram-menu). When
- * Instagram's More menu opens, an "InstaHost settings" entry is added right
+ * TheGram in Instagram's menu (FEATURES.md: nav.instagram-menu). When
+ * Instagram's More menu opens, an "TheGram settings" entry is added right
  * after its Settings link, with the menu's own text color and font and
- * InstaHost's ghost icon. Choosing it asks the background to open
+ * TheGram's ghost icon. Choosing it asks the background to open
  * the dashboard; the content script cannot open extension pages itself.
  */
 import { browser } from 'wxt/browser';
@@ -13,7 +13,7 @@ import { createIcon } from '../../ui/icons';
 import { INSTAGRAM_MENU } from '../catalog';
 
 export const ENTRY_NAME = 'instagram-menu-entry';
-const ENTRY_SELECTOR = `[data-instahost-control="${ENTRY_NAME}"]`;
+const ENTRY_SELECTOR = `[data-thegram-control="${ENTRY_NAME}"]`;
 
 /** The Settings link's menu item: the link widened to the child of the menu list that holds it. */
 export function settingsItem(link: Element): { item: Element; menu: Element } | null {
@@ -48,17 +48,17 @@ function startInstagramMenu(ctx: FeatureContext): void {
 
   const ensure = () => {
     for (const link of Array.from(doc.querySelectorAll(MORE_MENU.settingsLink))) {
-      if (link.closest('[data-instahost]')) continue;
+      if (link.closest('[data-thegram]')) continue;
       const found = settingsItem(link);
       if (!found || found.menu.querySelector(ENTRY_SELECTOR)) continue;
       const entry = doc.createElement('div');
-      entry.setAttribute('data-instahost', '');
-      entry.setAttribute('data-instahost-control', ENTRY_NAME);
+      entry.setAttribute('data-thegram', '');
+      entry.setAttribute('data-thegram-control', ENTRY_NAME);
       const button = doc.createElement('a');
       button.className = 'ih-entry';
       button.href = '#';
       button.setAttribute('role', link.getAttribute('role') ?? 'link');
-      button.append(createIcon(doc, 'ghost', 18), doc.createTextNode('InstaHost settings'));
+      button.append(createIcon(doc, 'ghost', 18), doc.createTextNode('TheGram settings'));
       entry.append(button);
       found.item.after(entry);
     }

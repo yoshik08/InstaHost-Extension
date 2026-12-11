@@ -1,6 +1,6 @@
 /**
  * Events between ghost mode's two halves on an Instagram page: the shim in
- * the page's own world (shim.ts) and the feature in InstaHost's isolated
+ * the page's own world (shim.ts) and the feature in TheGram's isolated
  * content script (index.ts). Details are JSON strings, which cross between
  * worlds unchanged in both browsers.
  *
@@ -14,12 +14,12 @@ export type GhostConfig = Readonly<Record<GhostCategory, boolean>>;
 export const GHOST_OFF: GhostConfig = { storySeen: false, dmRead: false, typing: false, recentSearch: false };
 
 /** Isolated → page: the config to apply, or `null` while the account's settings are not known yet. */
-export const CONFIG_EVENT = 'instahost:ghost-config';
+export const CONFIG_EVENT = 'thegram:ghost-config';
 /** Page → isolated: one signal was held back; detail is its category. */
-export const BLOCKED_EVENT = 'instahost:ghost-blocked';
+export const BLOCKED_EVENT = 'thegram:ghost-blocked';
 /** Isolated → page, answered synchronously by PONG_EVENT: is the shim installed in this page? */
-export const PING_EVENT = 'instahost:ghost-ping';
-export const PONG_EVENT = 'instahost:ghost-pong';
+export const PING_EVENT = 'thegram:ghost-ping';
+export const PONG_EVENT = 'thegram:ghost-pong';
 
 /**
  * Isolated → page, answered synchronously by RELEASED_EVENT: send one held-back
@@ -27,9 +27,9 @@ export const PONG_EVENT = 'instahost:ghost-pong';
  * `{ category, match }`; the newest held signal of that category whose address
  * or body contains `match` is sent as Instagram made it.
  */
-export const RELEASE_EVENT = 'instahost:ghost-release';
+export const RELEASE_EVENT = 'thegram:ghost-release';
 /** Page → isolated: detail JSON `{ category, sent }`. */
-export const RELEASED_EVENT = 'instahost:ghost-released';
+export const RELEASED_EVENT = 'thegram:ghost-released';
 
 export interface ReleaseRequest {
   category: GhostCategory;

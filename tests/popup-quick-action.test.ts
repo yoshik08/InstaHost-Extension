@@ -22,7 +22,7 @@ describe('popup quick action: Copy clean link', () => {
     ).toEqual({ kind: 'ready', url: 'https://www.instagram.com/reel/REEL123/' });
   });
 
-  it('is unavailable while InstaHost is paused', () => {
+  it('is unavailable while TheGram is paused', () => {
     expect(
       quickActionState({
         tabUrl: 'https://www.instagram.com/p/ABC/',

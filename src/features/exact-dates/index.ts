@@ -4,7 +4,7 @@
  * the date itself in the chosen format instead, optionally keeping ages under
  * a day as they are.
  *
- * Instagram's text is never edited: the element gets data-instahost-date
+ * Instagram's text is never edited: the element gets data-thegram-date
  * with the formatted date, and CSS hides the original text and shows the
  * attribute in its place, at the element's own size. Removing the attribute
  * restores Instagram's text exactly. New elements arrive through the shared DOM
@@ -14,8 +14,8 @@
 import type { FeatureContext, FeatureModule } from '../../core/feature';
 import { EXACT_DATES } from '../catalog';
 
-export const DATE_ATTR = 'data-instahost-date';
-const SIZE_VAR = '--instahost-date-size';
+export const DATE_ATTR = 'data-thegram-date';
+const SIZE_VAR = '--thegram-date-size';
 const TIME_SELECTOR = 'time[datetime]';
 const DAY_MS = 86_400_000;
 
@@ -64,7 +64,7 @@ function startExactDates(ctx: FeatureContext): void {
   const marked = new Set<HTMLElement>();
 
   const apply = (time: HTMLElement) => {
-    if (time.closest('[data-instahost]')) return;
+    if (time.closest('[data-thegram]')) return;
     const label = dateLabel(time.getAttribute('datetime') ?? '', format, keepRecent, Date.now());
     if (label === null) {
       if (marked.delete(time)) unmark(time);

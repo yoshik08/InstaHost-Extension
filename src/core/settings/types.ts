@@ -69,7 +69,7 @@ export interface FeatureMeta {
   /** Setting that turns the whole feature on or off. */
   masterSetting: string;
   /**
-   * Runs whenever InstaHost runs, with no switch of its own; only the global
+   * Runs whenever TheGram runs, with no switch of its own; only the global
    * pause switch stops it. Used when the user made a feature permanent
    * (OLED dark, 2026-12-07). Its masterSetting is then not a real setting.
    */

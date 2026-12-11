@@ -11,7 +11,7 @@ import { CONTROL_NAME, largestFromSrcset, storyFromPath, storyLink } from '../sr
 import { FEATURE_MODULES } from '../src/features/runtime';
 import { feedPage, mediaInfoJson, storyViewerPage } from './fixtures/instagram';
 
-const BUTTON = `[data-instahost-control="${CONTROL_NAME}"]`;
+const BUTTON = `[data-thegram-control="${CONTROL_NAME}"]`;
 let host: FeatureHost;
 let baselineScopes: number;
 let sent: unknown[];
@@ -27,7 +27,7 @@ const state = (overrides: Record<string, boolean> = {}, killSwitch = false): Ext
 const flush = async () => {
   for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
 };
-const menuRoot = () => document.querySelector('[data-instahost="story-menu"]')!.shadowRoot!;
+const menuRoot = () => document.querySelector('[data-thegram="story-menu"]')!.shadowRoot!;
 const item = (label: string) => Array.from(menuRoot().querySelectorAll<HTMLButtonElement>('[role="menuitem"]')).find((b) => b.textContent === label);
 const status = () => menuRoot().querySelector('[role="status"]')!.textContent;
 const starts = () => sent.filter((m): m is DownloadStart => (m as DownloadStart).type === DOWNLOAD_START);
@@ -98,7 +98,7 @@ describe('Story tools', () => {
     await flush();
     expect(fetchMock.mock.calls[0]![0]).toBe('/api/v1/media/3141592653589793238/info/');
     expect(starts()[0]!.files).toEqual([
-      { url: 'https://scontent.cdninstagram.com/o1/v/clip.mp4?efg=1', filename: 'InstaHost/someone_story_3141592653589793238.mp4' },
+      { url: 'https://scontent.cdninstagram.com/o1/v/clip.mp4?efg=1', filename: 'TheGram/someone_story_3141592653589793238.mp4' },
     ]);
     await fakeBrowser.runtime.onMessage.trigger({ type: DOWNLOAD_UPDATE, jobId: starts()[0]!.jobId, state: 'complete', total: 1, done: 1, failed: 0 }, {}, () => undefined);
     expect(status()).toBe('Story saved');
@@ -114,7 +114,7 @@ describe('Story tools', () => {
     await flush();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(starts()[0]!.files[0]!.url).toBe('https://scontent.cdninstagram.com/v/h-l.jpg');
-    expect(starts()[0]!.files[0]!.filename).toMatch(/^InstaHost\/highlight_987_story_\d+\.jpg$/);
+    expect(starts()[0]!.files[0]!.filename).toMatch(/^TheGram\/highlight_987_story_\d+\.jpg$/);
   });
 
   it('explains when a highlight video cannot be saved (streamed as blob:)', async () => {
@@ -179,7 +179,7 @@ describe('Story tools', () => {
     document.querySelector<HTMLButtonElement>(BUTTON)!.click();
     expect(item('Download story')).toBeUndefined();
     host.apply(state({}, true));
-    expect(document.querySelectorAll(`${BUTTON}, [data-instahost="story-menu"]`)).toHaveLength(0);
+    expect(document.querySelectorAll(`${BUTTON}, [data-thegram="story-menu"]`)).toHaveLength(0);
     expect(getLiveScopeCount()).toBe(baselineScopes);
     host.stopAll();
     history.pushState(null, '', '/');

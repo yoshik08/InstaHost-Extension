@@ -4,7 +4,7 @@ import { ImageViewer, MAX_ZOOM, VIEWER_HOST } from '../src/ui/image-viewer';
 
 let scope: Scope;
 let opener: HTMLButtonElement;
-const host = () => document.documentElement.querySelector<HTMLElement>(`[data-instahost="${VIEWER_HOST}"]`);
+const host = () => document.documentElement.querySelector<HTMLElement>(`[data-thegram="${VIEWER_HOST}"]`);
 const root = () => host()!.shadowRoot!;
 const dialog = () => root().querySelector<HTMLElement>('[role="dialog"]')!;
 const named = (label: string) => root().querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;

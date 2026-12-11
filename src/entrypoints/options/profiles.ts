@@ -261,7 +261,7 @@ function accountRow(
     const username = current.username;
     slot.replaceChildren(
       confirmStrip({
-        question: `Forget ${handle(username)}? InstaHost deletes what it kept for this account and unlinks it from its profile. The profile stays. The account comes back the next time Instagram shows it, including in a tab that is open now.`,
+        question: `Forget ${handle(username)}? TheGram deletes what it kept for this account and unlinks it from its profile. The profile stays. The account comes back the next time Instagram shows it, including in a tab that is open now.`,
         confirmLabel: 'Forget account',
         onConfirm: () =>
           forgetAccount(username.toLowerCase())
@@ -314,7 +314,7 @@ export function createProfilesSection(callbacks: {
   const accountHandles = new Map<string, Keyed<AccountRecord>>();
   const noAccounts = h('p', {
     class: 'ih-muted',
-    text: 'No Instagram account seen yet. Open instagram.com while signed in and InstaHost adds the account here.',
+    text: 'No Instagram account seen yet. Open instagram.com while signed in and TheGram adds the account here.',
   });
 
   const newId = uniqueId('new-profile');
@@ -367,7 +367,7 @@ export function createProfilesSection(callbacks: {
       accountsHeading,
       h('p', {
         class: 'ih-muted',
-        text: 'Each Instagram account you use in this browser has its own settings profile, so a change made for one account does not affect another. InstaHost reads the signed-in username from Instagram’s navigation bar. It never reads your password or cookies.',
+        text: 'Each Instagram account you use in this browser has its own settings profile, so a change made for one account does not affect another. TheGram reads the signed-in username from Instagram’s navigation bar. It never reads your password or cookies.',
       }),
       noAccounts,
       accountList,

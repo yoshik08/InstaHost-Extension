@@ -15,7 +15,7 @@ export interface CoverAction {
 }
 
 export interface CoverOptions {
-  /** data-instahost-control value of the note. */
+  /** data-thegram-control value of the note. */
   name: string;
   /** Attribute that hides the page content; one per feature. */
   hideAttr: string;
@@ -25,7 +25,7 @@ export interface CoverOptions {
 }
 
 export function coverStyles(name: string, hideAttr: string): string {
-  const note = `[data-instahost-control="${name}"]`;
+  const note = `[data-thegram-control="${name}"]`;
   return `
 [${hideAttr}] { display: none !important; }
 ${note} {
@@ -70,9 +70,9 @@ export class PageCover {
   constructor(doc: Document, scope: Scope, options: CoverOptions) {
     this.#options = options;
     const note = doc.createElement('section');
-    note.setAttribute('data-instahost', '');
-    note.setAttribute('data-instahost-control', options.name);
-    const titleId = `instahost-${options.name}-title`;
+    note.setAttribute('data-thegram', '');
+    note.setAttribute('data-thegram-control', options.name);
+    const titleId = `thegram-${options.name}-title`;
     note.setAttribute('aria-labelledby', titleId);
     const title = doc.createElement('h2');
     title.id = titleId;

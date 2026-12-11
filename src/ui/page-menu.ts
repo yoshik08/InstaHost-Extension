@@ -1,5 +1,5 @@
 /**
- * A small menu InstaHost opens inside instagram.com, beside the control that
+ * A small menu TheGram opens inside instagram.com, beside the control that
  * opened it. Rendered in a shadow root so Instagram's styles never reach it,
  * drawn like Confirm actions' question (true black, hairline edge).
  *
@@ -49,7 +49,7 @@ export class PageMenu {
   constructor(doc: Document, scope: Scope, name: string) {
     this.#doc = doc;
     const host = doc.createElement('div');
-    host.setAttribute('data-instahost', name);
+    host.setAttribute('data-thegram', name);
     const root = host.attachShadow({ mode: 'open' });
     const style = doc.createElement('style');
     style.textContent = STYLES;

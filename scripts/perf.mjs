@@ -1,7 +1,7 @@
 // Synthetic performance comparison (PRD check 8, CLAUDE.md "Compare scrolling
 // and responsiveness and memory with the extension enabled and disabled").
 // Runs the same workload on the synthetic Instagram page twice in Chrome:
-// with InstaHost paused (kill switch on: no feature runs), active with
+// with TheGram paused (kill switch on: no feature runs), active with
 // default settings, and active with every feature turned on (except Start
 // page and Reels auto-scroll, which navigate or scroll by themselves and
 // would change the workload). Instagram is never contacted.
@@ -91,13 +91,13 @@ async function workload(tab) {
       totalMs: durations.reduce((a, b) => a + b, 0),
       medianRoundMs: durations[Math.floor(durations.length / 2)],
       worstRoundMs: durations[durations.length - 1],
-      injected: document.querySelectorAll('[data-instahost]').length,
+      injected: document.querySelectorAll('[data-thegram]').length,
     };
   }, posts);
 }
 
 async function run(paused, everything = false) {
-  const profile = mkdtempSync(join(tmpdir(), 'instahost-perf-'));
+  const profile = mkdtempSync(join(tmpdir(), 'thegram-perf-'));
   const browser = await puppeteer.launch({
     executablePath: CHROME,
     browser: 'chrome',

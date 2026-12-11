@@ -15,7 +15,7 @@ import { feedPageAs, feedPost, mediaInfoJson, photoSrcset, postWithCounts, profi
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const FIREFOX = process.env.FIREFOX_PATH ?? 'C:/Program Files/Mozilla Firefox/firefox.exe';
-const FIREFOX_ID = 'instahost@instahost';
+const FIREFOX_ID = 'thegram@thegram';
 const FIREFOX_UUID = '6f1b1d2e-7c43-4f0e-9b6a-2a3c9e0d5b11';
 // Two synthetic accounts. The page served for instagram.com shows `fixtureAccount` as signed in.
 const ALICE = 'smoke.alice';
@@ -37,7 +37,7 @@ const profileFixture = (username = 'smoke.someone') =>
   `<!doctype html><html class="__fb-dark-mode"><head><title>Instagram fixture</title><style>${THEME_FIXTURE_CSS}</style></head><body>${profilePage(
     username,
   ).replaceAll('fixture.user', fixtureAccount)}</body></html>`;
-const CONTROL = '[data-instahost-control="copy-clean-link"]';
+const CONTROL = '[data-thegram-control="copy-clean-link"]';
 const SYNTHETIC_PICTURE =
   '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080"><rect width="1080" height="1080" fill="#222"/><circle cx="540" cy="540" r="400" fill="#8f89ff"/></svg>';
 
@@ -77,7 +77,7 @@ async function serveFixture(page) {
       // Synthetic "CDN" pictures: a 1080×1080 drawing, never fetched from Instagram.
       void request.respond({ status: 200, contentType: 'image/svg+xml', body: SYNTHETIC_PICTURE });
     } else if (/^(data:|chrome-extension:|moz-extension:)/.test(request.url())) {
-      // Local: data URLs and InstaHost's own files (the App lock's framed unlock page and its scripts).
+      // Local: data URLs and TheGram's own files (the App lock's framed unlock page and its scripts).
       void request.continue();
     } else {
       void request.abort();
@@ -197,7 +197,7 @@ async function exercise(browserName, browser, base, { restart }) {
   // The switch exists before the popup has read its state (and the App lock's): wait for the state, not just the element.
   check(
     browserName,
-    'popup: InstaHost starts active',
+    'popup: TheGram starts active',
     await popup
       .waitForFunction((sel) => document.querySelector(sel)?.getAttribute('aria-checked') === 'true' && !document.querySelector('#app').hidden, { timeout: 5000, polling: 100 }, KILL_SWITCH)
       .then(() => true)
@@ -256,8 +256,8 @@ async function exercise(browserName, browser, base, { restart }) {
   step = 'pause from popup';
   const pausedPopup = await toggleKillSwitchInNewPopup(browser, base, errors, false);
   check(browserName, 'kill switch: removes buttons live, no reload', await waitForControls(instagram, 0));
-  const leftovers = await instagram.$$eval('[data-instahost]', (nodes) => nodes.length);
-  check(browserName, 'kill switch: no InstaHost nodes or styles remain', leftovers === 0, `${leftovers} nodes`);
+  const leftovers = await instagram.$$eval('[data-thegram]', (nodes) => nodes.length);
+  check(browserName, 'kill switch: no TheGram nodes or styles remain', leftovers === 0, `${leftovers} nodes`);
   const badge = await pausedPopup.evaluate(() => (globalThis.browser ?? globalThis.chrome).action.getBadgeText({}));
   check(browserName, 'kill switch: toolbar badge shows OFF', badge === 'OFF', `badge=${JSON.stringify(badge)}`);
   await pausedPopup.close();
@@ -308,7 +308,7 @@ async function exercise(browserName, browser, base, { restart }) {
       const api = globalThis.browser ?? globalThis.chrome;
       const [tab] = await api.tabs.query({ url: 'https://www.instagram.com/*' });
       if (!tab?.id) return 'no instagram tab';
-      return api.tabs.sendMessage(tab.id, { type: 'instahost:status' });
+      return api.tabs.sendMessage(tab.id, { type: 'thegram:status' });
     }).catch((error) => `error: ${error instanceof Error ? error.message : String(error)}`);
     check(
       browserName,
@@ -371,7 +371,7 @@ async function exercise(browserName, browser, base, { restart }) {
     instagram.evaluate(() => {
       const style = getComputedStyle(document.body);
       return {
-        attr: document.documentElement.hasAttribute('data-instahost-oled'),
+        attr: document.documentElement.hasAttribute('data-thegram-oled'),
         secondary: style.getPropertyValue('--ig-secondary-background').trim(),
         elevated: style.getPropertyValue('--ig-elevated-background').trim(),
         text: style.getPropertyValue('--ig-primary-text').trim(),
@@ -381,7 +381,7 @@ async function exercise(browserName, browser, base, { restart }) {
     });
   const waitForOled = (on) =>
     instagram
-      .waitForFunction((value) => document.documentElement.hasAttribute('data-instahost-oled') === value, {
+      .waitForFunction((value) => document.documentElement.hasAttribute('data-thegram-oled') === value, {
         timeout: 5000,
         polling: 'mutation',
       }, on)
@@ -419,7 +419,7 @@ async function exercise(browserName, browser, base, { restart }) {
       bodyFont: getComputedStyle(document.body).fontFamily.split(',')[0].trim(),
     };
   });
-  check(browserName, 'InstaHost settings: true black canvas, plain header without hard shadows, bundled Geist and Archivo loaded',
+  check(browserName, 'TheGram settings: true black canvas, plain header without hard shadows, bundled Geist and Archivo loaded',
     dashboardTheme.canvas === 'rgb(0, 0, 0)' && dashboardTheme.header === 'rgba(0, 0, 0, 0)' && dashboardTheme.shadow === 'none'
       && dashboardTheme.geist && dashboardTheme.archivo && /Geist/.test(dashboardTheme.bodyFont),
     JSON.stringify(dashboardTheme));
@@ -471,12 +471,12 @@ async function exercise(browserName, browser, base, { restart }) {
     return { ...page, storyReached: reached('story'), readReached: reached('read'), otherReached: reached('other') };
   };
   const shimConfig = () =>
-    instagram.evaluate(() => window[Symbol.for('instahost.ghost-shim')]?.config ?? 'no shim');
+    instagram.evaluate(() => window[Symbol.for('thegram.ghost-shim')]?.config ?? 'no shim');
   const waitForShim = (enabled) =>
     instagram
       .waitForFunction(
         (on) => {
-          const config = window[Symbol.for('instahost.ghost-shim')]?.config;
+          const config = window[Symbol.for('thegram.ghost-shim')]?.config;
           return config && config.storySeen === on && config.dmRead === on && config.typing === on;
         },
         // Interval polling: animation frames never fire in a background tab, and no DOM changes.
@@ -523,7 +523,7 @@ async function exercise(browserName, browser, base, { restart }) {
       .evaluate(async () => {
         const api = globalThis.browser ?? globalThis.chrome;
         const [tab] = await api.tabs.query({ url: 'https://www.instagram.com/*' });
-        return api.tabs.sendMessage(tab.id, { type: 'instahost:status' });
+        return api.tabs.sendMessage(tab.id, { type: 'thegram:status' });
       })
       .catch((error) => ({ error: String(error) }));
     const held = status?.ghost?.held;
@@ -574,7 +574,7 @@ async function exercise(browserName, browser, base, { restart }) {
   step = 'ghost button: present and operable by keyboard';
   const buttonState = () =>
     instagram.evaluate(() => {
-      const host = document.documentElement.querySelector('[data-instahost="ghost-button"]');
+      const host = document.documentElement.querySelector('[data-thegram="ghost-button"]');
       const root = host?.shadowRoot;
       if (!root) return null;
       return {
@@ -590,7 +590,7 @@ async function exercise(browserName, browser, base, { restart }) {
     instagram
       .waitForFunction(
         (testSource) => {
-          const host = document.documentElement.querySelector('[data-instahost="ghost-button"]');
+          const host = document.documentElement.querySelector('[data-thegram="ghost-button"]');
           return new Function('host', `return (${testSource})(host)`)(host);
         },
         { timeout: 5000, polling: 100 },
@@ -608,7 +608,7 @@ async function exercise(browserName, browser, base, { restart }) {
   );
   await front(instagram);
   await instagram.evaluate(() =>
-    document.documentElement.querySelector('[data-instahost="ghost-button"]').shadowRoot.querySelector('.ghost').focus(),
+    document.documentElement.querySelector('[data-thegram="ghost-button"]').shadowRoot.querySelector('.ghost').focus(),
   );
   await instagram.keyboard.press('Enter');
   const turnedOn = (await waitForShim(true)) && (await waitForButton((host) => host?.hasAttribute('data-on')));
@@ -622,11 +622,11 @@ async function exercise(browserName, browser, base, { restart }) {
   // Counts cover the page's lifetime: the ghost mode checks above already held back 3 here.
   const counted = await waitForButton((host) => Number(host?.shadowRoot?.querySelector('.count')?.textContent) >= 6);
   const shown = await instagram.evaluate(
-    () => document.documentElement.querySelector('[data-instahost="ghost-button"]')?.shadowRoot?.querySelector('.count')?.textContent,
+    () => document.documentElement.querySelector('[data-thegram="ghost-button"]')?.shadowRoot?.querySelector('.count')?.textContent,
   );
   check(browserName, 'ghost button: count includes the 3 signals just held back (3 earlier + 3)', counted, `count=${shown}`);
   await instagram.evaluate(() =>
-    document.documentElement.querySelector('[data-instahost="ghost-button"]').shadowRoot.querySelector('.more').focus(),
+    document.documentElement.querySelector('[data-thegram="ghost-button"]').shadowRoot.querySelector('.more').focus(),
   );
   await instagram.keyboard.press('Enter');
   const opened = await buttonState();
@@ -649,7 +649,7 @@ async function exercise(browserName, browser, base, { restart }) {
   }
   // Leave ghost mode off for the checks that follow.
   await instagram.evaluate(() =>
-    document.documentElement.querySelector('[data-instahost="ghost-button"]').shadowRoot.querySelector('.ghost').click(),
+    document.documentElement.querySelector('[data-thegram="ghost-button"]').shadowRoot.querySelector('.ghost').click(),
   );
   check(browserName, 'ghost button: a click turns ghost mode off again', await waitForShim(false));
 
@@ -661,7 +661,7 @@ async function exercise(browserName, browser, base, { restart }) {
       .waitForFunction(
         (want) => {
           const ad = document.querySelector('[data-test="post-SMOKEAD"]');
-          return ad && (ad.getAttribute('data-instahost-hidden') === 'sponsored') === want && (getComputedStyle(ad).display === 'none') === want;
+          return ad && (ad.getAttribute('data-thegram-hidden') === 'sponsored') === want && (getComputedStyle(ad).display === 'none') === want;
         },
         { timeout: 5000, polling: 100 },
         value,
@@ -712,7 +712,7 @@ async function exercise(browserName, browser, base, { restart }) {
     reelItem('SMOKEV', { withCaptionOverlay: true }),
   );
   const speedButton = await instagram
-    .waitForFunction(() => document.querySelector('[data-test="video-SMOKEV"] [data-instahost-control="video-speed"]'), {
+    .waitForFunction(() => document.querySelector('[data-test="video-SMOKEV"] [data-thegram-control="video-speed"]'), {
       timeout: 5000,
       polling: 100,
     })
@@ -720,7 +720,7 @@ async function exercise(browserName, browser, base, { restart }) {
     .catch(() => false);
   // No front(instagram) here: Firefox cannot re-activate the dashboard tab afterwards for keyboard input.
   const speed = await instagram.evaluate(() => {
-    const button = document.querySelector('[data-test="video-SMOKEV"] [data-instahost-control="video-speed"]');
+    const button = document.querySelector('[data-test="video-SMOKEV"] [data-thegram-control="video-speed"]');
     button?.click();
     const video = document.querySelector('[data-test="video-el-SMOKEV"]');
     return { rate: video?.playbackRate, label: button?.textContent };
@@ -728,7 +728,7 @@ async function exercise(browserName, browser, base, { restart }) {
   check(browserName, 'video speed: button on the reel changes its speed to 1.25×', speedButton && speed.rate === 1.25 && speed.label === '1.25×', JSON.stringify(speed));
   const placement = await instagram.evaluate(() => {
     const player = document.querySelector('[data-test="video-SMOKEV"]');
-    const button = player.querySelector('[data-instahost-control="video-speed"]')?.getBoundingClientRect();
+    const button = player.querySelector('[data-thegram-control="video-speed"]')?.getBoundingClientRect();
     if (!button) return null;
     const mute = player.querySelector('[data-test="audio-SMOKEV"]').getBoundingClientRect();
     const caption = player.querySelector('[data-test="caption-SMOKEV"]').getBoundingClientRect();
@@ -748,15 +748,15 @@ async function exercise(browserName, browser, base, { restart }) {
   step = 'video controls';
   const videoControls = await instagram.evaluate(() => {
     const player = document.querySelector('[data-test="video-SMOKEV"]');
-    const seek = player?.querySelector('[data-instahost-control="video-seek"] input');
-    const pip = player?.querySelector('[data-instahost-control="video-pip"]');
+    const seek = player?.querySelector('[data-thegram-control="video-seek"] input');
+    const pip = player?.querySelector('[data-thegram-control="video-pip"]');
     return {
       seekName: seek?.getAttribute('aria-label') ?? null,
       seekType: seek?.getAttribute('type') ?? null,
       pipSupported: document.pictureInPictureEnabled === true,
       pipShown: Boolean(pip),
       pipName: pip?.getAttribute('aria-label') ?? null,
-      pipInStrip: pip?.parentElement?.hasAttribute('data-instahost-strip') ?? null,
+      pipInStrip: pip?.parentElement?.hasAttribute('data-thegram-strip') ?? null,
     };
   });
   check(browserName, 'video controls: named seek bar on the reel', videoControls.seekName === 'Seek video' && videoControls.seekType === 'range', JSON.stringify(videoControls));
@@ -769,28 +769,28 @@ async function exercise(browserName, browser, base, { restart }) {
 
   step = 'downloads';
   const downloadButton = await instagram.evaluate(() => {
-    const button = document.querySelector('[data-test="post-SMOKE222"] [data-instahost-control="download"]');
+    const button = document.querySelector('[data-test="post-SMOKE222"] [data-thegram-control="download"]');
     if (!button) return null;
     const previous = button.previousElementSibling;
     // Copy clean link is off in posts by now (the persistence check turned it off), so Share comes right before.
     return {
       name: button.getAttribute('aria-label'),
-      after: previous?.getAttribute('data-instahost-control') ?? (previous?.querySelector('svg[aria-label="Share Post"], svg[aria-label="Share"]') ? 'share' : null),
+      after: previous?.getAttribute('data-thegram-control') ?? (previous?.querySelector('svg[aria-label="Share Post"], svg[aria-label="Share"]') ? 'share' : null),
     };
   });
   check(browserName, 'downloads: named button right after Share (or Copy clean link) in a post', downloadButton?.name === 'Download' && ['share', 'copy-clean-link'].includes(downloadButton.after), JSON.stringify(downloadButton));
   const before = instagramRequests.length;
   const destinations = await instagram.evaluate(() => {
-    document.querySelector('[data-test="post-SMOKE222"] [data-instahost-control="download"]')?.click();
-    return [...document.querySelector('[data-instahost="download-menu"]').shadowRoot.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent);
+    document.querySelector('[data-test="post-SMOKE222"] [data-thegram-control="download"]')?.click();
+    return [...document.querySelector('[data-thegram="download-menu"]').shadowRoot.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent);
   });
   check(browserName, 'downloads: the icon opens two destinations before fetching media',
     JSON.stringify(destinations) === JSON.stringify(['Download locally', 'Save to Gallery']) && instagramRequests.length === before,
     JSON.stringify(destinations));
-  await instagram.evaluate(() => document.querySelector('[data-instahost="download-menu"]').shadowRoot.querySelector('[data-id="local"]').click());
+  await instagram.evaluate(() => document.querySelector('[data-thegram="download-menu"]').shadowRoot.querySelector('[data-id="local"]').click());
   const downloadAnswer = await instagram
-    .waitForFunction(() => document.querySelector('[data-test="post-SMOKE222"] [data-instahost-control="download"]')?.getAttribute('data-state') === 'error', { timeout: 5000, polling: 100 })
-    .then(() => instagram.evaluate(() => document.querySelector('[data-test="post-SMOKE222"] [data-instahost-control="download"]').getAttribute('aria-label')))
+    .waitForFunction(() => document.querySelector('[data-test="post-SMOKE222"] [data-thegram-control="download"]')?.getAttribute('data-state') === 'error', { timeout: 5000, polling: 100 })
+    .then(() => instagram.evaluate(() => document.querySelector('[data-test="post-SMOKE222"] [data-thegram-control="download"]').getAttribute('aria-label')))
     .catch(() => null);
   const lookups = instagramRequests.slice(before).filter((url) => url.includes('/api/v1/media/'));
   check(
@@ -805,11 +805,11 @@ async function exercise(browserName, browser, base, { restart }) {
   await front(dashboard);
   await pressSwitch(dashboard, CONFIRM_SWITCH);
   const confirmReady = await instagram
-    .waitForFunction(() => document.documentElement.querySelector('[data-instahost="confirm-actions"]'), { timeout: 10000, polling: 100 })
+    .waitForFunction(() => document.documentElement.querySelector('[data-thegram="confirm-actions"]'), { timeout: 10000, polling: 100 })
     .then(() => true)
     .catch(() => false);
   const held = await instagram.evaluate(() => {
-    const host = document.documentElement.querySelector('[data-instahost="confirm-actions"]');
+    const host = document.documentElement.querySelector('[data-thegram="confirm-actions"]');
     if (!host?.shadowRoot) return { error: host ? 'no shadow root' : 'feature not running' };
     let likes = 0;
     const like = document.querySelector('[data-test="like-SMOKE222"]');
@@ -825,16 +825,16 @@ async function exercise(browserName, browser, base, { restart }) {
     browserName,
     'confirm actions: a like waits for "Like this post?" and happens once after confirming',
     confirmReady && held.asked === 'Like this post?' && held.before === 0 && held.after === 1,
-    `${JSON.stringify(held)} switch=${await dashboard.$eval(CONFIRM_SWITCH, (el) => el.getAttribute('aria-checked')).catch(() => '?')} log=${instagramLog.filter((l) => l.includes('InstaHost')).join(' | ').slice(0, 300)}`,
+    `${JSON.stringify(held)} switch=${await dashboard.$eval(CONFIRM_SWITCH, (el) => el.getAttribute('aria-checked')).catch(() => '?')} log=${instagramLog.filter((l) => l.includes('TheGram')).join(' | ').slice(0, 300)}`,
   );
   await front(dashboard);
   await pressSwitch(dashboard, CONFIRM_SWITCH);
 
   // Prove the error capture works on extension pages before trusting "no errors".
-  await dashboard.evaluate(() => console.error('instahost-smoke-probe'));
+  await dashboard.evaluate(() => console.error('thegram-smoke-probe'));
   await new Promise((resolve) => setTimeout(resolve, 500));
-  const captureWorks = errors.some((entry) => entry.includes('instahost-smoke-probe'));
-  const realErrors = errors.filter((entry) => !entry.includes('instahost-smoke-probe'));
+  const captureWorks = errors.some((entry) => entry.includes('thegram-smoke-probe'));
+  const realErrors = errors.filter((entry) => !entry.includes('thegram-smoke-probe'));
   if (captureWorks) {
     check(browserName, 'no errors in popup or dashboard', realErrors.length === 0, realErrors.join(' | '));
   } else {
@@ -849,13 +849,13 @@ async function exercise(browserName, browser, base, { restart }) {
   step = 'profile tools';
   await instagram.goto(`https://www.instagram.com${PROFILE_PATH}`);
   const profileButton = await instagram
-    .waitForFunction(() => document.querySelector('[data-instahost-control="profile-menu"]'), { timeout: 10000, polling: 100 })
+    .waitForFunction(() => document.querySelector('[data-thegram-control="profile-menu"]'), { timeout: 10000, polling: 100 })
     .then(() => true)
     .catch(() => false);
   const profileTools = await instagram.evaluate(() => {
-    const button = document.querySelector('[data-instahost-control="profile-menu"]');
+    const button = document.querySelector('[data-thegram-control="profile-menu"]');
     button?.click();
-    const root = document.documentElement.querySelector('[data-instahost="profile-menu"]')?.shadowRoot;
+    const root = document.documentElement.querySelector('[data-thegram="profile-menu"]')?.shadowRoot;
     const followers = document.querySelector('[data-test="followers-count"]');
     return {
       name: button?.getAttribute('aria-label') ?? null,
@@ -875,26 +875,26 @@ async function exercise(browserName, browser, base, { restart }) {
   step = 'profile picture viewer';
   await instagram.waitForFunction(
     () => {
-      const root = document.documentElement.querySelector('[data-instahost="profile-menu"]')?.shadowRoot;
+      const root = document.documentElement.querySelector('[data-thegram="profile-menu"]')?.shadowRoot;
       return Array.from(root?.querySelectorAll('[role="menuitem"]') ?? []).some((b) => b.textContent.startsWith('View profile picture') && b.getAttribute('aria-disabled') !== 'true');
     },
     { timeout: 5000, polling: 100 },
   ).catch(() => undefined);
   await instagram.evaluate(() => {
-    const root = document.documentElement.querySelector('[data-instahost="profile-menu"]').shadowRoot;
+    const root = document.documentElement.querySelector('[data-thegram="profile-menu"]').shadowRoot;
     Array.from(root.querySelectorAll('[role="menuitem"]')).find((b) => b.textContent.startsWith('View profile picture'))?.click();
   });
   const viewerShown = await instagram
     .waitForFunction(
       () => {
-        const img = document.documentElement.querySelector('[data-instahost="image-viewer"]')?.shadowRoot?.querySelector('img');
+        const img = document.documentElement.querySelector('[data-thegram="image-viewer"]')?.shadowRoot?.querySelector('img');
         return img && img.complete && img.naturalWidth > 0;
       },
       { timeout: 5000, polling: 100 },
     )
     .then(() =>
       instagram.evaluate(() => {
-        const root = document.documentElement.querySelector('[data-instahost="image-viewer"]').shadowRoot;
+        const root = document.documentElement.querySelector('[data-thegram="image-viewer"]').shadowRoot;
         const img = root.querySelector('img').getBoundingClientRect();
         const fits = img.top >= 0 && img.left >= 0 && img.bottom <= innerHeight && img.right <= innerWidth;
         root.querySelector('button[aria-label="Zoom in"]').click();
@@ -903,8 +903,8 @@ async function exercise(browserName, browser, base, { restart }) {
         return {
           fits,
           zoomed: zoomed !== 'none',
-          closed: document.documentElement.querySelector('[data-instahost="image-viewer"]').hidden,
-          focusBack: document.activeElement?.getAttribute('data-instahost-control') ?? null,
+          closed: document.documentElement.querySelector('[data-thegram="image-viewer"]').hidden,
+          focusBack: document.activeElement?.getAttribute('data-thegram-control') ?? null,
         };
       }),
     )
@@ -921,13 +921,13 @@ async function exercise(browserName, browser, base, { restart }) {
   await instagram.keyboard.press('Escape');
   await dashboard.evaluate((sel) => document.querySelector(sel).click(), WATCH_SWITCH);
   const watchButton = await instagram
-    .waitForFunction(() => document.querySelector('[data-instahost-control="watch-profile"]')?.getAttribute('aria-label'), { timeout: 10000, polling: 100 })
+    .waitForFunction(() => document.querySelector('[data-thegram-control="watch-profile"]')?.getAttribute('aria-label'), { timeout: 10000, polling: 100 })
     .then((handle) => handle.jsonValue())
     .catch(() => null);
   const watchRequestsBefore = instagramRequests.filter((url) => url.includes('web_profile_info')).length;
-  await instagram.evaluate(() => document.querySelector('[data-instahost-control="watch-profile"]')?.click());
+  await instagram.evaluate(() => document.querySelector('[data-thegram-control="watch-profile"]')?.click());
   const watching = await instagram
-    .waitForFunction(() => document.querySelector('[data-instahost-control="watch-profile"]')?.getAttribute('aria-pressed') === 'true', { timeout: 5000, polling: 100 })
+    .waitForFunction(() => document.querySelector('[data-thegram-control="watch-profile"]')?.getAttribute('aria-pressed') === 'true', { timeout: 5000, polling: 100 })
     .then(() => true)
     .catch(() => false);
   const inDashboard = await dashboard
@@ -946,7 +946,7 @@ async function exercise(browserName, browser, base, { restart }) {
     .catch(() => false);
   await dashboard.evaluate((sel) => document.querySelector(sel).click(), WATCH_SWITCH);
   const watchGone = await instagram
-    .waitForFunction(() => !document.querySelector('[data-instahost-control="watch-profile"]'), { timeout: 5000, polling: 100 })
+    .waitForFunction(() => !document.querySelector('[data-thegram-control="watch-profile"]'), { timeout: 5000, polling: 100 })
     .then(() => true)
     .catch(() => false);
   check(
@@ -972,22 +972,22 @@ async function exercise(browserName, browser, base, { restart }) {
       .then(() => true)
       .catch(() => false);
     noteResult.chip = await instagram
-      .waitForFunction(() => document.querySelector('[data-instahost-control="profile-note"]'), { timeout: 5000, polling: 100 })
+      .waitForFunction(() => document.querySelector('[data-thegram-control="profile-note"]'), { timeout: 5000, polling: 100 })
       .then(() =>
         instagram.evaluate(() => {
-          const chip = document.querySelector('[data-instahost-control="profile-note"]');
+          const chip = document.querySelector('[data-thegram-control="profile-note"]');
           return { closed: chip.shadowRoot === null, pageCanRead: document.body.innerText.includes('Private smoke note'), shown: chip.getBoundingClientRect().height > 0 };
         }),
       )
       .catch(() => null);
-    await instagram.evaluate(() => document.querySelector('[data-instahost-control="profile-menu"]').click());
+    await instagram.evaluate(() => document.querySelector('[data-thegram-control="profile-menu"]').click());
     noteResult.menuItem = await instagram.evaluate(() =>
-      Array.from(document.documentElement.querySelector('[data-instahost="profile-menu"]').shadowRoot.querySelectorAll('[role="menuitem"]')).some((b) => b.textContent.startsWith('Edit your note')),
+      Array.from(document.documentElement.querySelector('[data-thegram="profile-menu"]').shadowRoot.querySelectorAll('[role="menuitem"]')).some((b) => b.textContent.startsWith('Edit your note')),
     );
     await instagram.keyboard.press('Escape');
     await dashboard.evaluate(() => document.querySelector('#notes [aria-label="Delete the note about @smoke.someone"]').click());
     noteResult.removed = await instagram
-      .waitForFunction(() => !document.querySelector('[data-instahost-control="profile-note"]'), { timeout: 5000, polling: 100 })
+      .waitForFunction(() => !document.querySelector('[data-thegram-control="profile-note"]'), { timeout: 5000, polling: 100 })
       .then(() => true)
       .catch(() => false);
   } catch (error) {
@@ -1003,17 +1003,17 @@ async function exercise(browserName, browser, base, { restart }) {
   step = 'follower analysis';
   await instagram.goto(`https://www.instagram.com/${fixtureAccount}/`);
   const analysis = await instagram
-    .waitForFunction(() => document.querySelector('[data-instahost-control="follower-analysis"]'), { timeout: 10000, polling: 100 })
+    .waitForFunction(() => document.querySelector('[data-thegram-control="follower-analysis"]'), { timeout: 10000, polling: 100 })
     .then(async () => {
-      await instagram.evaluate(() => document.querySelector('[data-instahost-control="follower-analysis"]').click());
-      await instagram.waitForFunction(() => document.documentElement.querySelector('[data-instahost="follower-analysis-dialog"]')?.shadowRoot?.querySelector('button.primary'), { timeout: 5000, polling: 100 });
-      await instagram.evaluate(() => document.documentElement.querySelector('[data-instahost="follower-analysis-dialog"]').shadowRoot.querySelector('button.primary').click());
+      await instagram.evaluate(() => document.querySelector('[data-thegram-control="follower-analysis"]').click());
+      await instagram.waitForFunction(() => document.documentElement.querySelector('[data-thegram="follower-analysis-dialog"]')?.shadowRoot?.querySelector('button.primary'), { timeout: 5000, polling: 100 });
+      await instagram.evaluate(() => document.documentElement.querySelector('[data-thegram="follower-analysis-dialog"]').shadowRoot.querySelector('button.primary').click());
       await instagram.waitForFunction(
-        () => /unexpected/.test(document.documentElement.querySelector('[data-instahost="follower-analysis-dialog"]')?.shadowRoot?.querySelector('[role="status"]')?.textContent ?? ''),
+        () => /unexpected/.test(document.documentElement.querySelector('[data-thegram="follower-analysis-dialog"]')?.shadowRoot?.querySelector('[role="status"]')?.textContent ?? ''),
         { timeout: 10000, polling: 100 },
       );
       return instagram.evaluate(() => {
-        const root = document.documentElement.querySelector('[data-instahost="follower-analysis-dialog"]').shadowRoot;
+        const root = document.documentElement.querySelector('[data-thegram="follower-analysis-dialog"]').shadowRoot;
         return { modal: root.querySelector('[role="dialog"]').getAttribute('aria-modal'), status: root.querySelector('[role="status"]').textContent, lists: root.querySelectorAll('summary').length };
       });
     })
@@ -1034,20 +1034,20 @@ async function exercise(browserName, browser, base, { restart }) {
     ),
   );
   const menuEntry = await instagram
-    .waitForFunction(() => document.querySelector('[data-test="more"] [data-instahost-control="instagram-menu-entry"]')?.textContent, { timeout: 5000, polling: 100 })
+    .waitForFunction(() => document.querySelector('[data-test="more"] [data-thegram-control="instagram-menu-entry"]')?.textContent, { timeout: 5000, polling: 100 })
     .then((handle) => handle.jsonValue())
     .catch(() => null);
-  check(browserName, 'InstaHost in Instagram\'s menu: "InstaHost settings" appears in the More menu', menuEntry === 'InstaHost settings', JSON.stringify(menuEntry));
+  check(browserName, 'TheGram in Instagram\'s menu: "TheGram settings" appears in the More menu', menuEntry === 'TheGram settings', JSON.stringify(menuEntry));
 
   step = 'story tools';
   await instagram.goto('https://www.instagram.com/stories/smoke.someone/3141592653589793238/');
   const storyMenu = await instagram
-    .waitForFunction(() => document.querySelector('[data-instahost-control="story-tools"]'), { timeout: 10000, polling: 100 })
+    .waitForFunction(() => document.querySelector('[data-thegram-control="story-tools"]'), { timeout: 10000, polling: 100 })
     .then(() =>
       instagram.evaluate(() => {
-        const button = document.querySelector('[data-instahost-control="story-tools"]');
+        const button = document.querySelector('[data-thegram-control="story-tools"]');
         button.click();
-        const root = document.documentElement.querySelector('[data-instahost="story-menu"]')?.shadowRoot;
+        const root = document.documentElement.querySelector('[data-thegram="story-menu"]')?.shadowRoot;
         return {
           name: button.getAttribute('aria-label'),
           position: getComputedStyle(button).position,
@@ -1072,13 +1072,13 @@ async function exercise(browserName, browser, base, { restart }) {
     ),
   );
   const templates = await instagram
-    .waitForFunction(() => document.querySelector('[data-instahost-control="dm-templates"]'), { timeout: 5000, polling: 100 })
+    .waitForFunction(() => document.querySelector('[data-thegram-control="dm-templates"]'), { timeout: 5000, polling: 100 })
     .then(() =>
       instagram.evaluate(() => {
         const box = document.querySelector('[data-test="box"]');
         box.textContent = 'See you at six';
-        document.querySelector('[data-instahost-control="dm-templates"]').click();
-        const root = document.documentElement.querySelector('[data-instahost="templates-menu"]')?.shadowRoot;
+        document.querySelector('[data-thegram-control="dm-templates"]').click();
+        const root = document.documentElement.querySelector('[data-thegram="templates-menu"]')?.shadowRoot;
         const items = root ? Array.from(root.querySelectorAll('[role="menuitem"]')) : [];
         items.at(-1)?.click();
         return { items: items.map((b) => b.textContent) };
@@ -1087,7 +1087,7 @@ async function exercise(browserName, browser, base, { restart }) {
     .catch(() => null);
   const savedTemplate = await instagram
     .waitForFunction(
-      () => document.documentElement.querySelector('[data-instahost="templates-menu"]')?.shadowRoot?.querySelector('[role="status"]')?.textContent === 'Template saved',
+      () => document.documentElement.querySelector('[data-thegram="templates-menu"]')?.shadowRoot?.querySelector('[role="status"]')?.textContent === 'Template saved',
       { timeout: 5000, polling: 100 },
     )
     .then(() => true)
@@ -1115,12 +1115,12 @@ async function exercise(browserName, browser, base, { restart }) {
     }, value);
   await setAccounts('@someone');
   const folded = await instagram
-    .waitForFunction(() => document.querySelector('[data-test="post-SMOKE111"] [data-instahost-control="filtered-note"]')?.textContent, { timeout: 5000, polling: 100 })
+    .waitForFunction(() => document.querySelector('[data-test="post-SMOKE111"] [data-thegram-control="filtered-note"]')?.textContent, { timeout: 5000, polling: 100 })
     .then((handle) => handle.jsonValue())
     .catch(() => null);
   await setAccounts('');
   const unfolded = await instagram
-    .waitForFunction(() => !document.querySelector('[data-instahost-control="filtered-note"]'), { timeout: 5000, polling: 100 })
+    .waitForFunction(() => !document.querySelector('[data-thegram-control="filtered-note"]'), { timeout: 5000, polling: 100 })
     .then(() => true)
     .catch(() => false);
   check(
@@ -1145,12 +1145,12 @@ async function exercise(browserName, browser, base, { restart }) {
     }, value);
   await setMaxLikes(1_000_000);
   const viral = await instagram
-    .waitForFunction(() => document.querySelector('[data-test="post-VIRAL"] [data-instahost-control="filtered-note"]')?.textContent, { timeout: 5000, polling: 100 })
+    .waitForFunction(() => document.querySelector('[data-test="post-VIRAL"] [data-thegram-control="filtered-note"]')?.textContent, { timeout: 5000, polling: 100 })
     .then((handle) => handle.jsonValue())
     .catch(() => null);
   await setMaxLikes(0);
   const viralBack = await instagram
-    .waitForFunction(() => !document.querySelector('[data-test="post-VIRAL"] [data-instahost-control="filtered-note"]'), { timeout: 5000, polling: 100 })
+    .waitForFunction(() => !document.querySelector('[data-test="post-VIRAL"] [data-thegram-control="filtered-note"]'), { timeout: 5000, polling: 100 })
     .then(() => true)
     .catch(() => false);
   check(
@@ -1164,12 +1164,12 @@ async function exercise(browserName, browser, base, { restart }) {
   const SIMPLIFY_SWITCH = '#feature-simplify .ih-card-head .ih-switch';
   await dashboard.evaluate((sel) => document.querySelector(sel).click(), SIMPLIFY_SWITCH);
   const reelsHidden = await instagram
-    .waitForFunction(() => document.querySelector('[data-test="nav"] a[href="/reels/"]')?.closest('[data-instahost-trim]') !== null, { timeout: 5000, polling: 100 })
+    .waitForFunction(() => document.querySelector('[data-test="nav"] a[href="/reels/"]')?.closest('[data-thegram-trim]') !== null, { timeout: 5000, polling: 100 })
     .then(() => instagram.evaluate(() => getComputedStyle(document.querySelector('[data-test="nav"] a[href="/reels/"]')).display === 'none' || document.querySelector('[data-test="nav"] a[href="/reels/"]').getClientRects().length === 0))
     .catch(() => false);
   await dashboard.evaluate((sel) => document.querySelector(sel).click(), SIMPLIFY_SWITCH);
   const reelsBack = await instagram
-    .waitForFunction(() => !document.querySelector('[data-instahost-trim]'), { timeout: 5000, polling: 100 })
+    .waitForFunction(() => !document.querySelector('[data-thegram-trim]'), { timeout: 5000, polling: 100 })
     .then(() => true)
     .catch(() => false);
   check(browserName, 'simplify: turning it on hides the Reels entry in the sidebar; off brings it back', reelsHidden && reelsBack, JSON.stringify({ reelsHidden, reelsBack }));
@@ -1212,16 +1212,16 @@ async function exercise(browserName, browser, base, { restart }) {
   await instagram.goto('https://www.instagram.com/');
   await instagram.waitForSelector('[data-test="post-SMOKE111"]');
   await new Promise((resolve) => setTimeout(resolve, 1500));
-  const outside = await instagram.evaluate(() => !document.querySelector('[data-instahost-control="messages-only-note"]') && !document.querySelector('[data-test="nav"] a[href="/"]')?.closest('[data-instahost-trim]'));
+  const outside = await instagram.evaluate(() => !document.querySelector('[data-thegram-control="messages-only-note"]') && !document.querySelector('[data-test="nav"] a[href="/"]')?.closest('[data-thegram-trim]'));
   await setSetting('simplify.messagesOnlySchedule', 0);
   const always = await instagram
-    .waitForFunction(() => document.querySelector('[data-instahost-control="messages-only-note"]'), { timeout: 5000, polling: 100 })
+    .waitForFunction(() => document.querySelector('[data-thegram-control="messages-only-note"]'), { timeout: 5000, polling: 100 })
     .then(() => true)
     .catch(() => false);
   await setSetting('simplify.messagesOnly', false);
   await dashboard.evaluate((sel) => document.querySelector(sel).click(), SIMPLIFY_SWITCH);
   await instagram
-    .waitForFunction(() => !document.querySelector('[data-instahost-control="messages-only-note"]') && !document.querySelector('[data-instahost-trim]'), { timeout: 5000, polling: 100 })
+    .waitForFunction(() => !document.querySelector('[data-thegram-control="messages-only-note"]') && !document.querySelector('[data-thegram-trim]'), { timeout: 5000, polling: 100 })
     .catch(() => undefined);
   check(
     browserName,
@@ -1232,7 +1232,7 @@ async function exercise(browserName, browser, base, { restart }) {
 
   step = 'gallery';
   // Real files from disk, as a user would add them: a 1×1 PNG, a short WAV and a text file (refused).
-  const galleryFiles = mkdtempSync(join(tmpdir(), 'instahost-gallery-files-'));
+  const galleryFiles = mkdtempSync(join(tmpdir(), 'thegram-gallery-files-'));
   writeFileSync(join(galleryFiles, 'beach.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
   const wav = Buffer.alloc(44 + 800);
   wav.write('RIFF', 0);
@@ -1448,12 +1448,12 @@ async function exercise(browserName, browser, base, { restart }) {
   const datesBefore = await readDate();
   await dashboard.evaluate((sel) => document.querySelector(sel).click(), EXACT_SWITCH);
   const datesOn = await instagram
-    .waitForFunction(() => document.querySelector('[data-test="post-SMOKE111"] time')?.hasAttribute('data-instahost-date'), { timeout: 5000, polling: 100 })
+    .waitForFunction(() => document.querySelector('[data-test="post-SMOKE111"] time')?.hasAttribute('data-thegram-date'), { timeout: 5000, polling: 100 })
     .then(readDate)
     .catch(() => null);
   await dashboard.evaluate((sel) => document.querySelector(sel).click(), EXACT_SWITCH);
   const datesOff = await instagram
-    .waitForFunction(() => !document.querySelector('[data-instahost-date]'), { timeout: 5000, polling: 100 })
+    .waitForFunction(() => !document.querySelector('[data-thegram-date]'), { timeout: 5000, polling: 100 })
     .then(readDate)
     .catch(() => null);
   check(
@@ -1477,7 +1477,7 @@ async function exercise(browserName, browser, base, { restart }) {
   const DIRECT_SWITCH = '#feature-directLinks .ih-card-head .ih-switch';
   await dashboard.evaluate((sel) => document.querySelector(sel).click(), DIRECT_SWITCH);
   const directHref = await instagram
-    .waitForFunction(() => document.querySelector('[data-test="bio-link"]')?.hasAttribute('data-instahost-direct'), { timeout: 5000, polling: 100 })
+    .waitForFunction(() => document.querySelector('[data-test="bio-link"]')?.hasAttribute('data-thegram-direct'), { timeout: 5000, polling: 100 })
     .then(() => instagram.evaluate(() => document.querySelector('[data-test="bio-link"]').getAttribute('href')))
     .catch(() => null);
   await dashboard.evaluate((sel) => document.querySelector(sel).click(), DIRECT_SWITCH);
@@ -1504,12 +1504,12 @@ async function exercise(browserName, browser, base, { restart }) {
     select.dispatchEvent(new Event('change', { bubbles: true }));
   });
   const fontOn = await instagram
-    .waitForFunction(() => document.documentElement.getAttribute('data-instahost-font') === '5', { timeout: 5000, polling: 100 })
+    .waitForFunction(() => document.documentElement.getAttribute('data-thegram-font') === '5', { timeout: 5000, polling: 100 })
     .then(authorFont)
     .catch(() => null);
   await dashboard.evaluate((sel) => document.querySelector(sel).click(), FONT_SWITCH);
   const fontOff = await instagram
-    .waitForFunction(() => !document.documentElement.hasAttribute('data-instahost-font'), { timeout: 5000, polling: 100 })
+    .waitForFunction(() => !document.documentElement.hasAttribute('data-thegram-font'), { timeout: 5000, polling: 100 })
     .then(authorFont)
     .catch(() => null);
   check(
@@ -1524,12 +1524,12 @@ async function exercise(browserName, browser, base, { restart }) {
   const PHOTO_SWITCH = '#feature-photoViewer .ih-card-head .ih-switch';
   await dashboard.evaluate((sel) => document.querySelector(sel).click(), PHOTO_SWITCH);
   const photo = await instagram
-    .waitForFunction(() => document.querySelector('[data-test="post-SMOKEPH"] [data-instahost-control="photo-viewer"]'), { timeout: 5000, polling: 100 })
+    .waitForFunction(() => document.querySelector('[data-test="post-SMOKEPH"] [data-thegram-control="photo-viewer"]'), { timeout: 5000, polling: 100 })
     .then(async () => {
-      await instagram.evaluate(() => document.querySelector('[data-test="post-SMOKEPH"] [data-instahost-control="photo-viewer"]').click());
-      await instagram.waitForFunction(() => document.documentElement.querySelector('[data-instahost="image-viewer"]')?.shadowRoot?.querySelector('img')?.naturalWidth > 0, { timeout: 5000, polling: 100 });
+      await instagram.evaluate(() => document.querySelector('[data-test="post-SMOKEPH"] [data-thegram-control="photo-viewer"]').click());
+      await instagram.waitForFunction(() => document.documentElement.querySelector('[data-thegram="image-viewer"]')?.shadowRoot?.querySelector('img')?.naturalWidth > 0, { timeout: 5000, polling: 100 });
       return instagram.evaluate(() => {
-        const root = document.documentElement.querySelector('[data-instahost="image-viewer"]').shadowRoot;
+        const root = document.documentElement.querySelector('[data-thegram="image-viewer"]').shadowRoot;
         const img = root.querySelector('img');
         const result = { src: img.getAttribute('src'), natural: img.naturalWidth, title: root.querySelector('h2').textContent };
         root.querySelector('button[aria-label="Close"]').click();
@@ -1539,7 +1539,7 @@ async function exercise(browserName, browser, base, { restart }) {
     .catch((error) => ({ error: String(error).slice(0, 100) }));
   await dashboard.evaluate((sel) => document.querySelector(sel).click(), PHOTO_SWITCH);
   const photoGone = await instagram
-    .waitForFunction(() => !document.querySelector('[data-instahost-control="photo-viewer"]'), { timeout: 5000, polling: 100 })
+    .waitForFunction(() => !document.querySelector('[data-thegram-control="photo-viewer"]'), { timeout: 5000, polling: 100 })
     .then(() => true)
     .catch(() => false);
   check(
@@ -1606,7 +1606,7 @@ async function exercise(browserName, browser, base, { restart }) {
     await dashboard.waitForFunction(() => document.querySelector('#app-lock h3')?.textContent === 'On', { timeout: 15000, polling: 100 });
     await instagram.goto('https://www.instagram.com/');
     await instagram.waitForSelector('[data-test="post-SMOKE111"]');
-    lockResult.openWhileUnlocked = await instagram.evaluate(() => !document.documentElement.hasAttribute('data-instahost-locked'));
+    lockResult.openWhileUnlocked = await instagram.evaluate(() => !document.documentElement.hasAttribute('data-thegram-locked'));
     // Lock from the popup's "Lock Instagram now" (shown only while a passcode is set).
     const unlockedPopup = await browser.newPage();
     collectErrors(unlockedPopup, errors);
@@ -1621,7 +1621,7 @@ async function exercise(browserName, browser, base, { restart }) {
       .catch(() => false);
     await unlockedPopup.close();
     lockResult.instagramLocked = await instagram
-      .waitForFunction(() => document.documentElement.hasAttribute('data-instahost-locked') && document.documentElement.querySelector('[data-instahost="app-lock"]'), { timeout: 5000, polling: 100 })
+      .waitForFunction(() => document.documentElement.hasAttribute('data-thegram-locked') && document.documentElement.querySelector('[data-thegram="app-lock"]'), { timeout: 5000, polling: 100 })
       .then(() => instagram.evaluate(() => getComputedStyle(document.body).visibility))
       .catch(() => null);
     lockResult.dashboardLocked = await dashboard
@@ -1630,7 +1630,7 @@ async function exercise(browserName, browser, base, { restart }) {
       .catch(() => false);
     // A fresh load stays covered from the start (document_start).
     await instagram.goto('https://www.instagram.com/');
-    lockResult.lockedOnLoad = await instagram.evaluate(() => document.documentElement.hasAttribute('data-instahost-locked') && getComputedStyle(document.body).visibility === 'hidden');
+    lockResult.lockedOnLoad = await instagram.evaluate(() => document.documentElement.hasAttribute('data-thegram-locked') && getComputedStyle(document.body).visibility === 'hidden');
     const lockPopup = await browser.newPage();
     collectErrors(lockPopup, errors);
     await openExtensionPage(lockPopup, `${base}/popup.html`, '.ih-lock-gate');
@@ -1649,12 +1649,12 @@ async function exercise(browserName, browser, base, { restart }) {
       .catch(() => false);
     await tryCode('smoke-2468');
     lockResult.unlockedInstagram = await instagram
-      .waitForFunction(() => !document.documentElement.hasAttribute('data-instahost-locked') && getComputedStyle(document.body).visibility === 'visible', { timeout: 10000, polling: 100 })
+      .waitForFunction(() => !document.documentElement.hasAttribute('data-thegram-locked') && getComputedStyle(document.body).visibility === 'visible', { timeout: 10000, polling: 100 })
       .then(() => true)
       .catch(() => false);
     await lockPopup.close();
     await dashboard.waitForFunction(() => !document.querySelector('#app').hidden, { timeout: 5000, polling: 100 });
-    // Unlock on the Instagram page itself: the passcode form is InstaHost's unlock.html, framed on the closed cover.
+    // Unlock on the Instagram page itself: the passcode form is TheGram's unlock.html, framed on the closed cover.
     try {
       const relockPopup = await browser.newPage();
       collectErrors(relockPopup, errors);
@@ -1662,10 +1662,10 @@ async function exercise(browserName, browser, base, { restart }) {
       await relockPopup.waitForFunction(() => [...document.querySelectorAll('.ih-popup-footer button')].some((b) => b.textContent === 'Lock Instagram now' && !b.hidden), { timeout: 5000, polling: 100 });
       await relockPopup.evaluate(() => [...document.querySelectorAll('.ih-popup-footer button')].find((b) => b.textContent === 'Lock Instagram now').click());
       await relockPopup.close();
-      await instagram.waitForFunction(() => document.documentElement.hasAttribute('data-instahost-locked'), { timeout: 5000, polling: 100 });
+      await instagram.waitForFunction(() => document.documentElement.hasAttribute('data-thegram-locked'), { timeout: 5000, polling: 100 });
       // Instagram's own scripts see a closed host: no shadow root, no frame, no input.
       inPage.pageCannotReach = await instagram.evaluate(() => {
-        const host = document.querySelector('[data-instahost="app-lock"]');
+        const host = document.querySelector('[data-thegram="app-lock"]');
         return Boolean(host) && host.shadowRoot === null && !document.querySelector('iframe[src*="unlock.html"]') && !document.querySelector('input[type="password"]');
       });
       const deadline = Date.now() + 10000;
@@ -1695,10 +1695,10 @@ async function exercise(browserName, browser, base, { restart }) {
           .waitForFunction(() => document.querySelector('.ih-lock-gate [role="status"]').textContent === 'That passcode is not right.', { timeout: 10000, polling: 100 })
           .then(() => true)
           .catch(() => false);
-        inPage.stillLocked = await instagram.evaluate(() => document.documentElement.hasAttribute('data-instahost-locked'));
+        inPage.stillLocked = await instagram.evaluate(() => document.documentElement.hasAttribute('data-thegram-locked'));
         await submitCode('smoke-2468');
         inPage.unlocked = await instagram
-          .waitForFunction(() => !document.documentElement.hasAttribute('data-instahost-locked') && !document.querySelector('[data-instahost="app-lock"]') && getComputedStyle(document.body).visibility === 'visible', { timeout: 10000, polling: 100 })
+          .waitForFunction(() => !document.documentElement.hasAttribute('data-thegram-locked') && !document.querySelector('[data-thegram="app-lock"]') && getComputedStyle(document.body).visibility === 'visible', { timeout: 10000, polling: 100 })
           .then(() => true)
           .catch(() => false);
       }
@@ -1718,7 +1718,7 @@ async function exercise(browserName, browser, base, { restart }) {
           }
         })
         .catch(() => {});
-      await instagram.waitForFunction(() => !document.documentElement.hasAttribute('data-instahost-locked'), { timeout: 10000, polling: 100 }).catch(() => {});
+      await instagram.waitForFunction(() => !document.documentElement.hasAttribute('data-thegram-locked'), { timeout: 10000, polling: 100 }).catch(() => {});
       await rescue.close().catch(() => {});
     }
     await dashboard.waitForFunction(() => !document.querySelector('#app').hidden, { timeout: 10000, polling: 100 }).catch(() => {});
@@ -1748,7 +1748,7 @@ async function exercise(browserName, browser, base, { restart }) {
       lockResult.turnedOff === true,
     JSON.stringify(lockResult),
   );
-  const IN_PAGE_CHECK = 'app lock on the page: the lock screen holds InstaHost\'s framed passcode form (unreachable from Instagram\'s scripts); a wrong passcode keeps it locked, the right one unlocks';
+  const IN_PAGE_CHECK = 'app lock on the page: the lock screen holds TheGram\'s framed passcode form (unreachable from Instagram\'s scripts); a wrong passcode keeps it locked, the right one unlocks';
   if (browserName === 'firefox' && inPage.frame === 'missing' && inPage.pageCannotReach === true) {
     // Firefox's WebDriver BiDi does not expose moz-extension:// frames inside a web page, so the form cannot be driven here.
     results.push({ browser: browserName, check: IN_PAGE_CHECK, result: 'info', detail: `not verifiable: Firefox's BiDi does not list the moz-extension frame; ${JSON.stringify(inPage)}` });
@@ -1784,25 +1784,25 @@ async function exercise(browserName, browser, base, { restart }) {
   await new Promise((resolve) => setTimeout(resolve, 4500));
   const background = await instagram.evaluate(() => ({
     state: document.visibilityState,
-    covered: Boolean(document.querySelector('[data-instahost-control="reel-limit-note"]')),
+    covered: Boolean(document.querySelector('[data-thegram-control="reel-limit-note"]')),
   }));
   check(browserName, 'reel limits: no time counts while the Reels tab is in the background', background.state === 'hidden' && !background.covered, JSON.stringify(background));
   // Later steps here only click, so the dashboard needs no keyboard focus again.
   await front(instagram);
   const shownState = await instagram.evaluate(() => document.visibilityState);
   const limitTimer = await instagram
-    .waitForFunction(() => document.querySelector('[data-instahost-control="reel-limit-timer"]')?.textContent, { timeout: 5000, polling: 100 })
+    .waitForFunction(() => document.querySelector('[data-thegram-control="reel-limit-timer"]')?.textContent, { timeout: 5000, polling: 100 })
     .then((handle) => handle.jsonValue())
     .catch(() => null);
   const coveredAt = Date.now();
   const limitCover = await instagram
-    .waitForFunction(() => document.querySelector('main [data-instahost-control="reel-limit-note"] h2')?.textContent, { timeout: 10000, polling: 100 })
+    .waitForFunction(() => document.querySelector('main [data-thegram-control="reel-limit-note"] h2')?.textContent, { timeout: 10000, polling: 100 })
     .then((handle) => handle.jsonValue())
     .catch(() => null);
   const coverWait = Date.now() - coveredAt;
   const moreTime = await instagram
     .evaluate(() => {
-      const button = Array.from(document.querySelectorAll('[data-instahost-control="reel-limit-note"] button')).find((b) => b.textContent === '5 more minutes');
+      const button = Array.from(document.querySelectorAll('[data-thegram-control="reel-limit-note"] button')).find((b) => b.textContent === '5 more minutes');
       button?.click();
       return Boolean(button);
     })
@@ -1810,7 +1810,7 @@ async function exercise(browserName, browser, base, { restart }) {
       clicked
         ? instagram
             .waitForFunction(
-              () => !document.querySelector('[data-instahost-control="reel-limit-note"]') && /^5 minutes left today$/.test(document.querySelector('[data-instahost-control="reel-limit-timer"]')?.textContent ?? ''),
+              () => !document.querySelector('[data-thegram-control="reel-limit-note"]') && /^5 minutes left today$/.test(document.querySelector('[data-thegram-control="reel-limit-timer"]')?.textContent ?? ''),
               { timeout: 5000, polling: 100 },
             )
             .then(() => true)
@@ -1825,7 +1825,7 @@ async function exercise(browserName, browser, base, { restart }) {
   );
   await dashboard.evaluate((sel) => document.querySelector(sel).click(), LIMITS_SWITCH);
   const limitsGone = await instagram
-    .waitForFunction(() => !document.querySelector('[data-instahost-control^="reel-limit"]'), { timeout: 5000, polling: 100 })
+    .waitForFunction(() => !document.querySelector('[data-thegram-control^="reel-limit"]'), { timeout: 5000, polling: 100 })
     .then(() => true)
     .catch(() => false);
   check(browserName, 'reel limits: turning it off removes the counter and the note', limitsGone);
@@ -1858,11 +1858,11 @@ async function exercise(browserName, browser, base, { restart }) {
     await openExtensionPage(savedGallery, `${base}/gallery.html`, '#gallery-account');
     await savedGallery.waitForFunction(() => document.querySelector('#gallery-account')?.value, { timeout: 5000, polling: 100 });
     await instagram.goto('https://www.instagram.com/');
-    const button = '[data-test="post-SMOKE111"] [data-instahost-control="download"]';
+    const button = '[data-test="post-SMOKE111"] [data-thegram-control="download"]';
     await instagram.waitForSelector(button, { timeout: 5000 });
     await instagram.evaluate((selector) => {
       document.querySelector(selector).click();
-      document.querySelector('[data-instahost="download-menu"]').shadowRoot.querySelector('[data-id="gallery"]').click();
+      document.querySelector('[data-thegram="download-menu"]').shadowRoot.querySelector('[data-id="gallery"]').click();
     }, button);
     await instagram.waitForFunction((selector) => ['saved', 'error'].includes(document.querySelector(selector)?.dataset.state), { timeout: 10000, polling: 100 }, button);
     gallerySaveResult.feedback = await instagram.$eval(button, (el) => el.getAttribute('aria-label'));
@@ -1908,11 +1908,11 @@ async function exercise(browserName, browser, base, { restart }) {
     await instagram.goto('https://www.instagram.com/');
     await instagram.waitForSelector('[data-test="post-SMOKE111"]');
     await featureOn('accentColor', true);
-    const painted = await waitIn(instagram, () => document.documentElement.getAttribute('data-instahost-accent') === '1');
+    const painted = await waitIn(instagram, () => document.documentElement.getAttribute('data-thegram-accent') === '1');
     const variable = await instagram.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ig-primary-button').trim());
     const preview = await dashboard.$eval('#feature-accentColor .ih-live-preview', (el) => el.style.getPropertyValue('--ih-sample-accent'));
     await featureOn('accentColor', false);
-    const restored = await waitIn(instagram, () => !document.documentElement.hasAttribute('data-instahost-accent'));
+    const restored = await waitIn(instagram, () => !document.documentElement.hasAttribute('data-thegram-accent'));
     check(browserName, 'accent color: on sets Instagram’s button color live, the dashboard preview follows, off restores',
       painted && variable === '#8b7bff' && preview === '#8b7bff' && restored, JSON.stringify({ painted, variable, preview, restored }));
   });
@@ -1922,7 +1922,7 @@ async function exercise(browserName, browser, base, { restart }) {
     await instagram.evaluate(() => {
       const copy = document.querySelector('[data-test="post-SMOKE222"]').cloneNode(true);
       copy.setAttribute('data-test', 'post-SMOKEAI');
-      copy.querySelectorAll('[data-instahost]').forEach((el) => el.remove());
+      copy.querySelectorAll('[data-thegram]').forEach((el) => el.remove());
       copy.querySelector('.header').insertAdjacentHTML('afterbegin', '<span>AI info</span>');
       document.querySelector('.feed').append(copy);
     });
@@ -1942,17 +1942,17 @@ async function exercise(browserName, browser, base, { restart }) {
       const rows = ['ava', 'ben', 'zoe.k', 'dan'].map((u) => `<div class="row" data-test="list-${u}"><a href="/${u}/"><img alt="" src="data:,"></a><a href="/${u}/">${u}</a><span>Name ${u}</span></div>`).join('');
       document.body.insertAdjacentHTML('beforeend', `<div role="dialog" data-test="followers"><h1>Followers</h1><div class="rows">${rows}</div></div>`);
     });
-    const box = await waitIn(instagram, () => document.querySelector('[data-test="followers"] [data-instahost-control="list-filter"] input'));
+    const box = await waitIn(instagram, () => document.querySelector('[data-test="followers"] [data-thegram-control="list-filter"] input'));
     await front(instagram);
-    await instagram.focus('[data-test="followers"] [data-instahost-control="list-filter"] input');
+    await instagram.focus('[data-test="followers"] [data-thegram-control="list-filter"] input');
     await instagram.keyboard.type('zoe');
     const filtered = await waitIn(instagram, () => [...document.querySelectorAll('[data-test="followers"] .row')].filter((r) => getComputedStyle(r).display !== 'none').map((r) => r.dataset.test).join() === 'list-zoe.k');
     await instagram.keyboard.press('Escape');
     const cleared = await waitIn(instagram, () => [...document.querySelectorAll('[data-test="followers"] .row')].every((r) => getComputedStyle(r).display !== 'none'));
-    const name = await instagram.$eval('[data-test="followers"] [data-instahost-control="list-filter"] input', (el) => el.getAttribute('aria-label')).catch(() => null);
+    const name = await instagram.$eval('[data-test="followers"] [data-thegram-control="list-filter"] input', (el) => el.getAttribute('aria-label')).catch(() => null);
     await instagram.evaluate(() => document.querySelector('[data-test="followers"]').remove());
     check(browserName, 'find in lists: a named search box over an account list; typing narrows it, Escape clears it',
-      box && filtered && cleared && name === 'Find in this list (InstaHost)', JSON.stringify({ box, filtered, cleared, name }));
+      box && filtered && cleared && name === 'Find in this list (TheGram)', JSON.stringify({ box, filtered, cleared, name }));
   });
 
   await attempt('simplify: sidebar order', async () => {
@@ -1961,10 +1961,10 @@ async function exercise(browserName, browser, base, { restart }) {
     await setSetting('simplify.navOrder', 1);
     const ordered = await waitIn(instagram, () => {
       const item = document.querySelector('[data-test="nav"] a[href="/direct/inbox/"]')?.parentElement;
-      return item?.getAttribute('data-instahost-order') === '0' && getComputedStyle(item).order === '-10';
+      return item?.getAttribute('data-thegram-order') === '0' && getComputedStyle(item).order === '-10';
     });
     await setSetting('simplify.navOrder', 0);
-    const unordered = await waitIn(instagram, () => !document.querySelector('[data-instahost-order]'));
+    const unordered = await waitIn(instagram, () => !document.querySelector('[data-thegram-order]'));
     await featureOn('simplify', false);
     check(browserName, 'simplify: "Messages first" gives the Messages entry CSS order -10 live; Instagram’s order restores it', ordered && unordered, JSON.stringify({ ordered, unordered }));
   });
@@ -1989,10 +1989,10 @@ async function exercise(browserName, browser, base, { restart }) {
   await attempt('chat tools and ghost: mark as read', async () => {
     step = 'chat tools: hidden chats';
     await instagram.goto('https://www.instagram.com/direct/t/111/');
-    // A rendered chat has its message box; without one InstaHost waits, as it does over the loading skeleton.
+    // A rendered chat has its message box; without one TheGram waits, as it does over the loading skeleton.
     await instagram.waitForSelector('main');
     await instagram.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend', '<div role="textbox" contenteditable="true" aria-label="Message"></div>'));
-    const hideButton = '[data-instahost-control="hide-chat"]';
+    const hideButton = '[data-thegram-control="hide-chat"]';
     const offered = await waitIn(instagram, (s) => document.querySelector(s)?.textContent === 'Hide this chat', hideButton);
     await front(instagram);
     await instagram.focus(hideButton);
@@ -2003,7 +2003,7 @@ async function exercise(browserName, browser, base, { restart }) {
     await instagram.waitForSelector('main');
     await instagram.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend', '<div role="list" data-test="inbox"><a href="/direct/t/111/" data-test="row-111"><img alt="" src="data:,"><span>friend</span></a><a href="/direct/t/222/" data-test="row-222"><img alt="" src="data:,"><span>other</span></a></div>'));
     const outOfInbox = await waitIn(instagram, () => getComputedStyle(document.querySelector('[data-test="row-111"]')).display === 'none' && getComputedStyle(document.querySelector('[data-test="row-222"]')).display !== 'none');
-    const note = await instagram.$eval('[data-instahost-control="hidden-chats-note"]', (el) => el.textContent).catch(() => null);
+    const note = await instagram.$eval('[data-thegram-control="hidden-chats-note"]', (el) => el.textContent).catch(() => null);
     await removeStored(`acct:${fixtureAccount}:hiddenChats`);
     const shownAgain = await waitIn(instagram, () => getComputedStyle(document.querySelector('[data-test="row-111"]')).display !== 'none');
     check(browserName, 'chat tools: "Hide this chat" by keyboard stores it for the account, hides its inbox row with a note; forgetting it shows the row',
@@ -2015,7 +2015,7 @@ async function exercise(browserName, browser, base, { restart }) {
     await instagram.goto('https://www.instagram.com/direct/t/111/');
     await instagram.waitForSelector('main');
     await instagram.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend', '<div role="textbox" contenteditable="true" aria-label="Message"></div>'));
-    const readButton = '[data-instahost-control="ghost-mark-read"]';
+    const readButton = '[data-thegram-control="ghost-mark-read"]';
     const hasButton = await waitIn(instagram, (s) => document.querySelector(s), readButton);
     const before = instagramRequests.filter((u) => u.includes('/api/graphql')).length;
     await instagram.evaluate(() => fetch('/api/graphql', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'fb_api_req_friendly_name=useIGDMarkThreadAsReadMutation&variables=%7B%22thread_id%22%3A%22111%22%7D' }).then(() => undefined));
@@ -2034,9 +2034,9 @@ async function exercise(browserName, browser, base, { restart }) {
     step = 'chat backgrounds';
     await featureOn('chatBackgrounds', true);
     await instagram.goto('https://www.instagram.com/direct/t/111/');
-    const painted = await waitIn(instagram, () => document.querySelector('main')?.getAttribute('data-instahost-chat-bg') === '1' && getComputedStyle(document.querySelector('main')).backgroundColor === 'rgb(0, 0, 0)');
+    const painted = await waitIn(instagram, () => document.querySelector('main')?.getAttribute('data-thegram-chat-bg') === '1' && getComputedStyle(document.querySelector('main')).backgroundColor === 'rgb(0, 0, 0)');
     await featureOn('chatBackgrounds', false);
-    const plain = await waitIn(instagram, () => !document.querySelector('[data-instahost-chat-bg]'));
+    const plain = await waitIn(instagram, () => !document.querySelector('[data-thegram-chat-bg]'));
     check(browserName, 'chat backgrounds: a chat gets the pure black background live; off removes it', painted && plain, JSON.stringify({ painted, plain }));
   });
 
@@ -2084,7 +2084,7 @@ async function exercise(browserName, browser, base, { restart }) {
     await instagram.waitForSelector('main');
     await front(instagram);
     // A real clip, recorded in the page from a canvas, so the extension's own world sees it play and end.
-    // Page-world property overrides would not reach InstaHost's isolated world.
+    // Page-world property overrides would not reach TheGram's isolated world.
     const clip = await instagram.evaluate(async (markup) => {
       document.querySelector('main').innerHTML = `<div class="scroller">${markup}</div>`;
       for (const reel of document.querySelectorAll('.reel')) reel.style.cssText = 'display:block;height:900px';
@@ -2126,15 +2126,15 @@ await attempt('story tools: mark as seen', async () => {
     step = 'story tools: mark as seen';
     await featureOn('ghostMode', true);
     await instagram.goto(`https://www.instagram.com/stories/smoke.someone/3456/`);
-    await instagram.waitForSelector('[data-instahost-control="story-tools"]', { timeout: 6000 });
+    await instagram.waitForSelector('[data-thegram-control="story-tools"]', { timeout: 6000 });
     const before = instagramRequests.filter((u) => u.includes('/api/graphql')).length;
     await instagram.evaluate(() => fetch('/api/graphql', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'fb_api_req_friendly_name=PolarisStoriesV3SeenMutation&variables=%7B%22reelMediaId%22%3A%223456%22%7D' }).then(() => undefined));
     await new Promise((resolve) => setTimeout(resolve, 600));
     const held = instagramRequests.filter((u) => u.includes('/api/graphql')).length === before;
-    await instagram.evaluate(() => document.querySelector('[data-instahost-control="story-tools"]').click());
-    const offered = await waitIn(instagram, () => document.querySelector('[data-instahost="story-menu"]')?.shadowRoot?.querySelector('[data-id="seen"]'));
-    await instagram.evaluate(() => document.querySelector('[data-instahost="story-menu"]').shadowRoot.querySelector('[data-id="seen"]').click());
-    const told = await waitIn(instagram, () => document.querySelector('[data-instahost="story-menu"]')?.shadowRoot?.textContent.includes('Marked as seen'));
+    await instagram.evaluate(() => document.querySelector('[data-thegram-control="story-tools"]').click());
+    const offered = await waitIn(instagram, () => document.querySelector('[data-thegram="story-menu"]')?.shadowRoot?.querySelector('[data-id="seen"]'));
+    await instagram.evaluate(() => document.querySelector('[data-thegram="story-menu"]').shadowRoot.querySelector('[data-id="seen"]').click());
+    const told = await waitIn(instagram, () => document.querySelector('[data-thegram="story-menu"]')?.shadowRoot?.textContent.includes('Marked as seen'));
     await new Promise((resolve) => setTimeout(resolve, 600));
     const sentOnce = instagramRequests.filter((u) => u.includes('/api/graphql')).length === before + 1;
     await featureOn('ghostMode', false);
@@ -2181,7 +2181,7 @@ await attempt('story tools: mark as seen', async () => {
         <div role="button" data-test="row-pin"><img alt="" src="data:,"><span>Pin</span><span>smoke.pin</span></div></div></div>`));
     const pinned = await waitIn(instagram, () => {
       const pin = document.querySelector('[data-test="row-pin"]');
-      return pin?.getAttribute('data-instahost-pin') === '0' && pin.getBoundingClientRect().top < document.querySelector('[data-test="row-a"]').getBoundingClientRect().top;
+      return pin?.getAttribute('data-thegram-pin') === '0' && pin.getBoundingClientRect().top < document.querySelector('[data-test="row-a"]').getBoundingClientRect().top;
     });
     await instagram.evaluate(() => document.querySelector('[data-test="share"]').remove());
     await savePinned('');
@@ -2192,8 +2192,8 @@ await attempt('story tools: mark as seen', async () => {
     await instagram.goto('https://www.instagram.com/direct/t/333/');
     await instagram.waitForSelector('main');
     await instagram.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend', '<div class="messages"><div class="msg"><a href="/reel/SHAREDR/" data-test="shared-reel">reel</a></div></div>'));
-    const folded = await waitIn(instagram, () => getComputedStyle(document.querySelector('[data-test="shared-reel"]')).display === 'none' && document.querySelector('[data-instahost-control="folded-reel"] button'));
-    await instagram.evaluate(() => document.querySelector('[data-instahost-control="folded-reel"] button').click());
+    const folded = await waitIn(instagram, () => getComputedStyle(document.querySelector('[data-test="shared-reel"]')).display === 'none' && document.querySelector('[data-thegram-control="folded-reel"] button'));
+    await instagram.evaluate(() => document.querySelector('[data-thegram-control="folded-reel"] button').click());
     const shown = await waitIn(instagram, () => getComputedStyle(document.querySelector('[data-test="shared-reel"]')).display !== 'none');
 
     step = 'chat tools: Notes row';
@@ -2254,11 +2254,11 @@ await attempt('story tools: mark as seen', async () => {
     await new Promise((resolve) => setTimeout(resolve, 300));
     await instagram.evaluate(() => document.querySelector('[data-test="reel-SMOKEM"] video').dispatchEvent(new Event('play')));
     const song = await instagram
-      .waitForFunction(() => document.querySelector('[data-instahost-control="reel-music"]')?.textContent.includes('Smoke Song – Fixture Band'), { timeout: 6000, polling: 100 })
-      .then(() => instagram.$eval('[data-instahost-control="reel-music"]', (el) => ({ text: el.textContent, name: el.getAttribute('aria-label') })))
+      .waitForFunction(() => document.querySelector('[data-thegram-control="reel-music"]')?.textContent.includes('Smoke Song – Fixture Band'), { timeout: 6000, polling: 100 })
+      .then(() => instagram.$eval('[data-thegram-control="reel-music"]', (el) => ({ text: el.textContent, name: el.getAttribute('aria-label') })))
       .catch(() => null);
     await setSetting('videoControls.reelMusic', false);
-    const gone = await waitIn(instagram, () => !document.querySelector('[data-instahost-control="reel-music"]'));
+    const gone = await waitIn(instagram, () => !document.querySelector('[data-thegram-control="reel-music"]'));
     musicFixture = false;
     check(browserName, 'song on a reel: the credited song shows on the reel after it plays, named; off removes it', Boolean(song) && gone, JSON.stringify({ song, gone }));
   });
@@ -2266,7 +2266,7 @@ await attempt('story tools: mark as seen', async () => {
   await attempt('PRD check 3', async () => {
     step = 'PRD check 3: client-side navigation';
     await instagram.goto('https://www.instagram.com/');
-    await instagram.waitForSelector('[data-test="post-SMOKE111"] [data-instahost-control="download"]');
+    await instagram.waitForSelector('[data-test="post-SMOKE111"] [data-thegram-control="download"]');
     // Instagram's own kind of navigation: pushState and a re-rendered <main>, three rounds of feed → reels → messages → feed,
     // with the feed's posts recycled for other posts each time.
     const rounds = [];
@@ -2285,19 +2285,19 @@ await attempt('story tools: mark as seen', async () => {
         history.pushState(null, '', '/');
         document.querySelector('main').innerHTML = `<div class="feed">${posts}</div>`;
       }, feedPost(`NAVA${round}`) + feedPost(`NAVB${round}`));
-      const settled = await waitIn(instagram, (r) => [`NAVA${r}`, `NAVB${r}`].every((id) => document.querySelector(`[data-test="post-${id}"] [data-instahost-control="download"]`)), round);
+      const settled = await waitIn(instagram, (r) => [`NAVA${r}`, `NAVB${r}`].every((id) => document.querySelector(`[data-test="post-${id}"] [data-thegram-control="download"]`)), round);
       rounds.push(await instagram.evaluate((r) => ({
         settled: true,
-        perPost: [`NAVA${r}`, `NAVB${r}`].map((id) => document.querySelectorAll(`[data-test="post-${id}"] [data-instahost-control="download"]`).length),
-        orphans: document.querySelectorAll('[data-instahost-control="download"]').length - document.querySelectorAll('article [data-instahost-control="download"]').length,
-        reelsControlsLeft: document.querySelectorAll('.reel [data-instahost-control]').length,
+        perPost: [`NAVA${r}`, `NAVB${r}`].map((id) => document.querySelectorAll(`[data-test="post-${id}"] [data-thegram-control="download"]`).length),
+        orphans: document.querySelectorAll('[data-thegram-control="download"]').length - document.querySelectorAll('article [data-thegram-control="download"]').length,
+        reelsControlsLeft: document.querySelectorAll('.reel [data-thegram-control]').length,
       }), round).then((r) => ({ ...r, settled })));
     }
     // A stale action would look up the old post: the menu on a recycled post must ask for the new one.
     const before = instagramRequests.length;
     await instagram.evaluate(() => {
-      document.querySelector('[data-test="post-NAVA2"] [data-instahost-control="download"]').click();
-      document.querySelector('[data-instahost="download-menu"]').shadowRoot.querySelector('[data-id="local"]').click();
+      document.querySelector('[data-test="post-NAVA2"] [data-thegram-control="download"]').click();
+      document.querySelector('[data-thegram="download-menu"]').shadowRoot.querySelector('[data-id="local"]').click();
     });
     await new Promise((resolve) => setTimeout(resolve, 800));
     const asked = instagramRequests.slice(before).filter((u) => u.includes('/api/v1/media/'));
@@ -2315,7 +2315,7 @@ await attempt('story tools: mark as seen', async () => {
 }
 
 async function runChrome() {
-  const profile = mkdtempSync(join(tmpdir(), 'instahost-chrome-'));
+  const profile = mkdtempSync(join(tmpdir(), 'thegram-chrome-'));
   // SMOKE_CHROME_EXTENSION: install another build, such as the store zip unpacked (P4 clean install).
   const extension = process.env.SMOKE_CHROME_EXTENSION ?? join(ROOT, '.output', 'chrome-mv3');
   const launch = () =>

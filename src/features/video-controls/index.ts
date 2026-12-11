@@ -36,9 +36,9 @@ import { VIDEO_CONTROLS } from '../catalog';
 export const SEEK_NAME = 'video-seek';
 export const PIP_NAME = 'video-pip';
 export const DATE_NAME = 'reel-date';
-const DATE_SELECTOR = `[data-instahost-control="${DATE_NAME}"]`;
+const DATE_SELECTOR = `[data-thegram-control="${DATE_NAME}"]`;
 export const MUSIC_NAME = 'reel-music';
-const MUSIC_SELECTOR = `[data-instahost-control="${MUSIC_NAME}"]`;
+const MUSIC_SELECTOR = `[data-thegram-control="${MUSIC_NAME}"]`;
 
 /** "Song – Artist" for a credited sound; just the title when no artist is named. */
 export function musicText(music: MusicInfo): string {
@@ -53,8 +53,8 @@ export function reelDateText(takenAt: number, now = Date.now()): string {
   const date = reelDateFormat.format(new Date(takenAt * 1000));
   return ago ? `${ago} · ${date}` : date;
 }
-const SEEK_SELECTOR = `[data-instahost-control="${SEEK_NAME}"]`;
-const PIP_SELECTOR = `[data-instahost-control="${PIP_NAME}"]`;
+const SEEK_SELECTOR = `[data-thegram-control="${SEEK_NAME}"]`;
+const PIP_SELECTOR = `[data-thegram-control="${PIP_NAME}"]`;
 /** Seconds skipped by the arrow keys on the seek bar. */
 export const SEEK_STEP = 5;
 
@@ -235,8 +235,8 @@ function startVideoControls(ctx: FeatureContext): void {
     if (input && input.parentElement!.parentElement !== anchor) anchor.append(input.parentElement!);
     if (!input) {
       const wrap = doc.createElement('div');
-      wrap.setAttribute('data-instahost', '');
-      wrap.setAttribute('data-instahost-control', SEEK_NAME);
+      wrap.setAttribute('data-thegram', '');
+      wrap.setAttribute('data-thegram-control', SEEK_NAME);
       input = doc.createElement('input');
       input.type = 'range';
       input.min = '0';
@@ -277,8 +277,8 @@ function startVideoControls(ctx: FeatureContext): void {
     if (!strip || strip.querySelector(`:scope > ${PIP_SELECTOR}`)) return;
     const control = doc.createElement('button');
     control.type = 'button';
-    control.setAttribute('data-instahost', '');
-    control.setAttribute('data-instahost-control', PIP_NAME);
+    control.setAttribute('data-thegram', '');
+    control.setAttribute('data-thegram-control', PIP_NAME);
     control.append(createIcon(doc, 'pip', 18));
     pipLabel(control, doc.pictureInPictureElement === video);
     addStripControl(strip, control, PIP_NAME);
@@ -427,18 +427,18 @@ function startVideoControls(ctx: FeatureContext): void {
         }
         if (!ref) return;
         // Already asked for this reel, whether or not it had anything to show.
-        if (anchor.dataset.instahostInfoFor === ref.shortcode) return;
+        if (anchor.dataset.thegramInfoFor === ref.shortcode) return;
         anchor.querySelector(DATE_SELECTOR)?.remove();
         anchor.querySelector(MUSIC_SELECTOR)?.remove();
-        anchor.dataset.instahostInfoFor = ref.shortcode;
+        anchor.dataset.thegramInfoFor = ref.shortcode;
         // MediaApi caches answers, so replaying a reel asks nothing new.
         void api.mediaInfo(ref.shortcode).then(
           (info) => {
-            if (scope.disposed || !anchor.isConnected || anchor.dataset.instahostInfoFor !== ref.shortcode) return;
+            if (scope.disposed || !anchor.isConnected || anchor.dataset.thegramInfoFor !== ref.shortcode) return;
             if (dateOn && info.stats.takenAt !== null && !anchor.querySelector(`:scope > ${DATE_SELECTOR}`)) {
               const pill = doc.createElement('span');
-              pill.setAttribute('data-instahost', '');
-              pill.setAttribute('data-instahost-control', DATE_NAME);
+              pill.setAttribute('data-thegram', '');
+              pill.setAttribute('data-thegram-control', DATE_NAME);
               pill.dataset.code = ref.shortcode;
               pill.textContent = reelDateText(info.stats.takenAt);
               anchor.append(pill);
@@ -447,8 +447,8 @@ function startVideoControls(ctx: FeatureContext): void {
               const label = musicText(info.music);
               const button = doc.createElement('button');
               button.type = 'button';
-              button.setAttribute('data-instahost', '');
-              button.setAttribute('data-instahost-control', MUSIC_NAME);
+              button.setAttribute('data-thegram', '');
+              button.setAttribute('data-thegram-control', MUSIC_NAME);
               button.dataset.code = ref.shortcode;
               // Sits under the date when the date is shown too.
               if (dateOn) button.dataset.belowDate = '';
@@ -491,7 +491,7 @@ function startVideoControls(ctx: FeatureContext): void {
   scope.add(() => {
     for (const pill of Array.from(doc.querySelectorAll(DATE_SELECTOR))) pill.remove();
     for (const song of Array.from(doc.querySelectorAll(MUSIC_SELECTOR))) song.remove();
-    for (const anchor of Array.from(doc.querySelectorAll<HTMLElement>('[data-instahost-info-for]'))) delete anchor.dataset.instahostInfoFor;
+    for (const anchor of Array.from(doc.querySelectorAll<HTMLElement>('[data-thegram-info-for]'))) delete anchor.dataset.thegramInfoFor;
     for (const wrap of Array.from(doc.querySelectorAll(SEEK_SELECTOR))) wrap.remove();
     for (const control of Array.from(doc.querySelectorAll(PIP_SELECTOR))) releaseStripControl(control);
     dragging = null;
@@ -542,7 +542,7 @@ export function shortcutFor(event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'meta
   }
 }
 
-/** Text fields, message boxes and InstaHost's own inputs keep every key. */
+/** Text fields, message boxes and TheGram's own inputs keep every key. */
 export function isTypingTarget(target: EventTarget | null): boolean {
   if (!target || typeof (target as Element).closest !== 'function') return false;
   const element = target as Element;
@@ -558,7 +558,7 @@ export function currentVideo(doc: Document, win: Window): HTMLVideoElement | nul
   let best: HTMLVideoElement | null = null;
   let bestScore = 0;
   for (const video of Array.from(doc.querySelectorAll<HTMLVideoElement>('video'))) {
-    if (video.closest('[data-instahost]')) continue;
+    if (video.closest('[data-thegram]')) continue;
     const rect = video.getBoundingClientRect();
     const width = Math.max(0, Math.min(rect.right, win.innerWidth) - Math.max(rect.left, 0));
     const height = Math.max(0, Math.min(rect.bottom, win.innerHeight) - Math.max(rect.top, 0));

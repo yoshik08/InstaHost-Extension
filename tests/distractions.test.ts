@@ -40,7 +40,7 @@ const state = (overrides: Record<string, boolean> = {}, killSwitch = false): Ext
 });
 const q = (selector: string) => document.querySelector(selector)!;
 const quiet = (selector: string) => q(selector).getAttribute(QUIET_ATTR);
-const note = () => document.querySelector(`[data-instahost-control="${EXPLORE_NOTE}"]`);
+const note = () => document.querySelector(`[data-thegram-control="${EXPLORE_NOTE}"]`);
 const settle = async () => {
   await new Promise((resolve) => setTimeout(resolve, 0));
   host.dom.flushNow();
@@ -93,7 +93,7 @@ describe('Fewer distractions', () => {
     expect(quiet('[data-test="caption-year-CNT1"]')).toBeNull();
     expect(quiet('[data-test="post-CNT1"]')).toBeNull();
     expect(quiet('[data-test="post-PLAIN"]')).toBeNull();
-    expect(document.head.querySelector(`style[data-instahost="${DISTRACTIONS.id}"]`)?.textContent).toContain(QUIET_ATTR);
+    expect(document.head.querySelector(`style[data-thegram="${DISTRACTIONS.id}"]`)?.textContent).toContain(QUIET_ATTR);
   });
 
   it('hides the counts in the reels action column and in posts that load later', async () => {
@@ -218,7 +218,7 @@ describe('Fewer distractions', () => {
     host.apply(state({ [DISTRACTIONS.enabled]: false }));
     expect(document.querySelectorAll(`[${QUIET_ATTR}]`)).toHaveLength(0);
     expect(note()).toBeNull();
-    expect(document.head.querySelector(`style[data-instahost="${DISTRACTIONS.id}"]`)).toBeNull();
+    expect(document.head.querySelector(`style[data-thegram="${DISTRACTIONS.id}"]`)).toBeNull();
     expect(getLiveScopeCount()).toBe(baselineScopes);
     expect(host.dom.observing).toBe(false);
     expect(host.nav.active).toBe(false);
@@ -266,11 +266,11 @@ describe('Fewer distractions: Home feed and highlights', () => {
     history.pushState(null, '', '/');
     document.body.innerHTML = feedPage(feedPost('H1'));
     host2.apply(on({ [DISTRACTIONS.homeFeed]: true }));
-    const note = document.querySelector(`[data-instahost-control="${EXPLORE_NOTE}"]`)!;
+    const note = document.querySelector(`[data-thegram-control="${EXPLORE_NOTE}"]`)!;
     expect(note.querySelector('h2')!.textContent).toBe('Your feed is hidden');
     expect(document.querySelector('[data-test="post-H1"]')!.closest(`[${QUIET_ATTR}]`)).not.toBeNull();
     note.querySelector('button')!.click();
-    expect(document.querySelector(`[data-instahost-control="${EXPLORE_NOTE}"]`)).toBeNull();
+    expect(document.querySelector(`[data-thegram-control="${EXPLORE_NOTE}"]`)).toBeNull();
     expect(document.querySelector(`[${QUIET_ATTR}]`)).toBeNull();
   });
 
@@ -278,7 +278,7 @@ describe('Fewer distractions: Home feed and highlights', () => {
     history.pushState(null, '', '/');
     document.body.innerHTML = feedPage(feedPost('H1'));
     host2.apply(on({}));
-    expect(document.querySelector(`[data-instahost-control="${EXPLORE_NOTE}"]`)).toBeNull();
+    expect(document.querySelector(`[data-thegram-control="${EXPLORE_NOTE}"]`)).toBeNull();
   });
 
   it('hides the highlights row on profiles but never the post grid', () => {

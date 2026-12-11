@@ -18,7 +18,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const { version } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
 const unlisted = process.argv.includes('--unlisted');
 const source = join(ROOT, '.output', 'firefox-mv3');
-const sources = join(ROOT, '.output', `instahost-${version}-sources.zip`);
+const sources = join(ROOT, '.output', `thegram-${version}-sources.zip`);
 
 const missing = [];
 if (!process.env.WEB_EXT_API_KEY) missing.push('WEB_EXT_API_KEY');
@@ -50,7 +50,7 @@ const args = [
 // Listed versions wait for a human review; don't block on it.
 if (!unlisted) args.push('--approval-timeout', '0');
 
-console.log(`Submitting InstaHost ${version} to AMO (${unlisted ? 'unlisted' : 'listed'})…`);
+console.log(`Submitting TheGram ${version} to AMO (${unlisted ? 'unlisted' : 'listed'})…`);
 // Windows runs npx through the shell, which splits unquoted arguments at spaces (a checkout under
 // "C:\Users\First Last\…"): quote each one there.
 const windows = process.platform === 'win32';

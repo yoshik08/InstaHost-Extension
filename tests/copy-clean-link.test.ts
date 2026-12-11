@@ -17,7 +17,7 @@ import {
 } from './fixtures/instagram';
 import { isReelsRoute } from '../src/instagram/media';
 
-const CONTROL = '[data-instahost-control="copy-clean-link"]';
+const CONTROL = '[data-thegram-control="copy-clean-link"]';
 
 const state = (overrides: Record<string, boolean> = {}, killSwitch = false, account: string | null = null): ExtensionState => ({
   killSwitch,
@@ -32,7 +32,7 @@ let baselineScopes: number;
 
 const q = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const controls = () => Array.from(document.querySelectorAll<HTMLButtonElement>(CONTROL));
-const liveRegion = () => q('[data-instahost-feature="copyCleanLink"][role="status"]');
+const liveRegion = () => q('[data-thegram-feature="copyCleanLink"][role="status"]');
 
 async function settle(): Promise<void> {
   for (let i = 0; i < 3; i++) await new Promise((resolve) => setTimeout(resolve, 0));
@@ -83,7 +83,7 @@ describe('Copy clean link: feed posts', () => {
     expect(button.type).toBe('button');
     expect(button.getAttribute('aria-label')).toBe('Copy clean link');
     expect(button.title).toBe('Copy clean link');
-    expect(document.head.querySelector('style[data-instahost="copyCleanLink"]')).not.toBeNull();
+    expect(document.head.querySelector('style[data-thegram="copyCleanLink"]')).not.toBeNull();
   });
 
   it('copies the canonical link with tracking parameters removed', async () => {
@@ -264,7 +264,7 @@ describe('Copy clean link: settings', () => {
     render(feedPage(feedPost('AAA111')));
     start();
     start(state({ [COPY_CLEAN_LINK.enabled]: false }));
-    expect(document.querySelectorAll('[data-instahost]')).toHaveLength(0);
+    expect(document.querySelectorAll('[data-thegram]')).toHaveLength(0);
     expect(host.dom.observing).toBe(false);
     expect(getLiveScopeCount()).toBe(baselineScopes);
   });
@@ -280,7 +280,7 @@ describe('Copy clean link: kill switch and isolation', () => {
 
     start(state({}, true));
 
-    expect(document.querySelectorAll('[data-instahost]')).toHaveLength(0);
+    expect(document.querySelectorAll('[data-thegram]')).toHaveLength(0);
     expect(host.dom.observing).toBe(false);
     expect(getLiveScopeCount()).toBe(baselineScopes);
     share.click();
@@ -304,7 +304,7 @@ describe('Copy clean link: kill switch and isolation', () => {
     start(state({}, true));
     finish();
     await settle();
-    expect(document.querySelectorAll('[data-instahost]')).toHaveLength(0);
+    expect(document.querySelectorAll('[data-thegram]')).toHaveLength(0);
   });
 
   it('keeps one button per post and one observer across feed → reels → messages → feed', async () => {
@@ -327,8 +327,8 @@ describe('Copy clean link: kill switch and isolation', () => {
       expect(controls()).toHaveLength(2);
     }
     expect(host.dom.subscriberCount).toBe(1);
-    expect(document.querySelectorAll('[data-instahost-feature="copyCleanLink"][role="status"]')).toHaveLength(1);
-    expect(document.head.querySelectorAll('style[data-instahost]')).toHaveLength(1);
+    expect(document.querySelectorAll('[data-thegram-feature="copyCleanLink"][role="status"]')).toHaveLength(1);
+    expect(document.head.querySelectorAll('style[data-thegram]')).toHaveLength(1);
   });
 });
 

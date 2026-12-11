@@ -13,7 +13,7 @@
  */
 export const PBKDF2_ITERATIONS = 310_000;
 const IV_BYTES = 12;
-const CHECK_TEXT = 'instahost-gallery-check-v1';
+const CHECK_TEXT = 'thegram-gallery-check-v1';
 const subtle = () => globalThis.crypto.subtle;
 
 export function randomBytes(length: number): Uint8Array {

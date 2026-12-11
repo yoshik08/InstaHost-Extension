@@ -418,7 +418,7 @@ textarea.ih-input {
   opacity: 1;
 }
 
-/* App lock on InstaHost's pages (src/ui/lock-gate.ts). */
+/* App lock on TheGram's pages (src/ui/lock-gate.ts). */
 .ih-lock-gate {
   display: grid;
   gap: var(--ih-space-3);

@@ -58,7 +58,7 @@ describe('Clean feed', () => {
     expect(hidden('[aria-label="Ask Meta AI"]')).toBe('meta-ai');
     expect(hidden('[data-test="threads-promo"]')).toBe('threads');
     expect(hidden('[data-test="post-AAA111"]')).toBeNull();
-    expect(document.head.querySelector(`style[data-instahost="${CLEAN_FEED.id}"]`)?.textContent).toContain(HIDDEN_ATTR);
+    expect(document.head.querySelector(`style[data-thegram="${CLEAN_FEED.id}"]`)?.textContent).toContain(HIDDEN_ATTR);
   });
 
   it('never hides the navigation bar’s Threads entry’s neighbours or posts with similar words in the caption', () => {
@@ -96,7 +96,7 @@ describe('Clean feed', () => {
     host.apply(state());
     host.apply(state({ [CLEAN_FEED.enabled]: false }));
     expect(document.querySelectorAll(`[${HIDDEN_ATTR}]`)).toHaveLength(0);
-    expect(document.head.querySelector(`style[data-instahost="${CLEAN_FEED.id}"]`)).toBeNull();
+    expect(document.head.querySelector(`style[data-thegram="${CLEAN_FEED.id}"]`)).toBeNull();
     expect(getLiveScopeCount()).toBe(baselineScopes);
     host.apply(state());
     // Five inserted items, plus the Threads entry in the navigation bar ("Hide the Threads button").

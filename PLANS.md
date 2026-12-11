@@ -1,4 +1,4 @@
-# InstaHost: five-part plan to release
+# TheGram: five-part plan to release
 
 **Status 2026-12-09:** P1, P2 and P3 done; P4 done except the signed Firefox build (needs the owner's addons.mozilla.org account); P5 not started (needs a signed-in Instagram session). Details and counts in PROGRESS.md; results by layer in TESTING.md.
 
@@ -81,7 +81,7 @@ Read first: PRD.md ("Supported browsers", "Core release acceptance checks"), REA
 2. Run PRD checks 1 to 8 on synthetic pages in both browsers and record pass or fail per check, per browser, in TESTING.md. Mark check 5 (real download), 8 (live comparison) and 2's restart persistence as pending live if not possible.
 3. `npm run typecheck`, `npm test`, `npm run lint:firefox` (0 errors), `npm run ui-audit`, `npm run perf`.
 4. Permissions review: each permission justified in ARCHITECTURE.md (`storage`, `downloads`, Instagram host, the two media CDN hosts). Remove any permission nothing uses. Confirm no telemetry, no remote code, no credentials or cookies stored or logged.
-5. Store submission material: README install steps per browser, a short privacy statement (what is stored, where, that nothing leaves the device apart from requests to Instagram's own endpoints and media hosts), store descriptions and screenshots, icons at all sizes, version and changelog, Firefox data-collection declaration (already `none`), Firefox source-code zip for review (`instahost-0.1.0-sources.zip`) with build instructions.
+5. Store submission material: README install steps per browser, a short privacy statement (what is stored, where, that nothing leaves the device apart from requests to Instagram's own endpoints and media hosts), store descriptions and screenshots, icons at all sizes, version and changelog, Firefox data-collection declaration (already `none`), Firefox source-code zip for review (`thegram-0.1.0-sources.zip`) with build instructions.
 6. Firefox: signed build via AMO (unlisted or listed) and the restart persistence check.
 7. Release notes list every unverified area plainly.
 

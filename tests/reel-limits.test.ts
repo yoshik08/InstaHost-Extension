@@ -21,8 +21,8 @@ const state = (overrides: Record<string, boolean | number> = {}, account: string
   account,
   values: resolveValues({ [REEL_LIMITS.enabled]: true, ...overrides }, ALL_SETTINGS),
 });
-const note = () => document.querySelector(`[data-instahost-control="${COVER_NAME}"]`);
-const timer = () => document.querySelector(`[data-instahost-control="${TIMER_NAME}"]`);
+const note = () => document.querySelector(`[data-thegram-control="${COVER_NAME}"]`);
+const timer = () => document.querySelector(`[data-thegram-control="${TIMER_NAME}"]`);
 const settle = async () => {
   for (let i = 0; i < 6; i++) await vi.advanceTimersByTimeAsync(0);
 };
@@ -123,7 +123,7 @@ describe('Reel limits', () => {
     expect(note()).not.toBeNull();
     expect(timer()).toBeNull();
     expect(pause).toHaveBeenCalled();
-    expect(document.querySelector('.scroller')!.hasAttribute('data-instahost-limit-cover')).toBe(true);
+    expect(document.querySelector('.scroller')!.hasAttribute('data-thegram-limit-cover')).toBe(true);
     // A video that tries to start stays paused.
     pause.mockClear();
     video.dispatchEvent(new Event('play'));
@@ -172,7 +172,7 @@ describe('Reel limits', () => {
     expect(note()).not.toBeNull();
     host.apply(state({}, 'alice', true));
     expect(note()).toBeNull();
-    expect(document.querySelector('[data-instahost-limit-cover]')).toBeNull();
+    expect(document.querySelector('[data-thegram-limit-cover]')).toBeNull();
     expect(getLiveScopeCount()).toBe(baselineScopes);
   });
 

@@ -1,6 +1,6 @@
 /**
  * Follower analysis (FEATURES.md: analyzer.followers). On the signed-in
- * account's own profile page, a "Follower analysis" button opens an InstaHost
+ * account's own profile page, a "Follower analysis" button opens an TheGram
  * dialog. "Scan now" reads the account's own followers and following with
  * conservative pacing (src/instagram/friendships.ts), keeps the result as a
  * snapshot for this account (snapshots.ts) and shows who does not follow back,
@@ -18,14 +18,14 @@ import { profileFromPath } from '../profile-tools';
 import { addSnapshot, analyze, loadSnapshots, toPairs, type Pair, type Snapshot } from './snapshots';
 
 export const BUTTON_NAME = 'follower-analysis';
-const BUTTON_SELECTOR = `[data-instahost-control="${BUTTON_NAME}"]`;
+const BUTTON_SELECTOR = `[data-thegram-control="${BUTTON_NAME}"]`;
 export const DIALOG_HOST = 'follower-analysis-dialog';
 const SHOWN = 100;
 
 export const SCAN_ERRORS: Record<ScanError['code'], string> = {
   cancelled: 'Scan cancelled.',
-  'rate-limited': 'Instagram asked InstaHost to slow down several times, so the scan stopped. Try again later.',
-  'too-large': 'This account has more than 10,000 followers or following, more than InstaHost reads.',
+  'rate-limited': 'Instagram asked TheGram to slow down several times, so the scan stopped. Try again later.',
+  'too-large': 'This account has more than 10,000 followers or following, more than TheGram reads.',
   'not-signed-in': 'Instagram did not allow the request. Check that you are signed in.',
   unexpected: 'Instagram answered in an unexpected way, so the scan stopped.',
   network: 'Instagram could not be reached, so the scan stopped.',
@@ -69,7 +69,7 @@ function startFollowerAnalysis(ctx: FeatureContext): void {
 
   // --- Dialog -----------------------------------------------------------
   const host = doc.createElement('div');
-  host.setAttribute('data-instahost', DIALOG_HOST);
+  host.setAttribute('data-thegram', DIALOG_HOST);
   host.hidden = true;
   const root = host.attachShadow({ mode: 'open' });
   const style = doc.createElement('style');
@@ -123,7 +123,7 @@ function startFollowerAnalysis(ctx: FeatureContext): void {
     title.id = 'fa-title';
     const intro = el(
       'p',
-      'Reads your own followers and following, slowly, the way Instagram’s own lists do, and compares them. Results stay in this browser for this account only. InstaHost never follows or unfollows anyone.',
+      'Reads your own followers and following, slowly, the way Instagram’s own lists do, and compares them. Results stay in this browser for this account only. TheGram never follows or unfollows anyone.',
       'muted',
     );
     const status = el('p', scanning ? progress : message);
@@ -223,11 +223,11 @@ function startFollowerAnalysis(ctx: FeatureContext): void {
     const button = doc.createElement('button');
     button.type = 'button';
     button.className = 'ih-control';
-    button.setAttribute('data-instahost', '');
-    button.setAttribute('data-instahost-control', BUTTON_NAME);
+    button.setAttribute('data-thegram', '');
+    button.setAttribute('data-thegram-control', BUTTON_NAME);
     button.setAttribute('aria-haspopup', 'dialog');
     button.setAttribute('aria-label', 'Follower analysis');
-    button.title = 'Follower analysis (InstaHost)';
+    button.title = 'Follower analysis (TheGram)';
     button.append(createIcon(doc, 'search'));
     header.append(button);
   };

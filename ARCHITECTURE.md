@@ -1,4 +1,4 @@
-# InstaHost architecture
+# TheGram architecture
 
 Major engineering decisions and their rationale. Update this file when a decision changes.
 
@@ -28,7 +28,7 @@ src/
     dom-watcher.ts      One shared, batched MutationObserver
     navigation.ts       Client-side navigation detection without polling
     media.ts            Shared media-unit discovery and permalink resolution
-    video-strip.ts      One row of InstaHost buttons per video, beside the mute toggle
+    video-strip.ts      One row of TheGram buttons per video, beside the mute toggle
     media-api.ts        On-demand media and profile lookups: cache, one request per item, 429 backoff
     friendships.ts      Paced reading of the account's own follower and following lists
     user-feed.ts        Paced reading of a profile's posts and tagged posts
@@ -50,7 +50,7 @@ public/icon/            Generated PNG icons (scripts/generate-icons.mjs)
 Every feature has two halves.
 
 1. **Catalog entry** (`src/features/catalog.ts`): id, name, category, plain-language summary, master setting id, option settings with `requires` dependencies, search keywords, and a support summary per browser. The popup, dashboard and content script all read the same catalog.
-2. **Runtime module** (`src/features/runtime.ts`): `id`, optional `detect()` capability check that returns a reason when unsupported, `start(ctx)`, optional `styles`, and optional `idle(env)`. The host calls `idle` whenever it applies state and the feature does not run (off, paused, unsupported, failed) and when InstaHost unloads. It does not call it when features stop for an account change. `idle` resets page-level state that outlives the feature's scope, such as ghost mode's page-world settings.
+2. **Runtime module** (`src/features/runtime.ts`): `id`, optional `detect()` capability check that returns a reason when unsupported, `start(ctx)`, optional `styles`, and optional `idle(env)`. The host calls `idle` whenever it applies state and the feature does not run (off, paused, unsupported, failed) and when TheGram unloads. It does not call it when features stop for an account change. `idle` resets page-level state that outlives the feature's scope, such as ghost mode's page-world settings.
 
 `start(ctx)` receives a `FeatureContext` with:
 
@@ -73,9 +73,9 @@ The host stops features that should no longer run and starts new ones. It restar
 
 The content script applies state on load and on every `storage.onChanged` event, so the kill switch and settings take effect on open tabs without a reload. WXT's `ctx.onInvalidated` stops every feature when the extension is updated or unloaded. See "Content script lifecycle" for how the account decides which settings apply.
 
-The kill switch lives in `local:global`, outside any settings profile, so a profile change can never silently re-enable InstaHost.
+The kill switch lives in `local:global`, outside any settings profile, so a profile change can never silently re-enable TheGram.
 
-A catalog entry may be `alwaysOn` (OLED dark, by the user's direction "it shall always be full oled"): it has no settings, the host runs it whenever InstaHost is not paused, and the dashboard shows "Always on" instead of a switch. The global kill switch remains the way to turn it off, as CLAUDE.md requires for every injected change.
+A catalog entry may be `alwaysOn` (OLED dark, by the user's direction "it shall always be full oled"): it has no settings, the host runs it whenever TheGram is not paused, and the dashboard shows "Always on" instead of a switch. The global kill switch remains the way to turn it off, as CLAUDE.md requires for every injected change.
 
 ## Settings storage
 
@@ -97,7 +97,7 @@ Setting types (2026-12-08): besides toggles, a setting can be a `choice`, one nu
 | Profiles hold values; accounts link to profiles | Matches RyukGram's "setting profiles … with links to accounts" and lets several accounts share one profile when the user wants that. |
 | The first account adopts `default`; later accounts get `acct-<username>` | Keeps every setting made before account detection existed, and isolates later accounts by default as CLAUDE.md requires. |
 | Deterministic `acct-<username>` ids | Two tabs registering the same new account at once write the same id and link, so the race needs no background coordinator. |
-| Username (lower case) as the account key | It is what the page shows. Reading the numeric id would mean reading cookies or Instagram's data, which InstaHost does not do. A rename appears as a new account (COMPATIBILITY.md). |
+| Username (lower case) as the account key | It is what the page shows. Reading the numeric id would mean reading cookies or Instagram's data, which TheGram does not do. A rename appears as a new account (COMPATIBILITY.md). |
 | No confirmed account → the most recently seen account's profile | Every tab of a browser profile shares Instagram's sign-in, so this is almost always right for settings. Features get `account: null` and store nothing per account, so history stays strictly isolated. |
 | A confirmed account that is not registered → `default` profile | Only happens if registration failed; it is recorded as a content-free warning and not retried in a loop. |
 | Detection from the navigation bar, found via `/explore/` and `/reels/` links | Hrefs are not localized. The smallest container holding both is the bar. Containers with `main`, `article` or a dialog are rejected, so post authors are never taken for the signed-in account. Selectors live in `ACCOUNT_SELECTORS`. |
@@ -115,48 +115,48 @@ Setting types (2026-12-08): besides toggles, a setting can be a `choice`, one nu
 
 ### Messages
 
-The popup asks the content script of the active Instagram tab for its status (`instahost:status`, `src/core/messages.ts`): the account it shows, and what ghost mode held back there. It uses `tabs.sendMessage`, which needs no extra permission. The content script answers synchronously with `sendResponse`, which works the same in Chrome and Firefox. Without an answer (no content script yet), the popup shows the most recently seen account.
+The popup asks the content script of the active Instagram tab for its status (`thegram:status`, `src/core/messages.ts`): the account it shows, and what ghost mode held back there. It uses `tabs.sendMessage`, which needs no extra permission. The content script answers synchronously with `sendResponse`, which works the same in Chrome and Firefox. Without an answer (no content script yet), the popup shows the most recently seen account.
 
 ## Ghost mode
 
 | Decision | Rationale |
 | --- | --- |
-| A page-world content script (`world: 'MAIN'`, `document_start`) wraps `fetch`, `XMLHttpRequest`, `sendBeacon` and `WebSocket.send` | The signals are GraphQL requests identified by name in a header or the body, and realtime WebSocket frames. `declarativeNetRequest` sees neither bodies nor frames, and blocking `webRequest` is not available to MV3 extensions in Chrome. Running before Instagram's code means Instagram captures the wrappers. Supported in Chrome 111+ and Firefox 128+ (InstaHost requires 140). No permission is added. |
+| A page-world content script (`world: 'MAIN'`, `document_start`) wraps `fetch`, `XMLHttpRequest`, `sendBeacon` and `WebSocket.send` | The signals are GraphQL requests identified by name in a header or the body, and realtime WebSocket frames. `declarativeNetRequest` sees neither bodies nor frames, and blocking `webRequest` is not available to MV3 extensions in Chrome. Running before Instagram's code means Instagram captures the wrappers. Supported in Chrome 111+ and Firefox 128+ (TheGram requires 140). No permission is added. |
 | Wrappers act only on recognized signals; everything else is forwarded synchronously and unchanged | Keeps the effect on Instagram minimal and makes a wrong identifier fail safe: it is simply sent. |
-| Hold recognized signals while settings are unknown, release after 15 s | Prevents leaks while the page loads and the account is detected, or while features restart for another account. The release limit keeps a broken InstaHost from breaking Instagram. |
+| Hold recognized signals while settings are unknown, release after 15 s | Prevents leaks while the page loads and the account is detected, or while features restart for another account. The release limit keeps a broken TheGram from breaking Instagram. |
 | Dropped requests get a synthetic 200 (`{"data":{},"status":"ok"}`); dropped XHRs complete as loaded | Instagram's code does not retry or wait forever. |
-| Any exception in InstaHost's wrapper code forwards the original call | A failure in InstaHost never blocks Instagram. |
+| Any exception in TheGram's wrapper code forwards the original call | A failure in TheGram never blocks Instagram. |
 | Settings reach the page world through DOM events with JSON string details (`src/features/ghost-mode/protocol.ts`) | Page-world scripts have no extension APIs. Strings cross worlds unchanged in both browsers. The page can see and forge these events, which gives Instagram no power it lacks in its own page. |
 | The isolated-world feature sends settings on start, `null` (unknown) on stop, and "off" from `idle` | Matches the three situations: running, switching accounts, and off, paused or unloading. |
-| A ping event tells the popup whether the page-world script exists | Tabs opened before InstaHost was installed or updated have no page script. The popup asks the user to reload them instead of implying they are protected. |
+| A ping event tells the popup whether the page-world script exists | Tabs opened before TheGram was installed or updated have no page script. The popup asks the user to reload them instead of implying they are protected. |
 
 ## Instagram integration
 
 - **Selectors**: `src/instagram/selectors.ts` holds every selector and accessible-label list. An Instagram layout change should be fixable there.
-- **Shared DOM observation**: one `MutationObserver` (childList, subtree) on `document.body` while at least one subscriber exists. Mutations are batched: added elements are collected into a bounded set, collapsed to their top-most members and delivered after a short debounce. Subscribers process only added subtrees, never full-page rescans, except one initial scan at feature start. InstaHost's own nodes (`data-instahost`) are ignored, so injecting a control does not trigger work.
+- **Shared DOM observation**: one `MutationObserver` (childList, subtree) on `document.body` while at least one subscriber exists. Mutations are batched: added elements are collected into a bounded set, collapsed to their top-most members and delivered after a short debounce. Subscribers process only added subtrees, never full-page rescans, except one initial scan at feature start. TheGram's own nodes (`data-thegram`) are ignored, so injecting a control does not trigger work.
 - **Navigation**: `popstate`, the Navigation API (`navigatesuccess`) when available, and a location comparison on each DOM-watcher flush. Instagram re-renders on every route change, so no timer polling is needed. Listeners exist only while subscribers do.
 - **Media discovery**: `media.ts` finds media units (feed/post `article`s and Reels viewer items), their action rows, and resolves a unit's permalink. Reels-viewer items (a Like icon whose nearest ancestor holds a `<video>`) are recognized only on `/reels/` and `/reel/` routes, because other surfaces such as the Messages composer also carry a "Like" icon near videos. A unit's link is resolved at the moment of use, from the anchors currently inside it or from the page URL when the unit is the one centered in the viewport. This handles recycled DOM nodes.
 - **Listeners removed during delivery**: the DOM and navigation watchers skip a listener that an earlier listener removed during the same delivery. An account change stops every feature from inside a DOM-watcher flush; without this check a stopped feature still received that batch and injected controls after its scope was disposed.
-- **Event delegation**: injected controls carry `data-instahost-control`. One capture-phase listener per feature on `document` handles their clicks and keys and stops propagation, so Instagram's handlers never see InstaHost clicks.
+- **Event delegation**: injected controls carry `data-thegram-control`. One capture-phase listener per feature on `document` handles their clicks and keys and stops propagation, so Instagram's handlers never see TheGram clicks.
 
 ## Contextual controls
 
-Contextual controls are real `<button>` elements with an accessible name, a tooltip and a visible focus ring. They inherit Instagram's icon color through `currentColor`, so light and dark themes match. Styles are injected as one `<style data-instahost>` per running feature and removed when it stops. Results are announced through one polite live region per feature.
+Contextual controls are real `<button>` elements with an accessible name, a tooltip and a visible focus ring. They inherit Instagram's icon color through `currentColor`, so light and dark themes match. Styles are injected as one `<style data-thegram>` per running feature and removed when it stops. Results are announced through one polite live region per feature.
 
 ## Theming
 
-- **OLED dark on Instagram** (`src/features/oled-theme/`) writes one stylesheet that sets Instagram's own color variables under `html[data-instahost-oled]` and under Instagram's dark-scope classes, with `!important`.
+- **OLED dark on Instagram** (`src/features/oled-theme/`) writes one stylesheet that sets Instagram's own color variables under `html[data-thegram-oled]` and under Instagram's dark-scope classes, with `!important`.
   - No element is restyled individually, so the cost does not grow with the page.
   - Before applying, it removes its attribute and reads Instagram's own values. A variable is changed only when the page defines it and its value is dark and opaque, written back in the variable's own format: an `r, g, b` triplet or a CSS color.
   - This value gate is what makes unverified variable names safe: a wrong name changes nothing.
   - Re-evaluation is triggered only by class or style changes on `<html>`/`<body>` (a targeted observer, not subtree), the system color-scheme query, and navigation.
-- **InstaHost’s extension pages** share controls in `base.css`. The settings entrypoint supplies a neobrutalist palette and component styles in `dashboard.css`. The popup and Gallery use the OLED palette in `tokens.css`. DESIGN.md records both surfaces.
+- **TheGram’s extension pages** share controls in `base.css`. The settings entrypoint supplies a neobrutalist palette and component styles in `dashboard.css`. The popup and Gallery use the OLED palette in `tokens.css`. DESIGN.md records both surfaces.
 
 ## In-page features: one rule for "as if nothing happened"
 
-Controls placed inside Instagram's own rows or media (Copy clean link, the video speed button) take Instagram's visual language: its icon colour through `currentColor`, or the dark translucent pill of its on-video controls. InstaHost's own surfaces inside Instagram (the ghost button and panel, the confirm question) use DESIGN.md's world in a shadow root, so Instagram's CSS cannot restyle them. Filters (Clean feed, Fewer distractions) leave no trace: one attribute and one stylesheet hide an item, and removing the attribute restores it. Each filter has its own attribute (`data-instahost-hidden`, `data-instahost-quiet`), so one feature's cleanup cannot undo another's hiding.
+Controls placed inside Instagram's own rows or media (Copy clean link, the video speed button) take Instagram's visual language: its icon colour through `currentColor`, or the dark translucent pill of its on-video controls. TheGram's own surfaces inside Instagram (the ghost button and panel, the confirm question) use DESIGN.md's world in a shadow root, so Instagram's CSS cannot restyle them. Filters (Clean feed, Fewer distractions) leave no trace: one attribute and one stylesheet hide an item, and removing the attribute restores it. Each filter has its own attribute (`data-thegram-hidden`, `data-thegram-quiet`), so one feature's cleanup cannot undo another's hiding.
 
-Text Instagram renders is never rewritten. Exact dates sets `data-instahost-date` on Instagram's `<time>` elements, and CSS hides the original text (font size 0) and shows the attribute through `::after` at the element's own measured size. React keeps owning its text nodes: an update it makes is never overwritten or lost, and removing the attribute restores the original exactly. Editing the text nodes would have broken that ownership, and a wrapper element would have changed Instagram's DOM structure.
+Text Instagram renders is never rewritten. Exact dates sets `data-thegram-date` on Instagram's `<time>` elements, and CSS hides the original text (font size 0) and shows the attribute through `::after` at the element's own measured size. React keeps owning its text nodes: an update it makes is never overwritten or lost, and removing the attribute restores the original exactly. Editing the text nodes would have broken that ownership, and a wrapper element would have changed Instagram's DOM structure.
 
 Requests a feature makes on its own, without a click, are opt-in and bounded (Watchlist's daily round). They start late (30 s after load), only in a visible tab, one at a time with jittered gaps, and stop at the first 429. Tabs coordinate through a claim stored with the data, not through the background, so no background session is kept.
 
@@ -200,7 +200,7 @@ Decision (2026-12-07): downloads use the browser's `downloads` API from the back
 - **Saving** (`src/core/downloads/`): the background `DownloadManager` takes a job (up to 20 files), runs at most 3 downloads at once across tabs, and retries network interruptions up to 3 attempts with 1 s and 2 s backoff. Expired links (`SERVER_*`) and disk errors fail at once with a reason. A cancel in the browser's own download list cancels the whole job. Job state is saved to `storage.session` after every change, so a stopped service worker resumes from the browser's download events. Only `https` URLs on Instagram's media hosts and relative, traversal-free file names are accepted (`isDownloadStart`), and only from Instagram tabs.
 - **Progress:** the manager reports per-file completion ("2 of 5"). Byte progress inside one file would need polling `downloads.search`, which CLAUDE.md rules out, so a single file shows an indeterminate spinner.
 - **History** (`src/features/downloads/history.ts`): what was saved is recorded under `accountDataKey(account, 'downloads')`, with shortcode, owner, file count and time but no URLs. It holds at most 300 records and is never written without a confirmed account. It powers the "downloaded before" mark.
-- **Gallery saves** (`src/core/gallery/save-media.ts`) use the same media lookup. The extension background fetches explicit, validated CDN URLs with credentials omitted and redirects blocked, then imports one file at a time into the confirmed account’s IndexedDB Gallery. The job reports partial saves and observes the Gallery file size and item limits. The handler accepts requests from InstaHost’s top-level Instagram content script.
+- **Gallery saves** (`src/core/gallery/save-media.ts`) use the same media lookup. The extension background fetches explicit, validated CDN URLs with credentials omitted and redirects blocked, then imports one file at a time into the confirmed account’s IndexedDB Gallery. The job reports partial saves and observes the Gallery file size and item limits. The handler accepts requests from TheGram’s top-level Instagram content script.
 
 ## Quick access
 
@@ -218,7 +218,7 @@ Chrome does not always tell an old content script that its extension was reloade
 
 ## App lock
 
-Decision (2026-12-08): App lock runs outside the feature host, in its own content script at `document_start`. A lock that the global kill switch or a failing feature could remove would mean little. Starting at `document_start` means Instagram is never painted before the lock state is known. The state is two `storage.local` items read by every surface: the configuration (salt, iterations, check value, time limit) and the unlock time. Each Instagram tab, the popup, the dashboard and the Gallery follow them live. The background only adds "locked on browser start". No new permission is used: `storage.session` would hide the state from content scripts in Chrome without an access-level change, and `alarms` and `idle` would be new permissions. The passcode is typed only into extension pages. Since 2026-12-10 (owner's request) the Instagram cover frames one of them, `unlock.html`, so you can unlock without opening the popup: a cross-origin frame inside the closed shadow root, which Instagram's scripts cannot read. It is the only web-accessible resource, matched to www.instagram.com only; its scripts load from the extension's own origin and need no exposure. The cost is that Instagram could detect InstaHost by probing that URL; the frame is not sandboxed, because a sandboxed frame loses the extension storage the passcode check reads. While waiting for the first read, Instagram is held hidden without the cover, and it is shown after 1.5 s if storage never answers, so InstaHost cannot make Instagram unusable.
+Decision (2026-12-08): App lock runs outside the feature host, in its own content script at `document_start`. A lock that the global kill switch or a failing feature could remove would mean little. Starting at `document_start` means Instagram is never painted before the lock state is known. The state is two `storage.local` items read by every surface: the configuration (salt, iterations, check value, time limit) and the unlock time. Each Instagram tab, the popup, the dashboard and the Gallery follow them live. The background only adds "locked on browser start". No new permission is used: `storage.session` would hide the state from content scripts in Chrome without an access-level change, and `alarms` and `idle` would be new permissions. The passcode is typed only into extension pages. Since 2026-12-10 (owner's request) the Instagram cover frames one of them, `unlock.html`, so you can unlock without opening the popup: a cross-origin frame inside the closed shadow root, which Instagram's scripts cannot read. It is the only web-accessible resource, matched to www.instagram.com only; its scripts load from the extension's own origin and need no exposure. The cost is that Instagram could detect TheGram by probing that URL; the frame is not sandboxed, because a sandboxed frame loses the extension storage the passcode check reads. While waiting for the first read, Instagram is held hidden without the cover, and it is shown after 1.5 s if storage never answers, so TheGram cannot make Instagram unusable.
 
 ## Gallery storage
 
@@ -228,15 +228,15 @@ Protected collections use WebCrypto only: PBKDF2-SHA-256 with 310,000 iterations
 
 ## Settings backups
 
-`src/core/settings/backup.ts` defines a versioned JSON format (`instahost-settings`, version 1) that holds settings and account links only. Encryption uses WebCrypto: PBKDF2-SHA-256 with 600,000 iterations (OWASP's 2023 figure for SHA-256) and AES-GCM-256, with a fresh random salt and IV per file. The password lives only in the form field and is cleared afterwards. Imports pass through the same validation as stored settings (`resolveValues`, `normalizeDirectory`), so a crafted file cannot write unknown keys. Import merges rather than replaces, so a mistaken import never deletes data.
+`src/core/settings/backup.ts` defines a versioned JSON format (`thegram-settings`, version 1) that holds settings and account links only. Encryption uses WebCrypto: PBKDF2-SHA-256 with 600,000 iterations (OWASP's 2023 figure for SHA-256) and AES-GCM-256, with a fresh random salt and IV per file. The password lives only in the form field and is cleared afterwards. Imports pass through the same validation as stored settings (`resolveValues`, `normalizeDirectory`), so a crafted file cannot write unknown keys. Import merges rather than replaces, so a mistaken import never deletes data.
 
 ## Video control strip
 
-`src/instagram/video-strip.ts` gives each video one row of InstaHost buttons beside Instagram's mute toggle. Video speed and picture in picture add their buttons to it, ordered by `STRIP_ORDER`, instead of each measuring the player. A player layout change is fixed there and in `VIDEO_SELECTORS`. Each feature removes only its own buttons; the strip goes with its last button.
+`src/instagram/video-strip.ts` gives each video one row of TheGram buttons beside Instagram's mute toggle. Video speed and picture in picture add their buttons to it, ordered by `STRIP_ORDER`, instead of each measuring the player. A player layout change is fixed there and in `VIDEO_SELECTORS`. Each feature removes only its own buttons; the strip goes with its last button.
 
 ## Shared visual language
 
-Each running feature injects its own stylesheet, and several include the shared `.ih-control` rules, which start with `all: unset`. A feature that restyles its own control must therefore use `.ih-control[data-instahost-control="…"]`, not the attribute alone. Otherwise a later feature's copy of the shared rules wins the specificity tie. Story tools' fixed button was rendered in place until the smoke test caught this on 2026-12-08.
+Each running feature injects its own stylesheet, and several include the shared `.ih-control` rules, which start with `all: unset`. A feature that restyles its own control must therefore use `.ih-control[data-thegram-control="…"]`, not the attribute alone. Otherwise a later feature's copy of the shared rules wins the specificity tie. Story tools' fixed button was rendered in place until the smoke test caught this on 2026-12-08.
 
 A shadow host styled with `:host { display: … }` ignores its `hidden` attribute unless the stylesheet also says `:host([hidden]) { display: none }`. Full-window hosts must either use `pointer-events: none` (page menu, Confirm actions) or that rule, and should be attached only when shown. Follower analysis' dialog briefly left an invisible layer over the whole page; the smoke test caught it on 2026-12-08 before any release.
 

@@ -113,7 +113,7 @@ describe('ghost mode in a page', () => {
     expect(sent).toEqual([]);
   });
 
-  it('when InstaHost unloads, the shim is told ghost mode is off', async () => {
+  it('when TheGram unloads, the shim is told ghost mode is off', async () => {
     host.apply(state());
     host.stopAll();
     host.idleAll();

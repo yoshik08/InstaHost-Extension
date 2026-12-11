@@ -1,5 +1,5 @@
 /**
- * RyukGram behaviors people may look for that InstaHost does not offer, with
+ * RyukGram behaviors people may look for that TheGram does not offer, with
  * the plain-language reason (CLAUDE.md: "Explain unavailable controls").
  * Shown in dashboard and popup search results and in the dashboard's
  * "Not offered" section. The full classification is in FEATURES.md and
@@ -33,28 +33,28 @@ export const NOT_OFFERED: readonly NotOffered[] = [
     id: 'dm.unsent-indicator',
     name: 'Show that someone unsent a message',
     kind: 'privacy',
-    reason: 'Knowing that a message was unsent means keeping what the sender took back. InstaHost does not keep it.',
+    reason: 'Knowing that a message was unsent means keeping what the sender took back. TheGram does not keep it.',
     keywords: ['unsent', 'unsend indicator', 'deleted message', 'removed message'],
   },
   {
     id: 'profile.local-spoofs',
     name: 'Fake follower counts or profile details',
     kind: 'privacy',
-    reason: 'A convincing fake profile or follower count shown only to you works as a tool for misleading screenshots, so InstaHost does not make one.',
+    reason: 'A convincing fake profile or follower count shown only to you works as a tool for misleading screenshots, so TheGram does not make one.',
     keywords: ['fake followers', 'spoof', 'fake stats', 'fake username', 'fake bio', 'prank'],
   },
   {
     id: 'dm.view-once-limits',
     name: 'Replay or save view-once photos and videos',
     kind: 'privacy',
-    reason: 'The sender chose that their photo or video can be seen once. InstaHost never opens, replays or saves it differently.',
+    reason: 'The sender chose that their photo or video can be seen once. TheGram never opens, replays or saves it differently.',
     keywords: ['view once', 'disappearing', 'replay', 'save', 'unlimited replays', 'ephemeral', 'dm media'],
   },
   {
     id: 'dm.keep-deleted',
     name: 'Keep messages others unsend',
     kind: 'privacy',
-    reason: 'Unsending is the sender taking a message back. InstaHost does not keep a log of unsent messages.',
+    reason: 'Unsending is the sender taking a message back. TheGram does not keep a log of unsent messages.',
     keywords: ['unsend', 'deleted messages', 'unsent', 'log', 'keep deleted'],
   },
   {
@@ -75,14 +75,14 @@ export const NOT_OFFERED: readonly NotOffered[] = [
     id: 'stories.reveal-bypass',
     name: 'Remove the Reveal sticker blur',
     kind: 'privacy',
-    reason: 'The owner chose to show the story only to people who reply. InstaHost keeps that choice.',
+    reason: 'The owner chose to show the story only to people who reply. TheGram keeps that choice.',
     keywords: ['reveal', 'blur', 'sticker', 'unblur'],
   },
   {
     id: 'reels.unlock-password',
     name: 'Open password-locked reels',
     kind: 'privacy',
-    reason: 'The owner locked the reel behind a password; InstaHost respects content access restrictions.',
+    reason: 'The owner locked the reel behind a password; TheGram respects content access restrictions.',
     keywords: ['password', 'locked', 'unlock'],
   },
   {
@@ -124,7 +124,7 @@ export const NOT_OFFERED: readonly NotOffered[] = [
     id: 'dl.long-press',
     name: 'Long-press and swipe gestures',
     kind: 'web',
-    reason: 'Desktop browsers have no touch gestures here. InstaHost uses buttons and keyboard shortcuts instead, such as the download and story tools buttons.',
+    reason: 'Desktop browsers have no touch gestures here. TheGram uses buttons and keyboard shortcuts instead, such as the download and story tools buttons.',
     keywords: ['long press', 'hold', 'swipe', 'gesture', 'double tap'],
   },
 ];

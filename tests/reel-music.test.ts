@@ -10,8 +10,8 @@ import { FEATURE_MODULES } from '../src/features/runtime';
 import { shortcodeToPk } from '../src/instagram/media-api';
 import { reelItem, reelsPage } from './fixtures/instagram';
 
-const MUSIC = `[data-instahost-control="${MUSIC_NAME}"]`;
-const DATE = '[data-instahost-control="reel-date"]';
+const MUSIC = `[data-thegram-control="${MUSIC_NAME}"]`;
+const DATE = '[data-thegram-control="reel-date"]';
 const realFetch = globalThis.fetch;
 let host: FeatureHost;
 let baselineScopes: number;

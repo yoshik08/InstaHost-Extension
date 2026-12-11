@@ -184,7 +184,7 @@ describe('fetch', () => {
     expect(world.blocked).toEqual(['storySeen']);
   });
 
-  it('forwards the original call when InstaHost’s own code fails', async () => {
+  it('forwards the original call when TheGram’s own code fails', async () => {
     world.configure(ALL_ON);
     const broken = {
       get url(): string {

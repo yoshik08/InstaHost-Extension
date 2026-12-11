@@ -6,7 +6,7 @@
  * - Running: the shim gets this account's settings.
  * - Stopped (account change, restart): the shim is told settings are not
  *   known, so it holds recognized signals until the next settings arrive.
- * - Idle (off, paused, unsupported, or InstaHost unloading): the shim is told
+ * - Idle (off, paused, unsupported, or TheGram unloading): the shim is told
  *   ghost mode is off and forwards everything.
  */
 import type { FeatureContext, FeatureEnv, FeatureModule } from '../../core/feature';
@@ -25,7 +25,7 @@ import {
 import { PAGE_STYLES, startGhostPage } from './page';
 
 export interface GhostStatus {
-  /** The shim is installed in this page. False on a tab opened before InstaHost was installed or updated. */
+  /** The shim is installed in this page. False on a tab opened before TheGram was installed or updated. */
   shim: boolean;
   /** Settings in force, or null when ghost mode is not running on this page. */
   config: GhostConfig | null;

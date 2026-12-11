@@ -1,6 +1,6 @@
 /**
  * Message templates (FEATURES.md: dm.templates). In a conversation, a button
- * placed just before the message box (and Alt+T inside it) opens InstaHost's
+ * placed just before the message box (and Alt+T inside it) opens TheGram's
  * menu with the templates of the active settings profile. Choosing one
  * inserts it at the caret with the browser's own text insertion, so the
  * page's editor handles it like typing; nothing is sent. "Save this message
@@ -15,12 +15,12 @@ import { PageMenu, type PageMenuItem } from '../../ui/page-menu';
 import { DM_TEMPLATES } from '../catalog';
 
 export const CONTROL_NAME = 'dm-templates';
-const CONTROL_SELECTOR = `[data-instahost-control="${CONTROL_NAME}"]`;
+const CONTROL_SELECTOR = `[data-thegram-control="${CONTROL_NAME}"]`;
 const SAVE_ID = '__save';
 
 /** The conversation's message box, preferring one labelled "Message…". */
 export function findComposer(doc: Document): HTMLElement | null {
-  const boxes = Array.from(doc.querySelectorAll<HTMLElement>(COMPOSER.textbox)).filter((box) => !box.closest('[data-instahost]'));
+  const boxes = Array.from(doc.querySelectorAll<HTMLElement>(COMPOSER.textbox)).filter((box) => !box.closest('[data-thegram]'));
   return boxes.find((box) => COMPOSER.preferredLabel.test(box.getAttribute('aria-label') ?? '')) ?? boxes[0] ?? null;
 }
 
@@ -64,8 +64,8 @@ function startDmTemplates(ctx: FeatureContext): void {
     const button = doc.createElement('button');
     button.type = 'button';
     button.className = 'ih-control';
-    button.setAttribute('data-instahost', '');
-    button.setAttribute('data-instahost-control', CONTROL_NAME);
+    button.setAttribute('data-thegram', '');
+    button.setAttribute('data-thegram-control', CONTROL_NAME);
     button.setAttribute('aria-haspopup', 'menu');
     button.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-label', 'Message templates');

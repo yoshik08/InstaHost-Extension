@@ -1,5 +1,5 @@
 /**
- * The app lock on InstaHost's own pages (popup, dashboard, Gallery). While
+ * The app lock on TheGram's own pages (popup, dashboard, Gallery). While
  * locked, the page's content is hidden and inert and a passcode form takes
  * its place. This is the only place the passcode is typed: an extension
  * page, which Instagram's scripts cannot read.
@@ -21,7 +21,7 @@ export interface LockGateOptions {
   what?: string;
 }
 
-export function installLockGate({ content, onLock, what = 'InstaHost' }: LockGateOptions): LockGate {
+export function installLockGate({ content, onLock, what = 'TheGram' }: LockGateOptions): LockGate {
   const inputId = uniqueId('unlock-passcode');
   const input = h('input', { class: 'ih-input', attrs: { id: inputId, type: 'password', autocomplete: 'current-password', required: '' } });
   const submit = h('button', { class: 'ih-btn ih-btn-primary', text: 'Unlock', attrs: { type: 'submit' } });

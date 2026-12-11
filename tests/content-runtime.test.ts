@@ -21,7 +21,7 @@ import { COPY_CLEAN_LINK, FEATURES } from '../src/features/catalog';
 import { FEATURE_MODULES } from '../src/features/runtime';
 import { feedPageAs, feedPost, FIXTURE_ACCOUNT, storyViewerPage } from './fixtures/instagram';
 
-const CONTROL = '[data-instahost-control="copy-clean-link"]';
+const CONTROL = '[data-thegram-control="copy-clean-link"]';
 const controls = () => document.querySelectorAll(CONTROL).length;
 const until = (assertion: () => void) => vi.waitFor(assertion, { timeout: 2000, interval: 10 });
 const pause = (ms = 30) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -235,7 +235,7 @@ describe('kill switch, cleanup and the popup', () => {
     expect(rt.host.runningCount).toBe(0);
     expect(rt.host.dom.observing).toBe(false);
     expect(rt.graceTimerPending).toBe(false);
-    expect(document.querySelectorAll('[data-instahost]')).toHaveLength(0);
+    expect(document.querySelectorAll('[data-thegram]')).toHaveLength(0);
 
     // While paused, Instagram switches to Bob. Nothing observes the page meanwhile.
     document.body.innerHTML = feedPageAs('bob', feedPost('BBB222'));

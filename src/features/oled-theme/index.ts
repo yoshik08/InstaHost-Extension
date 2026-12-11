@@ -14,7 +14,7 @@ import { OLED_THEME } from '../catalog';
 import { parseCssColor, planOled, type OledPlan } from './plan';
 
 /** Set on <html> while the theme is applied. */
-export const OLED_ATTR = 'data-instahost-oled';
+export const OLED_ATTR = 'data-thegram-oled';
 
 export function oledStyles(plan: OledPlan): string {
   if (!plan.dark) return '';
@@ -36,7 +36,7 @@ function startOledTheme(ctx: FeatureContext): void {
   const fullBlack = true;
 
   const style = doc.createElement('style');
-  style.setAttribute('data-instahost', OLED_THEME.id);
+  style.setAttribute('data-thegram', OLED_THEME.id);
   (doc.head ?? root).append(style);
   scope.own(style);
   scope.add(() => root.removeAttribute(OLED_ATTR));

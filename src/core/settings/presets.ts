@@ -62,7 +62,7 @@ export const PRESETS: readonly Preset[] = [
   {
     id: 'minimal',
     name: 'Minimal',
-    description: 'Only a cleaner, darker Instagram: the feed stays free of ads and suggestions, and InstaHost adds no buttons to the page.',
+    description: 'Only a cleaner, darker Instagram: the feed stays free of ads and suggestions, and TheGram adds no buttons to the page.',
     values: {
       ...Object.fromEntries(
         ['copyCleanLink', 'ghostButton', 'instagramMenu', 'downloads', 'storyTools', 'chatTools', 'dmTemplates', 'profileTools', 'listFilter', 'videoSpeed', 'videoControls'].map(

@@ -1,7 +1,7 @@
 /**
  * Selector health for the troubleshooting report (FEATURES.md: adv.logs,
  * PLANS.md P5). On request only, counts how many elements on the open page
- * match each selector and label InstaHost relies on. The result is numbers
+ * match each selector and label TheGram relies on. The result is numbers
  * only: no text, names, addresses or page content. Someone checking a live
  * page can paste it into an issue, and a selector that matches nothing where
  * it should shows which line of src/instagram/selectors.ts to fix.
@@ -90,7 +90,7 @@ function countLabels(doc: Document): Map<string, number> {
   let seen = 0;
   for (let node = walker.nextNode(); node && seen < TEXT_NODE_LIMIT; node = walker.nextNode(), seen++) {
     const parent = node.parentElement;
-    if (!parent || parent.closest('[data-instahost]')) continue;
+    if (!parent || parent.closest('[data-thegram]')) continue;
     const text = node.textContent?.trim() ?? '';
     if (!text) continue;
     if (/^Followed by\b/i.test(text)) followedBy++;
@@ -105,7 +105,7 @@ export function selectorHealth(doc: Document): HealthLine[] {
   const lines: HealthLine[] = [];
   const count = (selector: string) => {
     try {
-      return Array.from(doc.querySelectorAll(selector)).filter((el) => !el.closest('[data-instahost]')).length;
+      return Array.from(doc.querySelectorAll(selector)).filter((el) => !el.closest('[data-thegram]')).length;
     } catch {
       return -1; // a selector the browser refuses: worth reporting too
     }

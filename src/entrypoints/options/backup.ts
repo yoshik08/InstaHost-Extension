@@ -9,8 +9,8 @@ import { ALL_SETTINGS } from '../../features/catalog';
 import { h, uniqueId } from '../../ui/dom';
 
 const ERRORS: Record<BackupErrorCode, string> = {
-  'not-a-backup': 'That file is not an InstaHost settings backup.',
-  'newer-version': 'That backup comes from a newer InstaHost. Update InstaHost first.',
+  'not-a-backup': 'That file is not an TheGram settings backup.',
+  'newer-version': 'That backup comes from a newer TheGram. Update TheGram first.',
   'password-needed': 'This backup is protected. Enter its password.',
   'wrong-password': 'Wrong password, or the file was changed after it was saved.',
   damaged: 'That backup file is damaged.',
@@ -19,7 +19,7 @@ const ERRORS: Record<BackupErrorCode, string> = {
 export const MIN_PASSWORD = 8;
 
 export function backupFilename(now = new Date()): string {
-  return `instahost-settings-${now.toISOString().slice(0, 10)}.json`;
+  return `thegram-settings-${now.toISOString().slice(0, 10)}.json`;
 }
 
 function field(label: string, input: HTMLInputElement, hint?: string): HTMLElement {

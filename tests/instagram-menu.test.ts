@@ -11,7 +11,7 @@ import { ENTRY_NAME } from '../src/features/instagram-menu';
 import { FEATURE_MODULES } from '../src/features/runtime';
 import { feedPage } from './fixtures/instagram';
 
-const ENTRY = `[data-instahost-control="${ENTRY_NAME}"]`;
+const ENTRY = `[data-thegram-control="${ENTRY_NAME}"]`;
 let host: FeatureHost;
 let baselineScopes: number;
 const state = (killSwitch = false): ExtensionState => ({ killSwitch, profileId: 'default', account: 'alice', values: resolveValues({}, ALL_SETTINGS) });
@@ -28,7 +28,7 @@ beforeEach(() => {
 });
 afterEach(() => host.stopAll());
 
-describe('InstaHost in Instagram’s menu', () => {
+describe('TheGram in Instagram’s menu', () => {
   it('adds one entry right after Settings when the More menu opens', async () => {
     host.apply(state());
     expect(document.querySelector(ENTRY)).toBeNull();
@@ -36,7 +36,7 @@ describe('InstaHost in Instagram’s menu', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     host.dom.flushNow();
     const entry = document.querySelector(ENTRY)!;
-    expect(entry.textContent).toBe('InstaHost settings');
+    expect(entry.textContent).toBe('TheGram settings');
     expect(entry.previousElementSibling?.querySelector('[data-test="settings"]')).not.toBeNull();
     host.dom.flushNow();
     expect(document.querySelectorAll(ENTRY)).toHaveLength(1);

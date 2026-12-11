@@ -15,7 +15,7 @@ import { resolveValues } from './resolve';
 import { normalizeList, type ListName } from './lists';
 import type { SettingDefinition, SettingValue } from './types';
 
-export const BACKUP_FORMAT = 'instahost-settings';
+export const BACKUP_FORMAT = 'thegram-settings';
 export const BACKUP_VERSION = 1;
 export const PBKDF2_ITERATIONS = 600_000;
 

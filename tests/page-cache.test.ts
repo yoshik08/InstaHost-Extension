@@ -2,7 +2,7 @@
  * The page cache (src/instagram/page-cache.ts): Instagram's own GraphQL
  * answers, shaped as seen live on 2026-12-09 (data.xdt_api__v1__feed__
  * timeline__connection.edges[].node...media, one JSON document per line),
- * read in the page's world and answered to InstaHost by DOM event; MediaApi
+ * read in the page's world and answered to TheGram by DOM event; MediaApi
  * uses it before any request.
  */
 import { describe, expect, it, vi } from 'vitest';
@@ -25,7 +25,7 @@ const feedAnswer = (...items: unknown[]) =>
   JSON.stringify({ data: { xdt_api__v1__feed__timeline__connection: { edges: items.map((m) => ({ node: { explore_story: { media: m } } })) } } });
 
 describe('reading Instagram answers', () => {
-  it('keeps only the fields InstaHost reads, never captions', () => {
+  it('keeps only the fields TheGram reads, never captions', () => {
     const compact = compactMedia(media('C1', { clips_metadata: { music_info: { music_asset_info: { title: 'Song', display_artist: 'Band', secret: 1 } } }, video_dash_manifest: '<MPD/>' }));
     expect(compact).toEqual({
       code: 'C1',
@@ -90,7 +90,7 @@ describe('in a page', () => {
     return { win, doc, cache, FakeXhr };
   }
 
-  it('reads Instagram GraphQL answers made with XMLHttpRequest and answers InstaHost synchronously', () => {
+  it('reads Instagram GraphQL answers made with XMLHttpRequest and answers TheGram synchronously', () => {
     const { win, doc } = makeWorld();
     const xhr = new win.XMLHttpRequest() as unknown as { open: (m: string, u: string) => void; send: () => void; responseText: string; dispatchEvent: (e: Event) => void };
     xhr.open('POST', '/graphql/query');

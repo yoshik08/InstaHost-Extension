@@ -4,11 +4,11 @@
  * them with the browser's downloads API and reports each job's progress back
  * to the tab that asked.
  */
-export const DOWNLOAD_START = 'instahost:download:start';
-export const DOWNLOAD_CANCEL = 'instahost:download:cancel';
-export const DOWNLOAD_UPDATE = 'instahost:download:update';
-export const SAVE_TO_GALLERY = 'instahost:gallery:save';
-export const GALLERY_CHANGED = 'instahost:gallery:changed';
+export const DOWNLOAD_START = 'thegram:download:start';
+export const DOWNLOAD_CANCEL = 'thegram:download:cancel';
+export const DOWNLOAD_UPDATE = 'thegram:download:update';
+export const SAVE_TO_GALLERY = 'thegram:gallery:save';
+export const GALLERY_CHANGED = 'thegram:gallery:changed';
 export const MEDIA_HOST_PERMISSIONS = ['https://*.cdninstagram.com/*', 'https://*.fbcdn.net/*'] as const;
 
 export interface DownloadFileRequest {
@@ -92,7 +92,7 @@ export const MAX_FILES_PER_JOB = 20;
 
 /**
  * Only Instagram's media hosts may be downloaded, so a compromised page
- * cannot use InstaHost to save arbitrary files.
+ * cannot use TheGram to save arbitrary files.
  */
 export function isAllowedMediaUrl(url: string): boolean {
   try {

@@ -69,12 +69,12 @@ export function createWelcomeCard(onError: (message: string) => void): WelcomeCa
     const start = chosen();
     const changes = start.preset && state ? presetChanges(start.preset, state.values).length : 0;
     apply.textContent = `Start with ${start.name}`;
-    status.textContent = start.preset ? `${changes === 1 ? '1 setting changes' : `${changes} settings change`} in “${profileName}”. You can change any of them later.` : 'Keeps InstaHost’s defaults.';
+    status.textContent = start.preset ? `${changes === 1 ? '1 setting changes' : `${changes} settings change`} in “${profileName}”. You can change any of them later.` : 'Keeps TheGram’s defaults.';
   };
   for (const { input } of radios) input.addEventListener('change', renderButton);
 
   const element = h('section', { class: 'ih-card ih-welcome', attrs: { id: 'welcome', 'aria-labelledby': titleId, hidden: '' } },
-    h('h3', { text: 'Welcome to InstaHost', attrs: { id: titleId, tabindex: '-1' } }),
+    h('h3', { text: 'Welcome to TheGram', attrs: { id: titleId, tabindex: '-1' } }),
     h('p', { class: 'ih-muted', text: 'Pick a starting point. Every setting stays changeable in this dashboard, and nothing leaves this browser.' }),
     h('fieldset', { class: 'ih-welcome-choices' }, h('legend', { class: 'ih-sr-only', text: 'Starting point' }), ...radios.map((r) => r.label)),
     status,
@@ -100,7 +100,7 @@ export function createWelcomeCard(onError: (message: string) => void): WelcomeCa
   apply.addEventListener('click', () => {
     const start = chosen();
     if (!start.preset || !state) {
-      finish('InstaHost is ready with its standard settings.');
+      finish('TheGram is ready with its standard settings.');
       return;
     }
     setSettings(state.profileId, start.preset.values)

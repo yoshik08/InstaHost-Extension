@@ -14,7 +14,7 @@ import { queryWithin } from '../../instagram/query';
 import { DISTRACTIONS as DISTRACTIONS_SELECT, SELECTORS } from '../../instagram/selectors';
 import { CONTENT_FILTERS } from '../catalog';
 
-export const FOLD_ATTR = 'data-instahost-folded';
+export const FOLD_ATTR = 'data-thegram-folded';
 export const STORY_NOTE = 'filtered-story';
 const STORY_SELECT = {
   trayItem: 'a[href^="/stories/"]:not([href^="/stories/highlights/"]), [role="button"][aria-label^="Story by "], button[aria-label^="Story by "]',
@@ -35,24 +35,24 @@ export function storyOwnerFromPath(path: string): string | null {
   return match && match[1] !== 'highlights' ? match[1]!.toLowerCase() : null;
 }
 export const NOTE_NAME = 'filtered-note';
-const NOTE_SELECTOR = `[data-instahost-control="${NOTE_NAME}"]`;
+const NOTE_SELECTOR = `[data-thegram-control="${NOTE_NAME}"]`;
 
 /** The author of a post or reel: the first profile link in it. */
 export function authorOf(unit: Element): string | null {
   for (const anchor of Array.from(unit.querySelectorAll('a[href]'))) {
-    if (anchor.closest('[data-instahost]')) continue;
+    if (anchor.closest('[data-thegram]')) continue;
     const name = usernameFromHref(anchor.getAttribute('href') ?? '');
     if (name) return name;
   }
   return null;
 }
 
-/** The text a unit shows, without InstaHost's own nodes. */
+/** The text a unit shows, without TheGram's own nodes. */
 export function shownText(unit: Element): string {
   const parts: string[] = [];
   const walker = unit.ownerDocument.createTreeWalker(unit, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (node.parentElement?.closest('[data-instahost]')) continue;
+    if (node.parentElement?.closest('[data-thegram]')) continue;
     parts.push(node.nodeValue ?? '');
   }
   return parts.join(' ');
@@ -91,7 +91,7 @@ export function likeCountOf(unit: Element): number | null {
   let holder: Element | null = like?.closest('[role="button"], button') ?? null;
   for (let depth = 0; holder && depth < 2; depth++, holder = holder.parentElement) {
     for (const leaf of Array.from(holder.querySelectorAll('span, div'))) {
-      if (leaf.childElementCount > 0 || leaf.closest('[data-instahost]')) continue;
+      if (leaf.childElementCount > 0 || leaf.closest('[data-thegram]')) continue;
       const count = parseCount(leaf.textContent ?? '');
       if (count !== null) return count;
     }
@@ -116,7 +116,7 @@ export function matchUnit(unit: Element, words: readonly string[], accounts: rea
 
 const STYLES = `
 [${FOLD_ATTR}] { display: none !important; }
-[data-instahost-control="${STORY_NOTE}"] {
+[data-thegram-control="${STORY_NOTE}"] {
   position: fixed;
   inset: 0;
   z-index: 2147483001;
@@ -129,14 +129,14 @@ const STYLES = `
   text-align: center;
   font: 400 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
-[data-instahost-control="${STORY_NOTE}"] p { margin: 0; font-weight: 600; }
-[data-instahost-control="${STORY_NOTE}"] div { display: flex; gap: 8px; justify-content: center; }
-[data-instahost-control="${STORY_NOTE}"] button {
+[data-thegram-control="${STORY_NOTE}"] p { margin: 0; font-weight: 600; }
+[data-thegram-control="${STORY_NOTE}"] div { display: flex; gap: 8px; justify-content: center; }
+[data-thegram-control="${STORY_NOTE}"] button {
   all: unset; box-sizing: border-box; height: 34px; padding: 0 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
   background: #363636;
 }
-[data-instahost-control="${STORY_NOTE}"] button:hover { background: #474747; }
-[data-instahost-control="${STORY_NOTE}"] button:focus-visible { outline: 2px solid #4cb5f9; outline-offset: 2px; }
+[data-thegram-control="${STORY_NOTE}"] button:hover { background: #474747; }
+[data-thegram-control="${STORY_NOTE}"] button:focus-visible { outline: 2px solid #4cb5f9; outline-offset: 2px; }
 ${NOTE_SELECTOR} {
   box-sizing: border-box;
   display: flex;
@@ -196,8 +196,8 @@ function startContentFilters(ctx: FeatureContext): void {
     for (const child of Array.from(element.children)) child.setAttribute(FOLD_ATTR, '');
     for (const video of Array.from(element.querySelectorAll('video'))) video.pause();
     const note = doc.createElement('div');
-    note.setAttribute('data-instahost', '');
-    note.setAttribute('data-instahost-control', NOTE_NAME);
+    note.setAttribute('data-thegram', '');
+    note.setAttribute('data-thegram-control', NOTE_NAME);
     note.setAttribute('role', 'group');
     const what = unit.surface === 'reels' ? 'Reel' : 'Post';
     const text = doc.createElement('span');
@@ -226,16 +226,16 @@ function startContentFilters(ctx: FeatureContext): void {
 
   // --- Stories: tray items and the viewer, by account only ---------------
   const storyCover = doc.createElement('div');
-  storyCover.setAttribute('data-instahost', '');
-  storyCover.setAttribute('data-instahost-control', STORY_NOTE);
+  storyCover.setAttribute('data-thegram', '');
+  storyCover.setAttribute('data-thegram-control', STORY_NOTE);
   storyCover.setAttribute('role', 'dialog');
   storyCover.setAttribute('aria-modal', 'false');
-  storyCover.setAttribute('aria-labelledby', 'instahost-story-note');
+  storyCover.setAttribute('aria-labelledby', 'thegram-story-note');
   scope.own(storyCover);
 
   const hideTrayItems = (root: ParentNode) => {
     for (const item of queryWithin(root, STORY_SELECT.trayItem)) {
-      if (item.closest('[data-instahost], [role="dialog"]')) continue;
+      if (item.closest('[data-thegram], [role="dialog"]')) continue;
       const owner = trayOwner(item);
       if (owner && accounts.includes(owner)) (item.closest('li') ?? item).setAttribute(FOLD_ATTR, '');
     }
@@ -252,7 +252,7 @@ function startContentFilters(ctx: FeatureContext): void {
     if (storyCover.isConnected && storyCover.dataset.path === path) return;
     storyCover.dataset.path = path;
     const title = doc.createElement('p');
-    title.id = 'instahost-story-note';
+    title.id = 'thegram-story-note';
     title.textContent = `Story from @${owner} hidden by your filters`;
     const show = doc.createElement('button');
     show.type = 'button';
@@ -309,7 +309,7 @@ function startContentFilters(ctx: FeatureContext): void {
     doc,
     'click',
     (event) => {
-      const button = (event.target as Element | null)?.closest?.<HTMLElement>(`[data-instahost-control="${STORY_NOTE}"] button`);
+      const button = (event.target as Element | null)?.closest?.<HTMLElement>(`[data-thegram-control="${STORY_NOTE}"] button`);
       if (!button) return;
       event.preventDefault();
       event.stopPropagation();
@@ -328,7 +328,7 @@ function startContentFilters(ctx: FeatureContext): void {
   );
   for (const type of ['pointerdown', 'mousedown', 'keydown'] as const) {
     scope.listen(doc, type, (event) => {
-      if ((event.target as Element | null)?.closest?.(`[data-instahost-control="${STORY_NOTE}"]`)) event.stopPropagation();
+      if ((event.target as Element | null)?.closest?.(`[data-thegram-control="${STORY_NOTE}"]`)) event.stopPropagation();
     }, { capture: true });
   }
   if (storiesOn) {

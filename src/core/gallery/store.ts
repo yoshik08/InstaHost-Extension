@@ -296,7 +296,7 @@ export class MemoryBackend implements GalleryBackend {
   }
 }
 
-const DB_NAME = 'instahost-gallery';
+const DB_NAME = 'thegram-gallery';
 const DB_VERSION = 1;
 
 function request<T>(req: IDBRequest<T>): Promise<T> {

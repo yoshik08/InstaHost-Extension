@@ -125,7 +125,7 @@ export function searchSettings(
   ]);
 }
 
-/** Behaviors InstaHost does not offer, so a search for them gets an answer instead of nothing. */
+/** Behaviors TheGram does not offer, so a search for them gets an answer instead of nothing. */
 export function searchNotOffered(query: string, items: readonly NotOffered[] = NOT_OFFERED): SearchHit<NotOffered>[] {
   return fuzzySearch(query, items, (item) => [
     { text: item.name, weight: 3 },

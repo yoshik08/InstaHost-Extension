@@ -55,7 +55,7 @@ describe('diagnostic report', () => {
         },
       ],
     });
-    expect(text).toContain('InstaHost 0.1.0 · Chrome 156 · 2026-12-08 12:30 UTC');
+    expect(text).toContain('TheGram 0.1.0 · Chrome 156 · 2026-12-08 12:30 UTC');
     expect(text).toContain('Instagram tabs: 1 answered, 1 did not (reload them)');
     expect(text).toContain('Tab 1: home page, account confirmed');
     expect(text).toContain('Running (1): cleanFeed');

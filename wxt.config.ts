@@ -9,16 +9,16 @@ export default defineConfig({
   srcDir: 'src',
   manifestVersion: 3,
   zip: {
-    name: 'instahost',
+    name: 'thegram',
   },
   manifest: ({ browser }) => ({
-    name: 'InstaHost',
+    name: 'TheGram',
     description:
       'Customize Instagram Web in your own session. Open source, local only, no account or backend.',
     permissions: ['storage', 'downloads'],
     host_permissions: [INSTAGRAM_ORIGIN, ...MEDIA_HOST_PERMISSIONS],
     action: {
-      default_title: 'InstaHost',
+      default_title: 'TheGram',
     },
     // The App lock's passcode form, framed on instagram.com's lock cover so the passcode is never typed into Instagram's page.
     web_accessible_resources: [{ resources: ['unlock.html'], matches: [INSTAGRAM_ORIGIN] }],
@@ -28,7 +28,7 @@ export default defineConfig({
       ? {
           browser_specific_settings: {
             gecko: {
-              id: 'instahost@instahost',
+              id: 'thegram@thegram',
               strict_min_version: '140.0',
               data_collection_permissions: { required: ['none'] },
             },

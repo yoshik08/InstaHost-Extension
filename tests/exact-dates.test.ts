@@ -59,7 +59,7 @@ describe('Exact dates', () => {
     host.apply(state({ [EXACT_DATES.format]: 3 }));
     expect(time().getAttribute(DATE_ATTR)).toBe(formatDate(new Date('2026-12-01T10:00:00.000Z'), 3));
     expect(time().textContent).toBe('6d');
-    expect(time().style.getPropertyValue('--instahost-date-size')).not.toBe('');
+    expect(time().style.getPropertyValue('--thegram-date-size')).not.toBe('');
   });
 
   it('handles posts that arrive later, and recycled elements whose datetime changes', async () => {
@@ -81,10 +81,10 @@ describe('Exact dates', () => {
     expect(time().hasAttribute('style')).toBe(false);
   });
 
-  it('leaves InstaHost’s own elements alone', () => {
-    document.body.insertAdjacentHTML('beforeend', '<div data-instahost><time datetime="2020-01-01T00:00:00Z">old</time></div>');
+  it('leaves TheGram’s own elements alone', () => {
+    document.body.insertAdjacentHTML('beforeend', '<div data-thegram><time datetime="2020-01-01T00:00:00Z">old</time></div>');
     host.apply(state());
-    expect(document.querySelector('[data-instahost] time')!.hasAttribute(DATE_ATTR)).toBe(false);
+    expect(document.querySelector('[data-thegram] time')!.hasAttribute(DATE_ATTR)).toBe(false);
   });
 
   it('restores everything when turned off or by the kill switch, and releases its observers', async () => {

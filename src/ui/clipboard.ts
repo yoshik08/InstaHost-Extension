@@ -25,7 +25,7 @@ function copyWithTextArea(text: string, doc: Document): boolean {
   area.value = text;
   area.setAttribute('readonly', '');
   area.setAttribute('aria-hidden', 'true');
-  area.setAttribute('data-instahost', 'clipboard');
+  area.setAttribute('data-thegram', 'clipboard');
   area.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
   body.append(area);
   let copied = false;

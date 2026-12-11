@@ -53,7 +53,7 @@ describe('focus schedules', () => {
 
 describe('Messages-only mode on a schedule', () => {
   let host: FeatureHost;
-  const note = () => document.querySelector(`[data-instahost-control="${COVER_NAME}"]`);
+  const note = () => document.querySelector(`[data-thegram-control="${COVER_NAME}"]`);
   const homeHidden = () => !!document.querySelector('[data-test="nav"] a[href="/"]')?.closest(`[${TRIM_ATTR}]`);
   const state = (schedule: number): ExtensionState => ({
     killSwitch: false,

@@ -21,8 +21,8 @@ export const SELECTORS = {
   labelledIcon: 'svg[aria-label]',
   permalinkAnchor: 'a[href*="/p/"], a[href*="/reel/"], a[href*="/reels/"], a[href*="/tv/"]',
   video: 'video',
-  /** Everything InstaHost injects carries this attribute. */
-  instahostNode: '[data-instahost]',
+  /** Everything TheGram injects carries this attribute. */
+  thegramNode: '[data-thegram]',
 } as const;
 
 /**
@@ -102,7 +102,7 @@ export const THEME_VARIABLES = {
 export const DARK_SCOPE_SELECTOR = '.__fb-dark-mode, .__ig-dark-mode';
 
 /**
- * Placement of InstaHost's ghost button in the bottom-left corner
+ * Placement of TheGram's ghost button in the bottom-left corner
  * (src/features/ghost-button). The navigation bar comes from
  * findNavigation(); these find the native controls below it in the sidebar
  * (such as More) so the button never covers them.

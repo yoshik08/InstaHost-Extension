@@ -16,7 +16,7 @@ export interface FollowRequest {
   /** When the request was sent. */
   at: number;
   state: RequestState;
-  /** When InstaHost saw it accepted or no longer pending. */
+  /** When TheGram saw it accepted or no longer pending. */
   changedAt?: number;
 }
 

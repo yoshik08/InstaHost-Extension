@@ -59,14 +59,14 @@ describe('Chat tools on the live markup', () => {
     document.body.innerHTML = liveMessagesPage();
     start(CHAT_TOOLS.id).apply(state({}));
     await flush();
-    const button = document.querySelector<HTMLButtonElement>('[data-instahost-control="hide-chat"]')!;
+    const button = document.querySelector<HTMLButtonElement>('[data-thegram-control="hide-chat"]')!;
     expect(button.closest('[data-test="header-buttons"]')).not.toBeNull();
     button.click();
     await flush();
     expect(await storage.getItem(hiddenChatsKey(FIXTURE_ACCOUNT))).toEqual([expect.objectContaining({ title: 'Ava Stone', peer: 'ava.stone' })]);
     expect(document.querySelector('[data-test="live-row-0"]')!.hasAttribute(HIDDEN_CHAT_ATTR)).toBe(true);
     expect(document.querySelector('[data-test="live-row-1"]')!.hasAttribute(HIDDEN_CHAT_ATTR)).toBe(false);
-    expect(document.querySelector('[data-instahost-control="hidden-chats-note"]')?.textContent).toContain('1 chat hidden');
+    expect(document.querySelector('[data-thegram-control="hidden-chats-note"]')?.textContent).toContain('1 chat hidden');
   });
 
   it('learns a pinned person’s name in their chat and pins their name-only Share row (live, 2026-12-10)', async () => {
@@ -114,18 +114,18 @@ describe('Ghost mode on the live markup', () => {
     document.body.innerHTML = liveMessagesPage();
     start(CHAT_TOOLS.id, GHOST_MODE.id).apply(state({ [GHOST_MODE.enabled]: true }));
     await flush();
-    const bars = document.querySelectorAll('[data-instahost-control="chat-bar"]');
+    const bars = document.querySelectorAll('[data-thegram-control="chat-bar"]');
     expect(bars).toHaveLength(1);
     expect(bars[0]!.closest('[data-test="header-buttons"]')).not.toBeNull();
-    expect([...bars[0]!.querySelectorAll('button')].map((b) => b.getAttribute('data-instahost-control'))).toEqual([READ_BUTTON, 'hide-chat']);
+    expect([...bars[0]!.querySelectorAll('button')].map((b) => b.getAttribute('data-thegram-control'))).toEqual([READ_BUTTON, 'hide-chat']);
     // Ghost mode off: its button leaves, Chat tools' stays in the bar.
     host!.apply(state({}));
     await flush();
-    expect([...document.querySelectorAll('[data-instahost-control="chat-bar"] button')].map((b) => b.getAttribute('data-instahost-control'))).toEqual(['hide-chat']);
+    expect([...document.querySelectorAll('[data-thegram-control="chat-bar"] button')].map((b) => b.getAttribute('data-thegram-control'))).toEqual(['hide-chat']);
     // Both off: no empty bar is left behind.
     host!.apply(state({ [CHAT_TOOLS.enabled]: false }));
     await flush();
-    expect(document.querySelector('[data-instahost-control="chat-bar"]')).toBeNull();
+    expect(document.querySelector('[data-thegram-control="chat-bar"]')).toBeNull();
   });
 
   it('places no chat bar over the loading skeleton after a restart into a chat, then places it in the header (live, 2026-12-11)', async () => {
@@ -133,10 +133,10 @@ describe('Ghost mode on the live markup', () => {
     document.body.innerHTML = '<main data-test="skeleton"><div><div></div><div></div></div></main>';
     start(CHAT_TOOLS.id, GHOST_MODE.id).apply(state({ [GHOST_MODE.enabled]: true }));
     await flush();
-    expect(document.querySelector('[data-instahost-control="chat-bar"]')).toBeNull();
+    expect(document.querySelector('[data-thegram-control="chat-bar"]')).toBeNull();
     document.body.innerHTML = liveMessagesPage();
     await flush();
-    const bars = document.querySelectorAll('[data-instahost-control="chat-bar"]');
+    const bars = document.querySelectorAll('[data-thegram-control="chat-bar"]');
     expect(bars).toHaveLength(1);
     expect(bars[0]!.closest('[data-test="header-buttons"]')).not.toBeNull();
     expect(bars[0]!.querySelectorAll('button')).toHaveLength(2);
@@ -169,6 +169,6 @@ describe('call buttons with the live labels', () => {
     call.addEventListener('click', () => calls++);
     call.click();
     expect(calls).toBe(0);
-    expect(document.querySelector(`[data-instahost="${CONFIRM_HOST}"]`)!.shadowRoot!.textContent).toContain('Start a call?');
+    expect(document.querySelector(`[data-thegram="${CONFIRM_HOST}"]`)!.shadowRoot!.textContent).toContain('Start a call?');
   });
 });

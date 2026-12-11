@@ -48,7 +48,7 @@ export function headerFollowState(doc: Document): 'requested' | 'following' | 'f
   const header = doc.querySelector(PROFILE.header);
   if (!header) return null;
   for (const control of Array.from(header.querySelectorAll(CLICKABLE))) {
-    if (control.closest('[data-instahost]')) continue;
+    if (control.closest('[data-thegram]')) continue;
     const text = textOf(control);
     if (SELECT.requested.includes(text)) return 'requested';
     if (SELECT.following.includes(text)) return 'following';
@@ -57,7 +57,7 @@ export function headerFollowState(doc: Document): 'requested' | 'following' | 'f
   return null;
 }
 
-const STYLES = noteStyles(`[data-instahost-control="${NOTE_NAME}"]`);
+const STYLES = noteStyles(`[data-thegram-control="${NOTE_NAME}"]`);
 
 function startFollowRequests(ctx: FeatureContext): void {
   const { doc, scope, values, dom, nav, account } = ctx;
@@ -69,8 +69,8 @@ function startFollowRequests(ctx: FeatureContext): void {
   const dateText = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
   const note = scope.own(doc.createElement('div'));
-  note.setAttribute('data-instahost', '');
-  note.setAttribute('data-instahost-control', NOTE_NAME);
+  note.setAttribute('data-thegram', '');
+  note.setAttribute('data-thegram-control', NOTE_NAME);
   note.setAttribute('role', 'status');
   const noteText = doc.createElement('p');
   const forget = doc.createElement('button');
@@ -130,7 +130,7 @@ function startFollowRequests(ctx: FeatureContext): void {
     'click',
     (event) => {
       const control = (event.target as Element | null)?.closest?.(CLICKABLE);
-      if (!control || control.closest('[data-instahost]') || !SELECT.follow.includes(textOf(control))) return;
+      if (!control || control.closest('[data-thegram]') || !SELECT.follow.includes(textOf(control))) return;
       const user = accountForButton(control, nav.url.pathname);
       if (!user || user === account) return;
       scope.timeout(() => {

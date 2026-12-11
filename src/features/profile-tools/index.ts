@@ -2,7 +2,7 @@
  * Profile tools (FEATURES.md: profile.tools). On profile pages:
  *
  * - Profile menu (profile.copy-info, dl.profile-picture): a button after the
- *   username opens an InstaHost menu to copy the username, link, name, bio or
+ *   username opens an TheGram menu to copy the username, link, name, bio or
  *   all of them, and to download the full-size profile picture. Name, bio and
  *   picture come from one web_profile_info request, made when the menu opens
  *   so the copy itself stays inside the click.
@@ -36,10 +36,10 @@ import { recordVisit } from './visits';
 import { loadNotes, notesKey, type NoteBook } from './notes';
 
 export const MENU_CONTROL = 'profile-menu';
-export const FULL_COUNT_ATTR = 'data-instahost-full-count';
+export const FULL_COUNT_ATTR = 'data-thegram-full-count';
 export const FOLLOWS_YOU = 'follows-you';
 export const NOTE_CONTROL = 'profile-note';
-const NOTE_SELECTOR = `[data-instahost-control="${NOTE_CONTROL}"]`;
+const NOTE_SELECTOR = `[data-thegram-control="${NOTE_CONTROL}"]`;
 const NOTE_STYLES = `
 :host { display: block; margin-top: 8px; max-width: 100%; }
 .note { display: inline-block; max-width: 100%; padding: 6px 10px; border-radius: 10px; background: rgba(143, 137, 255, 0.12);
@@ -47,8 +47,8 @@ const NOTE_STYLES = `
   font: 400 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; }
 strong { font-weight: 600; }
 `;
-const FOLLOWS_SELECTOR = `[data-instahost-control="${FOLLOWS_YOU}"]`;
-const CONTROL_SELECTOR = `[data-instahost-control="${MENU_CONTROL}"]`;
+const FOLLOWS_SELECTOR = `[data-thegram-control="${FOLLOWS_YOU}"]`;
+const CONTROL_SELECTOR = `[data-thegram-control="${MENU_CONTROL}"]`;
 const USERNAME = /^[A-Za-z0-9._]{1,30}$/;
 
 /** The profile a path shows (`/name/`, `/name/reels/`), lower-case, or null. */
@@ -65,7 +65,7 @@ export function profileFromPath(pathname: string): string | null {
 export function usernameElement(header: Element, username: string): Element | null {
   let found: Element | null = null;
   for (const element of Array.from(header.querySelectorAll(PROFILE.usernameCandidates))) {
-    if (element.closest('[data-instahost]') || element.childElementCount > 1) continue;
+    if (element.closest('[data-thegram]') || element.childElementCount > 1) continue;
     if (element.textContent?.trim().toLowerCase() !== username) continue;
     if (!found || found.contains(element)) found = element;
   }
@@ -137,7 +137,7 @@ function startProfileTools(ctx: FeatureContext): void {
   let profile = profileFromPath(win.location.pathname);
 
   const liveRegion = scope.own(doc.createElement('div'));
-  liveRegion.setAttribute('data-instahost', '');
+  liveRegion.setAttribute('data-thegram', '');
   liveRegion.className = 'ih-sr-only';
   liveRegion.setAttribute('role', 'status');
   liveRegion.setAttribute('aria-live', 'polite');
@@ -149,7 +149,7 @@ function startProfileTools(ctx: FeatureContext): void {
   // --- Exact counts -------------------------------------------------------
   const markCounts = (root: ParentNode) => {
     for (const element of queryWithin<HTMLElement>(root, PROFILE.titled)) {
-      if (element.hasAttribute(FULL_COUNT_ATTR) || element.closest('[data-instahost]')) continue;
+      if (element.hasAttribute(FULL_COUNT_ATTR) || element.closest('[data-thegram]')) continue;
       const title = element.getAttribute('title')?.trim() ?? '';
       const shown = element.textContent?.trim() ?? '';
       if (!PROFILE.exactCount.test(title) || shown === title || !/^[\d.,]+\s?[KMB万億]?$/i.test(shown)) continue;
@@ -184,12 +184,12 @@ function startProfileTools(ctx: FeatureContext): void {
     const button = doc.createElement('button');
     button.type = 'button';
     button.className = 'ih-control';
-    button.setAttribute('data-instahost', '');
-    button.setAttribute('data-instahost-control', MENU_CONTROL);
+    button.setAttribute('data-thegram', '');
+    button.setAttribute('data-thegram-control', MENU_CONTROL);
     button.setAttribute('aria-haspopup', 'menu');
     button.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-label', 'Profile tools');
-    button.title = 'Profile tools (InstaHost)';
+    button.title = 'Profile tools (TheGram)';
     button.append(createIcon(doc, 'sliders', 22));
     const name = usernameElement(header, profile);
     if (name) name.after(button);
@@ -211,7 +211,7 @@ function startProfileTools(ctx: FeatureContext): void {
       { id: 'name', label: 'Copy name', detail: detail(loaded?.fullName), disabled: !loaded?.fullName },
       { id: 'bio', label: 'Copy bio', detail: detail(loaded?.biography.split('\n')[0]), disabled: !loaded?.biography },
       { id: 'all', label: 'Copy all info', disabled: !loaded },
-      ...(notesOn ? [{ id: 'note', label: notes[username] ? 'Edit your note' : 'Add a private note', detail: 'in InstaHost' }] : []),
+      ...(notesOn ? [{ id: 'note', label: notes[username] ? 'Edit your note' : 'Add a private note', detail: 'in TheGram' }] : []),
       { id: 'view-picture', label: 'View profile picture', detail: pending ? MENU_TEXT.loading : undefined, disabled: !loaded?.picture },
       { id: 'picture', label: 'Download profile picture', detail: pending ? MENU_TEXT.loading : undefined, disabled: !loaded?.picture },
       ...(bulkOn ? bulkItems(loaded) : []),
@@ -245,7 +245,7 @@ function startProfileTools(ctx: FeatureContext): void {
     return urls.slice(0, 20);
   };
 
-  const folder = (name: string) => (ctx.state().values[DOWNLOADS.folder] !== false ? `InstaHost/${name}` : name);
+  const folder = (name: string) => (ctx.state().values[DOWNLOADS.folder] !== false ? `TheGram/${name}` : name);
 
   const downloadCovers = (username: string) => {
     const urls = highlightCovers();
@@ -317,7 +317,7 @@ function startProfileTools(ctx: FeatureContext): void {
       bulk = null;
       if (scope.disposed) return;
       const code = error instanceof ScanError ? error.code : 'unexpected';
-      tellBulk(code === 'cancelled' ? 'Stopped' : code === 'rate-limited' ? 'Instagram asked to slow down, so InstaHost stopped' : "Couldn't read this profile's posts");
+      tellBulk(code === 'cancelled' ? 'Stopped' : code === 'rate-limited' ? 'Instagram asked to slow down, so TheGram stopped' : "Couldn't read this profile's posts");
       if (menu?.isOpen && profile) menu.setItems(menuItems(profile));
     }
   };
@@ -381,7 +381,7 @@ function startProfileTools(ctx: FeatureContext): void {
     const name = `${safePart(username)}_profile_picture.${safePart(picture.ext)}`;
     menu.setStatus(MENU_TEXT.downloading);
     announce(MENU_TEXT.downloading);
-    downloads.start('pp', [{ url: picture.url, filename: inFolder ? `InstaHost/${name}` : name }], (end) => {
+    downloads.start('pp', [{ url: picture.url, filename: inFolder ? `TheGram/${name}` : name }], (end) => {
       if (scope.disposed) return;
       const text = end.state === 'complete' ? MENU_TEXT.downloaded : MENU_TEXT.downloadFailed;
       announce(text);
@@ -446,8 +446,8 @@ function startProfileTools(ctx: FeatureContext): void {
     const header = findHeader();
     if (!header || header.querySelector(FOLLOWS_SELECTOR)) return;
     const badge = doc.createElement('span');
-    badge.setAttribute('data-instahost', '');
-    badge.setAttribute('data-instahost-control', FOLLOWS_YOU);
+    badge.setAttribute('data-thegram', '');
+    badge.setAttribute('data-thegram-control', FOLLOWS_YOU);
     badge.textContent = 'Follows you';
     const name = usernameElement(header, username);
     if (name) name.after(badge);
@@ -490,8 +490,8 @@ function startProfileTools(ctx: FeatureContext): void {
     const header = findHeader();
     if (!header) return;
     const host = doc.createElement('span');
-    host.setAttribute('data-instahost', '');
-    host.setAttribute('data-instahost-control', NOTE_CONTROL);
+    host.setAttribute('data-thegram', '');
+    host.setAttribute('data-thegram-control', NOTE_CONTROL);
     host.dataset.username = profile;
     host.dataset.updated = String(note.updatedAt);
     const root = host.attachShadow({ mode: 'closed' });
@@ -505,7 +505,7 @@ function startProfileTools(ctx: FeatureContext): void {
     text.textContent = note.text;
     box.append(label, text);
     root.append(style, box);
-    const after = header.querySelector(`[data-instahost-control="${MENU_CONTROL}"]`) ?? usernameElement(header, profile);
+    const after = header.querySelector(`[data-thegram-control="${MENU_CONTROL}"]`) ?? usernameElement(header, profile);
     if (after?.parentElement) after.parentElement.insertBefore(host, after.nextSibling);
     else header.append(host);
   };

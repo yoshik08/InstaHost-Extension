@@ -30,7 +30,7 @@ export function threadId(path: string): string | null {
  */
 export function threadPeer(doc: Document, own: string | null = null): string | null {
   for (const link of Array.from(doc.querySelectorAll<HTMLAnchorElement>(GHOST_PAGE.threadProfileLink))) {
-    if (link.closest(`[data-instahost], ${GHOST_PAGE.notPeerContainer}`)) continue;
+    if (link.closest(`[data-thegram], ${GHOST_PAGE.notPeerContainer}`)) continue;
     const href = link.getAttribute('href') ?? '';
     const match = /^\/([^/?#]+)\/?$/.exec(href);
     if (!match) continue;
@@ -55,7 +55,7 @@ export interface ThreadHeader {
   header: Element;
   /** The chat's title as Instagram shows it (a name or a group's title), or null. */
   title: string | null;
-  /** The group of header buttons (calls and info), where InstaHost's chat bar goes. */
+  /** The group of header buttons (calls and info), where TheGram's chat bar goes. */
   buttons: Element | null;
 }
 
@@ -118,7 +118,7 @@ export interface InboxRow {
 
 function firstText(row: Element): string | null {
   for (const leaf of Array.from(row.querySelectorAll('span, div, h3'))) {
-    if (leaf.childElementCount !== 0 || leaf.closest('[data-instahost]')) continue;
+    if (leaf.childElementCount !== 0 || leaf.closest('[data-thegram]')) continue;
     const text = leaf.textContent?.replace(/\s+/g, ' ').trim() ?? '';
     if (text) return text.length <= TITLE_MAX ? text : null;
   }
@@ -134,7 +134,7 @@ export function inboxRows(doc: Document, root: ParentNode = doc): InboxRow[] {
   const out: InboxRow[] = [];
   const seen = new Set<Element>();
   for (const link of Array.from(root.querySelectorAll(CHAT_TOOLS.inboxRow))) {
-    if (link.closest('[data-instahost]')) continue;
+    if (link.closest('[data-thegram]')) continue;
     seen.add(link);
     out.push({ row: link, id: threadId(link.getAttribute('href') ?? ''), title: firstText(link) });
   }
@@ -151,7 +151,7 @@ export function inboxRows(doc: Document, root: ParentNode = doc): InboxRow[] {
     ...Array.from((scope as ParentNode).querySelectorAll(CHAT_TOOLS.inboxRowButton)),
   ];
   for (const button of candidates) {
-    if (!column.contains(button) || seen.has(button) || button.closest('[data-instahost]') || tray?.contains(button)) continue;
+    if (!column.contains(button) || seen.has(button) || button.closest('[data-thegram]') || tray?.contains(button)) continue;
     if (!button.querySelector('img') || button.querySelector(CHAT_TOOLS.inboxRowButton)) continue;
     if (Array.from(seen).some((other) => other.contains(button) || button.contains(other))) continue;
     seen.add(button);

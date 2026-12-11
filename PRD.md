@@ -1,4 +1,4 @@
-# InstaHost product requirements
+# TheGram product requirements
 
 ## Goal
 

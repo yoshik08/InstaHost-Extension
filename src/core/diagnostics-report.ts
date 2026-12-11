@@ -1,6 +1,6 @@
 /**
  * The diagnostic report the dashboard offers to copy or save (adv.logs).
- * Plain text, made only of InstaHost's version, the browser's name and
+ * Plain text, made only of TheGram's version, the browser's name and
  * version, feature statuses and the content-free entries each Instagram tab
  * keeps (src/core/diagnostics.ts). No account names, addresses, messages or
  * page content: the report is meant to be pasted into a public issue.
@@ -12,7 +12,7 @@ export interface ReportInput {
   browser: string;
   createdAt: number;
   tabs: readonly TabDiagnostics[];
-  /** Tabs that did not answer (not loaded yet, or opened before InstaHost was installed). */
+  /** Tabs that did not answer (not loaded yet, or opened before TheGram was installed). */
   silent: number;
 }
 
@@ -34,8 +34,8 @@ const time = (at: number, base: number) => {
 
 export function formatReport(input: ReportInput): string {
   const lines = [
-    'InstaHost diagnostic report',
-    `InstaHost ${input.version} · ${input.browser} · ${new Date(input.createdAt).toISOString().slice(0, 16).replace('T', ' ')} UTC`,
+    'TheGram diagnostic report',
+    `TheGram ${input.version} · ${input.browser} · ${new Date(input.createdAt).toISOString().slice(0, 16).replace('T', ' ')} UTC`,
     `Instagram tabs: ${input.tabs.length} answered${input.silent ? `, ${input.silent} did not (reload them)` : ''}`,
   ];
   input.tabs.forEach((tab, i) => {

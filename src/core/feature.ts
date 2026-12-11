@@ -45,7 +45,7 @@ export interface FeatureModule {
   start(ctx: FeatureContext): void;
   /**
    * Called whenever the host applies state and this feature does not run
-   * (turned off, paused, unsupported, failed), and when InstaHost unloads.
+   * (turned off, paused, unsupported, failed), and when TheGram unloads.
    * Resets page-level state that outlives the feature's scope, such as the
    * settings of a page-world script. Not called when features stop for an
    * account change, because the next account's settings follow.

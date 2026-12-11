@@ -1,9 +1,9 @@
 /**
- * InstaHost's side of the page cache (src/instagram/page-cache.ts): ask the
+ * TheGram's side of the page cache (src/instagram/page-cache.ts): ask the
  * page-world script for a media item or profile Instagram already loaded.
  * Synchronous: the page answers during dispatch, like Ghost mode's ping.
  * Returns null when nothing is cached or the page script is missing (a tab
- * opened before InstaHost was installed), so callers fall back.
+ * opened before TheGram was installed), so callers fall back.
  */
 import { CACHE_ANSWER, CACHE_REQUEST, type CacheRequest } from './page-cache';
 

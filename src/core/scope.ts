@@ -97,7 +97,7 @@ export class Scope {
     this.#timers.delete(id);
   }
 
-  /** Track a node InstaHost inserted so it is removed on dispose. */
+  /** Track a node TheGram inserted so it is removed on dispose. */
   own<T extends Node>(node: T): T {
     this.add(() => node.parentNode?.removeChild(node));
     return node;

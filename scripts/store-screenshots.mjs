@@ -84,7 +84,7 @@ async function capture(tab, options) {
 
 async function main() {
   mkdirSync(OUT, { recursive: true });
-  const profile = mkdtempSync(join(tmpdir(), 'instahost-shots-'));
+  const profile = mkdtempSync(join(tmpdir(), 'thegram-shots-'));
   const browser = await puppeteer.launch({
     executablePath: CHROME,
     browser: 'chrome',
@@ -100,13 +100,13 @@ async function main() {
     const worker = await browser.waitForTarget((t) => t.type() === 'service_worker' && t.url().startsWith('chrome-extension://'), { timeout: 10000 });
     const base = `chrome-extension://${new URL(worker.url()).host}`;
 
-    // 1. Instagram (synthetic) with InstaHost's controls and the ghost button; the sponsored post is gone.
+    // 1. Instagram (synthetic) with TheGram's controls and the ghost button; the sponsored post is gone.
     const instagram = await browser.newPage();
     await instagram.setViewport(SIZE);
     await serve(instagram);
     await instagram.goto('https://www.instagram.com/');
-    await instagram.waitForSelector('[data-instahost-control="download"]', { timeout: 15000 });
-    await instagram.waitForFunction(() => document.documentElement.querySelector('[data-instahost="ghost-button"]'), { timeout: 15000 });
+    await instagram.waitForSelector('[data-thegram-control="download"]', { timeout: 15000 });
+    await instagram.waitForFunction(() => document.documentElement.querySelector('[data-thegram="ghost-button"]'), { timeout: 15000 });
     // Drawn avatars in place of the fixture's empty images, so no broken-image icon or alt text shows.
     await instagram.evaluate(() => {
       const avatar = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9ce34"/><stop offset=".5" stop-color="#ee2a7b"/><stop offset="1" stop-color="#6228d7"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#a)"/><circle cx="32" cy="32" r="27" fill="#222"/><circle cx="32" cy="26" r="9" fill="#777"/><ellipse cx="32" cy="48" rx="15" ry="10" fill="#777"/></svg>');
@@ -161,7 +161,7 @@ async function main() {
     written.push('1-instagram-controls.png');
 
     // 2. The download menu open beside a post.
-    await instagram.evaluate(() => document.querySelector('[data-test="post-SHOT1"] [data-instahost-control="download"]').click());
+    await instagram.evaluate(() => document.querySelector('[data-test="post-SHOT1"] [data-thegram-control="download"]').click());
     await new Promise((r) => setTimeout(r, 400));
     await capture(instagram, { path: join(OUT, '2-download-menu.png') });
     written.push('2-download-menu.png');
@@ -232,7 +232,7 @@ async function main() {
         svg { width: ${84 * scale}px; height: ${84 * scale}px; flex: none; }
         h1 { font: 700 ${40 * scale}px/1 Archivo, system-ui, sans-serif; letter-spacing: -.02em; margin: 0 0 ${10 * scale}px; }
         p { margin: 0; font-size: ${15 * scale}px; line-height: 1.35; color: #a8a8b3; max-width: ${230 * scale}px; }
-        </style></head><body><div class="wrap">${mark}<div><h1>InstaHost</h1><p>A cleaner, calmer Instagram Web. Local only, no account.</p></div></div></body></html>`,
+        </style></head><body><div class="wrap">${mark}<div><h1>TheGram</h1><p>A cleaner, calmer Instagram Web. Local only, no account.</p></div></div></body></html>`,
       );
       await tile.evaluate(() => document.fonts.ready);
       await new Promise((r) => setTimeout(r, 300));

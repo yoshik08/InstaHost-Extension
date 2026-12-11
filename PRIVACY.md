@@ -1,10 +1,10 @@
-# InstaHost privacy statement
+# TheGram privacy statement
 
 Version 0.1.0, 2026-12-09.
 
-InstaHost is a browser extension that changes how Instagram Web looks and behaves in your own browser. It has no account, no server and no analytics.
+TheGram is a browser extension that changes how Instagram Web looks and behaves in your own browser. It has no account, no server and no analytics.
 
-## What InstaHost stores
+## What TheGram stores
 
 Everything is stored in your browser, on your computer, and nowhere else:
 
@@ -17,7 +17,7 @@ Everything is stored in your browser, on your computer, and nowhere else:
 
 You can see and clear history in the dashboard under *Your history*. *Profiles and accounts* has **Forget this account**, which deletes everything stored for that account.
 
-## What InstaHost never does
+## What TheGram never does
 
 - It never asks for, reads or stores your Instagram password, session cookies or login tokens.
 - It never sends what it stores to anyone. It has no analytics, telemetry, ads or tracking, and it loads no code from the internet.
@@ -25,9 +25,9 @@ You can see and clear history in the dashboard under *Your history*. *Profiles a
 
 ## Network requests
 
-InstaHost talks to two kinds of places, and only these:
+TheGram talks to two kinds of places, and only these:
 
-- **Instagram's own website** (`www.instagram.com`), with your existing session, and only for features you use. Examples: reading a post's media when you press Download, a profile's details when you open the profile menu, your follower lists when you press Scan, a watched profile when its daily check runs. These requests are paced, and InstaHost waits when Instagram asks it to slow down.
+- **Instagram's own website** (`www.instagram.com`), with your existing session, and only for features you use. Examples: reading a post's media when you press Download, a profile's details when you open the profile menu, your follower lists when you press Scan, a watched profile when its daily check runs. These requests are paced, and TheGram waits when Instagram asks it to slow down.
 - **Instagram's media servers** (`*.cdninstagram.com`, `*.fbcdn.net`), to download the photo, video or audio you chose, or to save it to your Gallery.
 
 Downloaded files go to your browser's downloads folder.
@@ -42,4 +42,4 @@ Hiding a post, a count, a chat or anything else changes only what you see in thi
 
 ## Contact
 
-InstaHost is open source under the MIT license. The full source and an issue tracker are at https://github.com/yoshik08/InstaHost-Extension. The troubleshooting report you can attach to an issue holds no account names, addresses or page content.
+TheGram is open source under the MIT license. The full source and an issue tracker are at https://github.com/yoshik08/TheGram-Extension. The troubleshooting report you can attach to an issue holds no account names, addresses or page content.

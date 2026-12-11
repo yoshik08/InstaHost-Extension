@@ -13,7 +13,7 @@ export interface ShortcutInfo {
   name: string;
   description: string;
   shortcut: string;
-  /** InstaHost suggests keys for it; unset then means the browser refused them. */
+  /** TheGram suggests keys for it; unset then means the browser refused them. */
   suggested: boolean;
 }
 

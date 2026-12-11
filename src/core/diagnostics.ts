@@ -1,6 +1,6 @@
 /**
  * Bounded in-memory diagnostic log. Entries record which feature did what and
- * an error's name and message from InstaHost code. Never pass page content,
+ * an error's name and message from TheGram code. Never pass page content,
  * message text, URLs with user data, tokens or clipboard text here.
  */
 export interface DiagnosticEntry {
@@ -29,7 +29,7 @@ export class Diagnostics {
     this.#entries.push({ at: Date.now(), source, event, detail });
     if (this.#entries.length > LIMIT) this.#entries.splice(0, this.#entries.length - LIMIT);
     if ((event === 'failed' || event === 'warning') && !consoleQuiet) {
-      console.warn(`[InstaHost] ${source}: ${event}${detail ? ` (${detail})` : ''}`);
+      console.warn(`[TheGram] ${source}: ${event}${detail ? ` (${detail})` : ''}`);
     }
   }
 

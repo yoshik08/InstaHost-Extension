@@ -18,10 +18,10 @@ describe('A folder for each author', () => {
 
   it('puts audio in the author’s folder under that pattern, and nowhere else', () => {
     const info = { shortcode: 'R1', owner: 'dana' } as never;
-    expect(audioFilename(info, true, NAMING.ownerFolder)).toBe('InstaHost/dana/R1_audio.m4a');
+    expect(audioFilename(info, true, NAMING.ownerFolder)).toBe('TheGram/dana/R1_audio.m4a');
     expect(audioFilename(info, false, NAMING.ownerFolder)).toBe('dana/R1_audio.m4a');
-    expect(audioFilename(info, true, NAMING.ownerCode)).toBe('InstaHost/dana_R1_audio.m4a');
-    expect(filenamesFor({ shortcode: 'P1', owner: 'dana', files: [{ ext: 'jpg' }] } as never, true, NAMING.ownerFolder)[0]).toMatch(/^InstaHost\/dana\/\d{4}-\d{2}-\d{2}_P1\.jpg$/);
+    expect(audioFilename(info, true, NAMING.ownerCode)).toBe('TheGram/dana_R1_audio.m4a');
+    expect(filenamesFor({ shortcode: 'P1', owner: 'dana', files: [{ ext: 'jpg' }] } as never, true, NAMING.ownerFolder)[0]).toMatch(/^TheGram\/dana\/\d{4}-\d{2}-\d{2}_P1\.jpg$/);
   });
 
   it('files Gallery saves in a collection named for the author, made on first use and reused after', async () => {

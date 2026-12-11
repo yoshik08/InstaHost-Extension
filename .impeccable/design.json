@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-07T08:30:30.275Z",
-  "title": "Design System: InstaHost",
+  "title": "Design System: TheGram",
   "extensions": {
     "colorMeta": {
       "accent": {
@@ -263,7 +263,7 @@
     "typographyMeta": {
       "proof": {
         "displayName": "Proof",
-        "purpose": "The held-back total at the head of the ghost panel; the largest type InstaHost draws."
+        "purpose": "The held-back total at the head of the ghost panel; the largest type TheGram draws."
       },
       "panel-title": {
         "displayName": "Panel Title",
@@ -495,9 +495,9 @@
   ],
   "narrative": {
     "northStar": "Proof Beside Every Switch",
-    "overview": "InstaHost lives inside someone else's interface. Its own surfaces (the ghost button and panel embedded in Instagram, the confirmation box, the toolbar popup, the settings dashboard) are one calm neutral scale on true black: quiet enough to sit among Instagram's own controls, exact enough to be trusted. The signature is evidence. The ghost panel leads with the number it actually held back on this tab, and every privacy switch stands beside its own count, set in tabular numerals, so the interface shows what it did instead of promising what it does.\n\nBlack is the ground on every InstaHost surface, menus and panels included (Full OLED). Depth is drawn, not filled: hairlines at two strengths separate rows, outline groups and edge floating objects, and the only fills at rest are switch tracks, the one Ink-filled main action and state colors. One violet accent carries one meaning, \"this is on\", and the focus ring is its lighter sibling; everything else is ink or muted ink. Type is the platform's system sans at two weights, so the in-page button reads as one of Instagram's own and the popup and dashboard speak in the same voice. Controls placed onto Instagram's own content (the copy-link icon in a post's action row, the speed button on a video) take Instagram's material rather than InstaHost's. Density is moderate: lists of rows, a plain-language explanation under every label, controls aligned to the right edge.\n\nThis world replaces InstaHost's earlier light theme and dark violet theme; neither is authority any more. It refuses the dark-settings-panel default of filled grey cards and a neon accent, and it refuses decorative glass.",
+    "overview": "TheGram lives inside someone else's interface. Its own surfaces (the ghost button and panel embedded in Instagram, the confirmation box, the toolbar popup, the settings dashboard) are one calm neutral scale on true black: quiet enough to sit among Instagram's own controls, exact enough to be trusted. The signature is evidence. The ghost panel leads with the number it actually held back on this tab, and every privacy switch stands beside its own count, set in tabular numerals, so the interface shows what it did instead of promising what it does.\n\nBlack is the ground on every TheGram surface, menus and panels included (Full OLED). Depth is drawn, not filled: hairlines at two strengths separate rows, outline groups and edge floating objects, and the only fills at rest are switch tracks, the one Ink-filled main action and state colors. One violet accent carries one meaning, \"this is on\", and the focus ring is its lighter sibling; everything else is ink or muted ink. Type is the platform's system sans at two weights, so the in-page button reads as one of Instagram's own and the popup and dashboard speak in the same voice. Controls placed onto Instagram's own content (the copy-link icon in a post's action row, the speed button on a video) take Instagram's material rather than TheGram's. Density is moderate: lists of rows, a plain-language explanation under every label, controls aligned to the right edge.\n\nThis world replaces TheGram's earlier light theme and dark violet theme; neither is authority any more. It refuses the dark-settings-panel default of filled grey cards and a neon accent, and it refuses decorative glass.",
     "keyCharacteristics": [
-      "True black (#000000) on every InstaHost surface; nothing is grey at rest.",
+      "True black (#000000) on every TheGram surface; nothing is grey at rest.",
       "Hairline depth: #2a2a2e for structure, #3a3a40 for hover and raised edges.",
       "One accent, one meaning: violet marks \"on\", the active ghost state and focus.",
       "The main action is an Ink slab with black text; everything else is outlined or bare.",
@@ -508,7 +508,7 @@
     "rules": [
       {
         "name": "The True Black Rule",
-        "body": "Every InstaHost surface rests on #000000, menus, panels and the confirmation box included. Nothing is grey at rest: #121214 exists only under the pointer, and the amber ground only behind a warning.",
+        "body": "Every TheGram surface rests on #000000, menus, panels and the confirmation box included. Nothing is grey at rest: #121214 exists only under the pointer, and the amber ground only behind a warning.",
         "section": "colors"
       },
       {
@@ -518,7 +518,7 @@
       },
       {
         "name": "The Native Material Rule",
-        "body": "A control InstaHost places onto Instagram's own content wears Instagram's material, not InstaHost's: in an action row it takes Instagram's icon color through currentColor and dims on hover; on a video it is Instagram's translucent dark pill with white text. These are the only non-black grounds InstaHost draws at rest, and only on Instagram's content.",
+        "body": "A control TheGram places onto Instagram's own content wears Instagram's material, not TheGram's: in an action row it takes Instagram's icon color through currentColor and dims on hover; on a video it is Instagram's translucent dark pill with white text. These are the only non-black grounds TheGram draws at rest, and only on Instagram's content.",
         "section": "colors"
       },
       {
@@ -548,12 +548,12 @@
       },
       {
         "name": "The As-If-Nothing-Happened Rule",
-        "body": "Hidden content leaves no trace: no placeholder, no \"hidden by InstaHost\" stub, no collapsed bar, no count. Turning the feature off brings every item back in place.",
+        "body": "Hidden content leaves no trace: no placeholder, no \"hidden by TheGram\" stub, no collapsed bar, no count. Turning the feature off brings every item back in place.",
         "section": "components"
       }
     ],
     "dos": [
-      "Do rest every InstaHost surface on #000000, including menus, panels, inputs, setting groups and the confirmation box.",
+      "Do rest every TheGram surface on #000000, including menus, panels, inputs, setting groups and the confirmation box.",
       "Do separate with a 1px #2a2a2e hairline and step it to #3a3a40 on hover; draw in-page outlines as `inset 0 0 0 1px` box-shadows.",
       "Do reserve #8f89ff for switches that are on and the active ghost state, and #b3afff for the 2px focus ring at 2px offset.",
       "Do put the number beside the switch: a control that holds something back shows how many it held on this tab, in tabular numerals.",
@@ -566,7 +566,7 @@
       "Do keep transitions between 140 and 200ms on cubic-bezier(0.16, 1, 0.3, 1), and turn them off under `prefers-reduced-motion`."
     ],
     "donts": [
-      "Don't fill an InstaHost surface, card or group with grey; #121214 is a hover wash, never a resting background.",
+      "Don't fill an TheGram surface, card or group with grey; #121214 is a hover wash, never a resting background.",
       "Don't use violet for links, badges, brand tiles or action-button fills; violet means on.",
       "Don't fade a disabled main action to half opacity; it becomes an outline.",
       "Don't use uppercase or letter-spaced eyebrow labels; headings are sentence case.",

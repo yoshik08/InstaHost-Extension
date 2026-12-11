@@ -495,7 +495,7 @@ async function exportZip(list: readonly GalleryEntry[]): Promise<void> {
   try {
     const { zip } = await gallery.exportZip(list, keys);
     const url = URL.createObjectURL(zip);
-    const link = h('a', { attrs: { href: url, download: `instahost-gallery-${new Date().toISOString().slice(0, 10)}.zip` } });
+    const link = h('a', { attrs: { href: url, download: `thegram-gallery-${new Date().toISOString().slice(0, 10)}.zip` } });
     document.body.append(link);
     link.click();
     link.remove();
@@ -683,7 +683,7 @@ app.append(
       'div',
       { class: 'ih-brand' },
       h('img', { attrs: { src: '/icon/48.png', alt: '', width: '28', height: '28' } }),
-      h('h1', {}, h('span', { text: 'InstaHost' }), h('span', { class: 'ih-muted', text: ' gallery' })),
+      h('h1', {}, h('span', { text: 'TheGram' }), h('span', { class: 'ih-muted', text: ' gallery' })),
     ),
     searchField,
     h('div', { class: 'ih-gallery-top-actions' },

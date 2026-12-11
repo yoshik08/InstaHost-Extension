@@ -38,9 +38,9 @@ import { addRecord, loadHistory } from './history';
 export const CONTROL_NAME = 'download';
 export const DOWNLOAD_MENU = 'download-menu';
 export const VOICE_NAME = 'voice-download';
-const VOICE_SELECTOR = `[data-instahost-control="${VOICE_NAME}"]`;
-const CONTROL_SELECTOR = `[data-instahost-control="${CONTROL_NAME}"]`;
-const FEATURE_SELECTOR = `[data-instahost-feature="${DOWNLOADS.id}"]`;
+const VOICE_SELECTOR = `[data-thegram-control="${VOICE_NAME}"]`;
+const CONTROL_SELECTOR = `[data-thegram-control="${CONTROL_NAME}"]`;
+const FEATURE_SELECTOR = `[data-thegram-feature="${DOWNLOADS.id}"]`;
 const RESET_AFTER_MS = 2400;
 
 export const DOWNLOAD_MESSAGES = {
@@ -67,7 +67,7 @@ export const DOWNLOAD_MESSAGES = {
     cancelled: 'Download cancelled',
   } satisfies Record<JobError, string>,
   partial: (done: number, total: number) => `Saved ${done} of ${total} files. Click to try again`,
-  unavailable: 'Downloads need InstaHost to be reloaded. Reload this tab',
+  unavailable: 'Downloads need TheGram to be reloaded. Reload this tab',
   audioLabel: 'Download audio',
   noAudio: 'This reel has no separate audio track',
   audioSaved: 'Audio saved',
@@ -122,7 +122,7 @@ export function filenamesFor(info: MediaInfo, inFolder: boolean, naming: number 
     else if (naming === NAMING.ownerFolder) name = `${owner}/${date}_${code}${suffix}.${ext}`;
     else if (naming === NAMING.code) name = `${code}${suffix}.${ext}`;
     else name = `${owner}_${code}${suffix}.${ext}`;
-    return inFolder ? `InstaHost/${name}` : name;
+    return inFolder ? `TheGram/${name}` : name;
   });
 }
 
@@ -131,7 +131,7 @@ export function audioFilename(info: MediaInfo, inFolder: boolean, naming: number
   const owner = safePart(info.owner ?? 'instagram');
   const code = safePart(info.shortcode);
   const name = naming === NAMING.ownerFolder ? `${owner}/${code}_audio.m4a` : `${owner}_${code}_audio.m4a`;
-  return inFolder ? `InstaHost/${name}` : name;
+  return inFolder ? `TheGram/${name}` : name;
 }
 
 const STYLES = `${INJECTED_CONTROL_STYLES}
@@ -164,8 +164,8 @@ ${VOICE_SELECTOR}[data-state='working'] .ih-progress { animation: none; border-r
 `;
 
 function markOwned(element: Element): void {
-  element.setAttribute('data-instahost', '');
-  element.setAttribute('data-instahost-feature', DOWNLOADS.id);
+  element.setAttribute('data-thegram', '');
+  element.setAttribute('data-thegram-feature', DOWNLOADS.id);
 }
 
 interface Job {
@@ -238,7 +238,7 @@ function startDownloads(ctx: FeatureContext): void {
     button.type = 'button';
     button.className = 'ih-control';
     markOwned(button);
-    button.setAttribute('data-instahost-control', CONTROL_NAME);
+    button.setAttribute('data-thegram-control', CONTROL_NAME);
     const progress = doc.createElement('span');
     progress.className = 'ih-progress';
     progress.setAttribute('aria-hidden', 'true');
@@ -303,7 +303,7 @@ function startDownloads(ctx: FeatureContext): void {
       control = createControl(false);
       let after = placement.after;
       // Keep Copy clean link, when present, directly after Share.
-      while (after?.nextElementSibling?.matches('[data-instahost-control="copy-clean-link"]')) after = after.nextElementSibling;
+      while (after?.nextElementSibling?.matches('[data-thegram-control="copy-clean-link"]')) after = after.nextElementSibling;
       if (after) after.after(control);
       else placement.row.append(control);
       applyRail(control, placement.row, column);
@@ -333,7 +333,7 @@ function startDownloads(ctx: FeatureContext): void {
       const holder = audio.parentElement;
       if (!holder || holder.querySelector(`:scope > ${VOICE_SELECTOR}`)) continue;
       const button = createControl(false);
-      button.setAttribute('data-instahost-control', VOICE_NAME);
+      button.setAttribute('data-thegram-control', VOICE_NAME);
       button.dataset.url = url;
       setState(button, 'idle', DOWNLOAD_MESSAGES.voiceLabel);
       audio.after(button);
@@ -518,7 +518,7 @@ function startDownloads(ctx: FeatureContext): void {
       if (!isAllowedMediaUrl(url) || button.getAttribute('data-state') === 'working') return;
       const name = `voice_message_${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}.${safePart(extensionFor(url, 'audio') === 'mp4' ? 'm4a' : extensionFor(url, 'audio'))}`;
       setState(button, 'working', DOWNLOAD_MESSAGES.progress(0, 1));
-      voiceClient.start('voice', [{ url, filename: inFolder ? `InstaHost/${name}` : name }], (end) => {
+      voiceClient.start('voice', [{ url, filename: inFolder ? `TheGram/${name}` : name }], (end) => {
         if (scope.disposed) return;
         const ok = end.state === 'complete';
         setState(button, ok ? 'saved' : 'error', ok ? DOWNLOAD_MESSAGES.voiceSaved : DOWNLOAD_MESSAGES.voiceFailed);

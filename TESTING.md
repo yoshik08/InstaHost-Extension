@@ -1,4 +1,4 @@
-# InstaHost testing
+# TheGram testing
 
 ## Commands
 
@@ -19,7 +19,7 @@ Commands come from `package.json` and the npm lockfile (`package-lock.json`). Al
 | Unit and fixture tests | `npm test` | pass, 616/616 tests in 54 files (2026-12-08) |
 | Chrome build | `npm run build:chrome` | ok → `.output/chrome-mv3/` |
 | Firefox build (MV3, `--mv3` explicit) | `npm run build:firefox` | ok → `.output/firefox-mv3/` |
-| Both packages | `npm run package` | ok → `.output/instahost-0.1.0-chrome.zip` (130.4 kB), `.output/instahost-0.1.0-firefox.zip` (130.5 kB), `.output/instahost-0.1.0-sources.zip` |
+| Both packages | `npm run package` | ok → `.output/thegram-0.1.0-chrome.zip` (130.4 kB), `.output/thegram-0.1.0-firefox.zip` (130.5 kB), `.output/thegram-0.1.0-sources.zip` |
 | Firefox add-on lint | `npm run lint:firefox` | 0 errors, 0 notices, 1 warning (Firefox for Android minimum version; desktop only, see COMPATIBILITY.md) |
 | Installed-browser smoke test | `npm run smoke` (after `npm run package`) | 2026-12-08: Chrome 81/81 pass. Firefox 78/78 pass, plus 1 not verifiable (see below). The schedule step first failed because it turned on a dependent option before the dashboard had enabled it; the harness now waits for each control and confirms the value. The App lock step turns the lock on, locks from the popup, checks the Instagram tab (also after a fresh load), the dashboard and the popup, unlocks and turns it off. Adding the lock exposed a race in the first popup check, which read the kill switch before the popup had loaded its state. The check now waits for the state. The Gallery step adds real files, makes a protected collection and checks it in each browser's IndexedDB. Firefox gets the files through a `DataTransfer`, because its BiDi cannot set files on extension pages; Firefox has two fewer checks, the restart checks Chrome can run. Earlier versions of this line overstated Firefox's total by two for the runs after Exact dates was added; no check had failed. The harness now answers `web_profile_info` with a synthetic profile (no numeric id, so Follower analysis still stops) and serves a synthetic SVG for `scontent.cdninstagram.com`, for the picture viewer step. The popup step stubs `tabs.create` in the popup page, so it checks the clean address requested without opening Instagram. The Watchlist step first failed in both browsers, a real bug: the first check after adding waited for the storage notification. It is fixed and now reproduced in a unit test. Steps for Exact dates (rendered date, original size, restore) and Start page (fresh visit redirected, reload of Home and off left alone) were added. The Exact dates step first failed in Firefox only because the check expected US date order; Firefox's language writes "1 Dec 2026", which is correct. The check now computes the expected text in the page. Reel limits now has three steps. They seed today's usage 3 seconds short of the 30-minute allowance in `storage.local` from the dashboard page, then check that a background tab counts no time, and check the counter, the note appearing when time runs out (about 3 s), "5 more minutes", and that switching the feature off removes both. The step first failed in both browsers because the Instagram tab was in the background. That was correct behavior: no time counts while the tab is hidden. The step now brings the tab to the front. Adding the Follower analysis step first stopped the whole run: its hidden dialog was still displayed as an invisible full-page layer, a real bug that is now fixed and guarded by a unit test. The Story tools step first failed in both browsers: the button rendered in place instead of fixed. This was a real stylesheet-order bug, now fixed (ARCHITECTURE.md, "Shared visual language"). Eleven steps were added for Video controls, Downloads, Profile tools, the Instagram menu entry, Story tools, Message templates, Hidden accounts and Simplify. The harness now answers `/api/` requests with an empty JSON object and serves a profile page at `/smoke.someone/`. It still never contacts Instagram. |
 | UI audit (accessibility and layout, installed browsers) | `npm run ui-audit` (after `npm run build`) | 2026-12-08, latest run (after App lock, Gallery, Watchlist and Instagram font): 0 issues on 11 surfaces in Chrome and 9 in Firefox. The added surfaces are the Gallery (wide and narrow), the image viewer, the locked popup and the Instagram lock cover (screenshot). Earlier the same day, after Start page, Exact dates and the growth charts: Chrome 0 issues, Firefox 0 issues. The dashboard's Tab walk had reached its 160-stop cap, so its last controls went unchecked. The cap is now 300, and the full walk of 173 stops passes in both layouts. Earlier: Chrome: 0 issues on 9 surfaces, re-run after each dashboard change on 2026-12-08. The narrow layout twice overflowed and was fixed: a long URL in a description (now wraps), and a choice select widened by its option labels (now a fixed, shrinkable width). Firefox: 0 issues; focus visibility and the narrow layout not verifiable in this harness (see "UI audit"). Screenshots and `report.json` in `.output/ui-audit/<browser>/`. |
@@ -33,7 +33,7 @@ Commands come from `package.json` and the npm lockfile (`package-lock.json`). Al
 
 ### Notes on running tests
 
-- Run Vitest through `npm test`, not `npx vitest`. On Windows, Git Bash and VS Code can report the working directory with a lower-case drive letter (`c:\InstaHost`). If any path Vitest receives uses that spelling while another uses `C:`, Vite loads Vitest twice. Every suite then fails before running, with "Vitest failed to find the runner" or "Cannot read properties of undefined (reading 'config')".
+- Run Vitest through `npm test`, not `npx vitest`. On Windows, Git Bash and VS Code can report the working directory with a lower-case drive letter (`c:\TheGram`). If any path Vitest receives uses that spelling while another uses `C:`, Vite loads Vitest twice. Every suite then fails before running, with "Vitest failed to find the runner" or "Cannot read properties of undefined (reading 'config')".
   - `scripts/vitest.mjs` spells every path it passes with an upper-case drive: the working directory, the Vitest CLI path and npm's `INIT_CWD`, `npm_package_json` and `npm_config_local_prefix`.
   - Until 2026-12-07 it corrected only the working directory. The CLI path, resolved from the script's own location, kept the lower-case spelling, which caused the intermittent "no tests" runs recorded earlier.
   - Confirmed by reverting only the CLI-path correction: every suite failed again. With the fix, 6 of 6 runs from a lower-case working directory passed.
@@ -41,18 +41,18 @@ Commands come from `package.json` and the npm lockfile (`package-lock.json`). Al
 
 ## Live, Firefox, 2026-12-11 (owner's signed-in account, real input)
 
-Firefox 162.0 on Windows 11, InstaHost installed through `about:debugging` → *Load Temporary Add-on* from `.output/instahost-0.1.0-firefox.zip` (the store package), later from `.output/firefox-mv3/` after fixes. Driven with real mouse and keyboard (Windows `SendInput` from PowerShell, desktop screenshots); page state read in the Web Console (`copy()` to the clipboard, counts only). Settings changed for a check were put back (Fewer distractions, Clean feed, Ghost mode).
+Firefox 162.0 on Windows 11, TheGram installed through `about:debugging` → *Load Temporary Add-on* from `.output/thegram-0.1.0-firefox.zip` (the store package), later from `.output/firefox-mv3/` after fixes. Driven with real mouse and keyboard (Windows `SendInput` from PowerShell, desktop screenshots); page state read in the Web Console (`copy()` to the clipboard, counts only). Settings changed for a check were put back (Fewer distractions, Clean feed, Ghost mode).
 
 | Check | Result |
 | --- | --- |
 | Install from the store zip | pass: installs as a temporary add-on; the first-run welcome opens by itself (not observable in the headless smoke); host access to www.instagram.com granted ("Can always read and change data on this site") |
-| PRD 1, popup and dashboard | pass: both render; the popup names the signed-in account. Multiprocess Browser Console filtered for `moz-extension` and `instahost`: no InstaHost errors, only Firefox's own "older version will be disabled" notices from the reloads |
+| PRD 1, popup and dashboard | pass: both render; the popup names the signed-in account. Multiprocess Browser Console filtered for `moz-extension` and `thegram`: no TheGram errors, only Firefox's own "older version will be disabled" notices from the reloads |
 | PRD 2, keyboard change (effect) | pass: in the dashboard, Tab to Feed and Explore, Enter, Tab to Clean feed's switch, Space: "Suggested for you" returned on the feed; Space again hid it. Restart persistence still needs a signed build |
-| PRD 3, feed → Reels → Messages × 3 by Instagram's rail | pass: every round one download control per post (4 posts), 14 controls and 40 InstaHost nodes on the feed each time, 0 controls left in Messages |
-| PRD 5, download, cancel | pass: a 35.6 MB reel saved to `Downloads/InstaHost/collegelife/` (valid MP4), a 6 MB one to `claudeai/`; pressing the button during a download cancelled it (Firefox's list: "Canceled", no file left) |
+| PRD 3, feed → Reels → Messages × 3 by Instagram's rail | pass: every round one download control per post (4 posts), 14 controls and 40 TheGram nodes on the feed each time, 0 controls left in Messages |
+| PRD 5, download, cancel | pass: a 35.6 MB reel saved to `Downloads/TheGram/collegelife/` (valid MP4), a 6 MB one to `claudeai/`; pressing the button during a download cancelled it (Firefox's list: "Canceled", no file left) |
 | PRD 5, file type | **failed, fixed, pass**: a photo saved as `….heic` held JPEG bytes (the CDN path ends in `.heic`, `stp=dst-jpg…` converts it). `extensionFor` now takes the format from `stp`; the same post then saved as `….jpg` (JPEG bytes) |
 | PRD 6, a filter on and off (popup search "hide like counts" → "Turn on Fewer distractions") | pass: counts and "Liked by" hidden, back when the option was turned off |
-| PRD 7, kill switch from the popup | pass: 39 InstaHost nodes → 0, suggestions back, the comments dialog still opens; resume → 39 again |
+| PRD 7, kill switch from the popup | pass: 39 TheGram nodes → 0, suggestions back, the comments dialog still opens; resume → 39 again |
 | Add-on reloaded under an open tab | **failed, fixed, pass**: Firefox injects the content script again and leaves the old copy's DOM: every stylesheet twice, two Ghost buttons. The new copy now clears the leftovers first (`src/core/leftovers.ts`); after a reload under the tab: one of each stylesheet, one Ghost button, one control per post |
 | A post on its own page (`/p/<code>/`) | **failed, fixed, pass**: no `<article>` there, so no Download or Copy link. Now found from the post's own action row (`postBlockFor`); both buttons appear beside Share and work. Chrome has the same markup (not re-checked live in Chrome) |
 | Video controls on feed videos | pass: picture in picture, speed and seek bar shown on hover |
@@ -80,15 +80,15 @@ Small finding, fixed afterwards: after the welcome closed, the dashboard stayed 
 
 ## Store submission run, 2026-12-11
 
-On the tree after `35277e4` plus the store material (no extension code changed): `npm run typecheck` clean; `npm test` 802 of 802 in 74 files; `npm run package` → `instahost-0.1.0-chrome.zip` (396.1 kB), `instahost-0.1.0-firefox.zip` (396.2 kB), `instahost-0.1.0-sources.zip`; `npm run lint:firefox` 0 errors, 1 known warning (Firefox for Android). **Source reproducibility:** the sources zip unpacked into an empty folder, `npm ci && npm run build:firefox` → all 31 files of `.output/firefox-mv3` byte-identical (SHA-256) to the package. Smoke from the zips unpacked into new folders: Chrome 102 of 102; Firefox 98 of 98 plus 3 not verifiable (first-run tab, extension-page console, framed App lock form). `npm run ui-audit`: 0 errors in both; Firefox's 6 "not verifiable" notes for focus and narrow layout as before. `npm run screenshots`: 6 screenshots and 2 promo tiles. Live checks unchanged: see docs/store/SUBMIT.md "Gate".
+On the tree after `35277e4` plus the store material (no extension code changed): `npm run typecheck` clean; `npm test` 802 of 802 in 74 files; `npm run package` → `thegram-0.1.0-chrome.zip` (396.1 kB), `thegram-0.1.0-firefox.zip` (396.2 kB), `thegram-0.1.0-sources.zip`; `npm run lint:firefox` 0 errors, 1 known warning (Firefox for Android). **Source reproducibility:** the sources zip unpacked into an empty folder, `npm ci && npm run build:firefox` → all 31 files of `.output/firefox-mv3` byte-identical (SHA-256) to the package. Smoke from the zips unpacked into new folders: Chrome 102 of 102; Firefox 98 of 98 plus 3 not verifiable (first-run tab, extension-page console, framed App lock form). `npm run ui-audit`: 0 errors in both; Firefox's 6 "not verifiable" notes for focus and narrow layout as before. `npm run screenshots`: 6 screenshots and 2 promo tiles. Live checks unchanged: see docs/store/SUBMIT.md "Gate".
 
 ## Chat bar placement fix, 2026-12-11
 
-`npm run typecheck` clean; `npm test` 802 of 802 (new: no chat bar over the loading skeleton, then one bar in the header). `npm run build`, then `npm run smoke`: no failures in Chrome or Firefox (Firefox's 3 known not-verifiable steps). `npm run ui-audit`: `instagram-chat` 0 issues in both. Synthetic chat pages (unit fixtures, smoke, UI audit) now include a message box, since InstaHost places the chat bar's fallback only once one exists. Live check outstanding: restart Chrome straight into a chat (`/direct/t/<id>/`) and confirm no buttons appear above the skeleton and that both appear beside the call buttons once the chat loads.
+`npm run typecheck` clean; `npm test` 802 of 802 (new: no chat bar over the loading skeleton, then one bar in the header). `npm run build`, then `npm run smoke`: no failures in Chrome or Firefox (Firefox's 3 known not-verifiable steps). `npm run ui-audit`: `instagram-chat` 0 issues in both. Synthetic chat pages (unit fixtures, smoke, UI audit) now include a message box, since TheGram places the chat bar's fallback only once one exists. Live check outstanding: restart Chrome straight into a chat (`/direct/t/<id>/`) and confirm no buttons appear above the skeleton and that both appear beside the call buttons once the chat loads.
 
 ## Release run, 2026-12-11
 
-`npm run typecheck` clean; `npm test` 801 of 801 in 74 files; `npm run package` → `instahost-0.1.0-chrome.zip` (396.1 kB), `instahost-0.1.0-firefox.zip` (396.2 kB, larger than on 2026-12-09 because of the bundled fonts); `npm run lint:firefox` 0 errors, 1 known warning. Smoke from the zips unpacked into new folders (`SMOKE_*_EXTENSION`): Chrome 102 of 102, Firefox 98 of 98 plus 3 not verifiable (console of extension pages, the framed App lock form, the extension's own first-run tab). `npm run ui-audit`: 0 errors in both, including every dashboard page, the welcome card and the stretched-layout check.
+`npm run typecheck` clean; `npm test` 801 of 801 in 74 files; `npm run package` → `thegram-0.1.0-chrome.zip` (396.1 kB), `thegram-0.1.0-firefox.zip` (396.2 kB, larger than on 2026-12-09 because of the bundled fonts); `npm run lint:firefox` 0 errors, 1 known warning. Smoke from the zips unpacked into new folders (`SMOKE_*_EXTENSION`): Chrome 102 of 102, Firefox 98 of 98 plus 3 not verifiable (console of extension pages, the framed App lock form, the extension's own first-run tab). `npm run ui-audit`: 0 errors in both, including every dashboard page, the welcome card and the stretched-layout check.
 
 ## Live, Chrome, 2026-12-11 (owner's signed-in account, real input)
 
@@ -96,21 +96,21 @@ Chrome 156 on Windows 11, the unpacked `.output/chrome-mv3` build reloaded after
 
 | Check | Result |
 | --- | --- |
-| PRD 7, kill switch from the real popup | pass: 29 InstaHost nodes → 0 on pause, badge "OFF", popup "Paused on Instagram", Instagram stays usable; resume brings all 29 and the Ghost button back |
+| PRD 7, kill switch from the real popup | pass: 29 TheGram nodes → 0 on pause, badge "OFF", popup "Paused on Instagram", Instagram stays usable; resume brings all 29 and the Ghost button back |
 | PRD 6, a filter off and on (popup search → Fewer distractions, "Hide like and view counts") | pass: 23.5k, 97 and 4,680 hidden on the first feed post when on, shown again when off |
-| PRD 5, download with cancel and failure | pass: cancel right after "Download locally" returns the button to Download with no file and no `.crdownload`; an extension reload under the tab shows "Downloads need InstaHost to be reloaded"; after reloading the tab the reel saved to `Downloads/InstaHost/<author>/` |
+| PRD 5, download with cancel and failure | pass: cancel right after "Download locally" returns the button to Download with no file and no `.crdownload`; an extension reload under the tab shows "Downloads need TheGram to be reloaded"; after reloading the tab the reel saved to `Downloads/TheGram/<author>/` |
 | Reels auto-scroll (turned on with the new "Turn on …" link in popup search) | pass: moved to the next reel when the first ended, centred |
 | Notification history | **failed, fixed, pass**: grouped notifications were split into fragments ("@name", "name Verified"); rows are now read around each `<abbr>` age; 21 new entries after the fix were whole notifications |
 | Pinned people in the Share list | pass for a person Instagram lists (moved to the first slot by CSS order); a person Instagram does not list cannot be pinned (already in COMPATIBILITY.md) |
 | Ghost button with Notifications open | **failed, fixed, pass**: it stayed on top of the panel; now hidden while the panel replaces the rail, back when it closes |
 | Explore grid previews | **failed, fixed, pass**: speed and picture-in-picture buttons appeared on hover previews; skipped now; feed videos keep all three controls |
 | Extension reloaded under an open tab | **failed, fixed, pass**: the old content script threw "Extension context invalidated"; it now removes its controls when the tab is shown or pressed and offers "Reload" |
-| Chrome's Errors list for InstaHost | 10 entries before (WebSocket CLOSING/CLOSED from Ghost mode's wrapper, context invalidated, "watched stories not saved"); fixed, cleared, and empty after the rest of the session |
+| Chrome's Errors list for TheGram | 10 entries before (WebSocket CLOSING/CLOSED from Ghost mode's wrapper, context invalidated, "watched stories not saved"); fixed, cleared, and empty after the rest of the session |
 | Keyboard shortcuts | Chrome left Alt+Shift+P unset in this profile (Alt+Shift+G was set); the new Quick access card shows "Not set" and opens `chrome://extensions/shortcuts` |
 | Dashboard at 1872×990 | **failed, fixed, pass**: a one-card page (Stories) stretched to the sidebar's height; the empty Favorites card's title floated mid-card; "Layout and navigation" wrapped; the sidebar did not fit. All fixed; the UI audit now checks stretched pages |
 
-| PRD 3, feed → Reels → Messages, three rounds by Instagram's own links | pass: one InstaHost control of each kind per feed post every round, Reels controls present, none left over in Messages |
-| Hidden chats | pass: Hide this chat removed the row from the inbox with "1 chat hidden by InstaHost — Show", the Share list left the chat out, and Show brought it back |
+| PRD 3, feed → Reels → Messages, three rounds by Instagram's own links | pass: one TheGram control of each kind per feed post every round, Reels controls present, none left over in Messages |
+| Hidden chats | pass: Hide this chat removed the row from the inbox with "1 chat hidden by TheGram — Show", the Share list left the chat out, and Show brought it back |
 
 Not done live: Firefox (not signed in to Instagram there; signing in is the owner's step), PRD 4 (one account), PRD 8, skip sponsored reels, App lock on a real tab.
 
@@ -142,7 +142,7 @@ What failed, and why (test bugs; the product code behaved as intended):
 | "Save to Gallery" on a feed video | "Saving to Gallery…" then "Saved to Gallery"; only Instagram's own `/ajax/` requests went to www.instagram.com |
 | Profile page cache | the opened profile was captured with `follower_count`, `following_count`, `media_count`, `pk`, biography, links and HD picture; counts matched the page |
 | Profile tools "View profile picture" | the HD picture opened in the viewer with no `web_profile_info` request; Escape closed it and focus returned to Profile tools |
-| Console | no InstaHost errors |
+| Console | no TheGram errors |
 
 Not checked live: the Watchlist round on a profile not loaded on the page (expected: `unavailable`, never "missing"), Firefox, the Gallery contents page itself (the save was confirmed by its in-page feedback only).
 
@@ -187,7 +187,7 @@ Run on Windows 11 with Node 26.13.0, headless Chrome 156.0.8078.48 and headless 
 | Chat tools: pins, folded reels, Notes row | a pinned person's row is drawn first in a flex Share list; a shared reel folds and Show brings it back; the Notes row is hidden while inbox rows stay |
 | Simplify: Save, Share, scroll lock | Save and Share leave posts while Like stays; the wheel and the down arrow are stopped on Reels |
 
-Two existing steps failed first, and both were out-of-date checks, not code bugs: the dashboard palette check still expected the paper colors the dashboard had before its AMOLED redesign of 2026-12-08, and the Save to Gallery step expected the old file name and the `redirect: 'error'` option that the 2026-12-08 fix removed. Both checks were updated. Three new steps failed first because of the harness: reading storage before the Follow button had settled, a video placed outside the viewport, and page-world overrides that InstaHost's isolated world cannot see (auto-scroll now uses a real recorded clip).
+Two existing steps failed first, and both were out-of-date checks, not code bugs: the dashboard palette check still expected the paper colors the dashboard had before its AMOLED redesign of 2026-12-08, and the Save to Gallery step expected the old file name and the `redirect: 'error'` option that the 2026-12-08 fix removed. Both checks were updated. Three new steps failed first because of the harness: reading storage before the Follow button had settled, a video placed outside the viewport, and page-world overrides that TheGram's isolated world cannot see (auto-scroll now uses a real recorded clip).
 
 **UI audit surfaces** added 2026-12-09, 0 errors in both browsers: the dashboard with every Options panel open (live previews and the new lists), a chat with "Hide this chat" and "Mark as read", the inbox's hidden-chats line, Find in lists over a followers dialog with text typed, and the follow-request note on a profile. The audit's profile page first showed the wrong signed-in account; that fixture was fixed.
 
@@ -225,7 +225,7 @@ Two existing steps failed first, and both were out-of-date checks, not code bugs
 | Video speed, seek bar, picture in picture | **pass:** on a reel, real clicks seeked to 75 % (5.56 s of 7.34 s) and set 1.25× without pausing (speed put back to 1× afterwards); every control hit-testable on two feed videos and a video story; in the story the strip sits left of Instagram's mute and pause, the seek bar along the bottom edge |
 | Start page | pass: `/?variant=following` opened the Following feed |
 | Share dialog | `[role=dialog]` labelled and headed "Share"; 20 rows, `div[role=button]` with a picture and one text (the display name), in a flex container. **Found:** no usernames in rows, so hidden chats are now also matched by title, and pinned people by the name learned when their chat is opened (both fixed, fixture-tested; not yet seen live). Clean feed hid "Share to Threads" |
-| Clean feed | pass: 23 feed posts scanned while scrolling; 11 hidden by InstaHost (5 of them sponsored); no visible sponsored or "Suggested for you" post |
+| Clean feed | pass: 23 feed posts scanned while scrolling; 11 hidden by TheGram (5 of them sponsored); no visible sponsored or "Suggested for you" post |
 | Kill switch (PRD check 7) | not verifiable here: synthetic Alt+Shift+P does not reach browser extension commands, and Claude in Chrome cannot open the popup. Needs the owner |
 
 ## Automated coverage
@@ -237,7 +237,7 @@ Two existing steps failed first, and both were out-of-date checks, not code bugs
 | Settings persistence | `tests/settings-store.test.ts` | Defaults, per-profile keys, kill switch stored outside every profile, invalid ids, types and profiles, concurrent writes, watchers with a changing target and stop(), corrupt data, migration of `settings:default` to the first account, isolation of a second account, concurrent registration from two tabs, fallback to the last account, shared profiles, rename, delete (accounts move to default, settings removed), forgetting an account (its data only, also not `bobby`'s for `bob`), per-account data writes not reloading settings, dependency chains and cycles |
 | Profiles and accounts (rules) | `tests/accounts-directory.test.ts` | Username validation, first account adopts default, later accounts get their own profile, a returning account reuses it, write throttling, profile choice for known, unregistered and unconfirmed accounts, linking, name cleaning, removal rules, normalization of malformed data, popup account view and "Used by" text |
 | Account detection | `tests/account-detect.test.ts` | Profile-link parsing (reserved paths, deeper paths, other hosts, bad characters), sidebar and narrow bottom bar, feed/reels/messages pages, post authors never taken for the account, login page and story viewer without a bar, ambiguity refused, page regions rejected as the bar, watcher: start, late render, account switch, href change, sticky through the story viewer, no page scan while unchanged, subscription released |
-| Ghost mode, page-world shim | `tests/ghost-shim.test.ts` | Recent-search requests recognized and held only when that option is on; recognition of story views, read receipts and typing (names in headers and bodies, older names, REST paths, other paths and hosts, look-alike names, message frames never treated as typing, oversized frames), fetch, XHR, sendBeacon and WebSocket: forwarded at once when off or unrelated, held until settings arrive, dropped with a 200, sent when settings say so, released after the hold limit, held again when settings become unknown, malformed settings ignored, synchronous XHR not held, forwarding on InstaHost errors, single install, ping |
+| Ghost mode, page-world shim | `tests/ghost-shim.test.ts` | Recent-search requests recognized and held only when that option is on; recognition of story views, read receipts and typing (names in headers and bodies, older names, REST paths, other paths and hosts, look-alike names, message frames never treated as typing, oversized frames), fetch, XHR, sendBeacon and WebSocket: forwarded at once when off or unrelated, held until settings arrive, dropped with a 200, sent when settings say so, released after the hold limit, held again when settings become unknown, malformed settings ignored, synchronous XHR not held, forwarding on TheGram errors, single install, ping |
 | Ghost mode in a page | `tests/ghost-mode.test.ts` | Off by default, holding back and counting for the popup, options followed live, kill switch and turning off release everything, account change holds signals for the next account, unloading releases, forged counts ignored, missing shim detected, held signals during account detection with the content runtime |
 | Content runtime (PRD check 4 at fixture level) | `tests/content-runtime.test.ts` | Features wait for the account; settings stay with the account they were made for across in-place switches and reloads; previous account's features stop before the next account's settings load; features receive the confirmed account and restart on change; grace-period fallback with `account: null`; forgotten open account registered again without a restart; failed registration recorded without the username and not retried in a loop; kill switch stops account observation and resuming picks up a switch made while paused; starting paused observes nothing; stop() releases features, observers, timers and the storage listener; answer to the popup, also while paused |
 | Feature isolation and lifecycle | `tests/feature-host.test.ts` | Start and stop, injected styles, failing feature cleaned up while others keep running, no retry loop, capability detection, kill switch releasing listeners, observers, timers and scopes, restart on settings change, idle hook (off, paused, failed, not on account change, idleAll), a throwing idle hook recorded |
@@ -262,7 +262,7 @@ Two existing steps failed first, and both were out-of-date checks, not code bugs
 | Story tools | `tests/story-tools.test.ts` | Story, highlight and bare paths, clean links, srcset choice; button only on story pages; copy; download by the address's media id with the right name and completion status; highlight photo from the page without a request; blob: highlight video explained; mentions listed once and the answer shared with Download; hold a video story before its end once per item; pointer and key events kept from the viewer; per-action options; cleanup |
 | Hidden words and accounts | `tests/content-filters.test.ts` | List normalization and bounds; whole-word matching in Latin and Cyrillic, # ignored, anywhere-matching for Japanese; lists deleted with their profile; author detection; empty lists inert; folding by word and by account with named notes; Show reveals without reaching Instagram and stays shown; live list edits and per-list options; per-profile lists and profile switch; reels option; stories tray items hidden; story viewer covered with Show and Skip (Next pressed), video kept still, option off; owners from tray items and paths; cleanup |
 | Message templates | `tests/dm-templates.test.ts` | Template normalization (case and commas kept, bounds); one named button before the message box in conversations; profile templates listed and inserted without sending; save typed text, duplicates disabled; Alt+T; profile switch; cleanup |
-| InstaHost in Instagram's menu | `tests/instagram-menu.test.ts` | One entry after Settings when the menu renders, no duplicates; click asks the background to open the dashboard and never reaches Instagram; the profile's Edit profile link and page content ignored; cleanup |
+| TheGram in Instagram's menu | `tests/instagram-menu.test.ts` | One entry after Settings when the menu renders, no duplicates; click asks the background to open the dashboard and never reaches Instagram; the profile's Edit profile link and page content ignored; cleanup |
 | Follower analysis | `tests/follower-analysis.test.ts` | Page parsing; pagination with pauses and cursor; 429 pause and retry, stop after repeated limits; cancel and size cap keep partial results; comparison (non-followers, fans, new, lost); snapshot bound and per-account isolation; button on own profile only; nothing read before Scan; full scan with result lists and stored snapshot; Escape returns focus; cleanup |
 | Reels auto-scroll | `tests/reel-autoscroll.test.ts` | Off by default; sponsored label; next reel after a loop, skipping sponsored; loop restart by seeking counted once; plays setting; user seeks, paused reels and other pages ignored; listeners released |
 | Profile notes | `tests/profile-notes.test.ts` | Store rules and bounds; isolation and forget; dashboard address; dashboard card; `#notes:<name>`; closed-shadow note following edits; menu item; off, no account, stopped |
@@ -279,7 +279,7 @@ Two existing steps failed first, and both were out-of-date checks, not code bugs
 | Open from the popup | `tests/urls.test.ts` (`openTarget`) | Handles; post, reel, profile and story links from any Instagram host; tracking removed; bare words, reserved paths, other sites, look-alike hosts and schemes refused |
 | Watchlist | `tests/watchlist.test.ts` | Store (usernames, add limits, diffing, first check silent, missing and found, bounds, claims without needless writes, seen, isolation, forget), parsing of the new profile fields, section allow-list, eye button, first check without waiting for storage events, hourly visit check, notice and its actions, daily round pacing and immediate stop on 429, options off, cleanup, dashboard card |
 | Start page | `tests/start-page.test.ts` | Fresh-visit rule (navigation type, plain `/`, time window); off by default; address replacement; link click without reload; missing-link fallback; profile and Saved wait for the account; once per page load across restarts; catalog choices match pages |
-| Exact dates | `tests/exact-dates.test.ts` | Four formats; recent ages kept; unreadable dates ignored; off by default; text untouched; later posts; recycled `datetime` in both directions; InstaHost elements skipped; exact restore on off and kill switch; observers released |
+| Exact dates | `tests/exact-dates.test.ts` | Four formats; recent ages kept; unreadable dates ignored; off by default; text untouched; later posts; recycled `datetime` in both directions; TheGram elements skipped; exact restore on off and kill switch; observers released |
 | Follower growth | `tests/growth-chart.test.ts` | Counts kept per scan past the three snapshots and merged with older snapshots; 200-scan bound; de-duplication; malformed entries; cleared with scans and on forgetting the account, per account; clean ticks, compact ticks from 10,000; signed change with date; single-scan state; keyboard reading with announcements; placement by time; table newest first; live update and clear in Your history |
 | Dashboard "Your history" | `tests/history-section.test.ts` | No-account message; visits, Reels usage, follower analysis and downloads for the chosen account only; switching accounts; clear only after confirming; relative times |
 | Quick access | `tests/quick-access.test.ts` | Favorites toggle and validation; recent list order, bound and recording from a switch; preset change lists; every preset value valid; one-write apply and reset; dashboard preset confirmation with count and status; favorite and recent rows |
@@ -319,7 +319,7 @@ Not covered by automated tests yet:
 ### Fixtures versus live verification
 
 All fixture markup is synthetic and modeled on Instagram Web's structure. This includes the navigation bar used for account detection (`navBar()`) and the color variables used by OLED dark (`THEME_FIXTURE_CSS`). None of it was captured from instagram.com.
-Fixture and smoke results show that InstaHost behaves correctly **on that markup**. They do not show that live Instagram matches it.
+Fixture and smoke results show that TheGram behaves correctly **on that markup**. They do not show that live Instagram matches it.
 
 ## Installed-browser smoke test (synthetic page)
 
@@ -328,10 +328,10 @@ Run on 2026-12-07 against the packaged build directories. The synthetic page is 
 | Check | Chrome 156.0.8078.48 | Firefox 161.0.1 |
 | --- | --- | --- |
 | Installs from the build output | pass (`.output/chrome-mv3`, unpacked) | pass (`.output/firefox-mv3`, temporary add-on) |
-| Popup renders, InstaHost starts active | pass | pass |
+| Popup renders, TheGram starts active | pass | pass |
 | Content script adds one button per post, accessible name | pass | pass |
 | Click copies; clipboard holds `https://www.instagram.com/p/SMOKE111/` | pass | pass |
-| Kill switch by keyboard in popup: buttons and styles removed live, 0 InstaHost nodes left | pass | pass |
+| Kill switch by keyboard in popup: buttons and styles removed live, 0 TheGram nodes left | pass | pass |
 | Kill switch: toolbar badge `OFF` | pass | pass |
 | Kill switch: native Share control still receives clicks | pass | pass |
 | Resume: buttons return live | pass | pass |
@@ -345,7 +345,7 @@ Run on 2026-12-07 against the packaged build directories. The synthetic page is 
 | Popup profile menu: linking Alice to Bob's profile changes the tab live, and back | pass | pass |
 | OLED dark (always on, Full OLED): dark grey surfaces and menus black; text and a light surface untouched | pass | pass |
 | OLED dark: the dashboard shows "Always on" and no switch | pass | pass |
-| InstaHost dashboard is pure black | pass | pass |
+| TheGram dashboard is pure black | pass | pass |
 | OLED dark: kill switch restores Instagram's colors live; resume reapplies | pass | pass |
 | Ghost mode off (default): a story view (fetch), read receipt (XHR with header) and typing frame are sent | pass | pass |
 | Ghost mode: popup switch by keyboard reaches the page-world script | pass | pass |
@@ -371,7 +371,7 @@ Run on 2026-12-07 against the packaged build directories. The synthetic page is 
 | Confirm actions: a like waits for "Like this post?" and happens once after confirming | pass | pass |
 | Profile tools: on a synthetic profile page, the menu button opens a menu with the copy items | pass | pass |
 | Profile tools: "12.5K" followers renders as "12,534" | pass | pass |
-| InstaHost in Instagram's menu: "InstaHost settings" appears in an inserted More menu | pass | pass |
+| TheGram in Instagram's menu: "TheGram settings" appears in an inserted More menu | pass | pass |
 | Story tools: on a story page, a fixed named button opens Copy story link and Download story | pass | pass |
 | Message templates: in a conversation, the button saves typed text as a template and the dashboard shows it | pass | pass |
 | Hidden accounts: saving `@someone` in the dashboard folds their posts live; clearing the list brings them back | pass | pass |
@@ -393,7 +393,7 @@ The packaged zips are archives of the same two directories. Installing from the 
 - the Gallery page with five photos and one selected, at 1280px and 390px (added 2026-12-08; Firefox wide only);
 - the image viewer open on a synthetic profile picture, zoomed (added 2026-12-08; screenshot `instagram-image-viewer.png`);
 - the dashboard's Your history with six synthetic follower scans: both growth charts render, a tooltip reads the scan chosen with the arrow keys, and no tick, axis label or tooltip leaves the chart row (screenshot `dashboard-history-growth.png`, added 2026-12-08);
-- InstaHost's controls on Instagram: the feed with Fewer distractions on, the ghost panel open, a confirm question, and the Explore note.
+- TheGram's controls on Instagram: the feed with Fewer distractions on, the ghost panel open, a confirm question, and the Explore note.
 
 **Checks:**
 - **Accessible name:** every visible control has one, from its label, aria attributes, text or title.
@@ -481,7 +481,7 @@ Metrics come from Chrome's `Performance.getMetrics`, after a forced garbage coll
 - `tests/bounded-scopes.test.ts` now asserts that no feature, alone or with all the others, registers more cleanups as posts arrive and the page navigates.
 
 **What this shows on the synthetic page:**
-- InstaHost adds about 5 ms of script and about 16 ms of median time per round of 28 new posts and reels and 3 navigations.
+- TheGram adds about 5 ms of script and about 16 ms of median time per round of 28 new posts and reels and 3 navigations.
 - Event listeners (98) and DOM nodes (3,426) are the same after 20 and 40 rounds, so neither grows with use. Listeners are document-level delegation, not per post.
 - Heap growth stays at about 0.3 MB as rounds double, with no growth proportional to use.
 - The second run of each mode matched within a few milliseconds.
@@ -496,11 +496,11 @@ These remain PRD check 8's live part.
 
 ## PRD core release acceptance checks
 
-**Status as of 2026-12-09 (PLANS.md P4), version 0.1.0.** Artifacts: `.output/instahost-0.1.0-chrome.zip` (220.0 kB) and `.output/instahost-0.1.0-firefox.zip` (220.1 kB), rebuilt and re-tested after the review fixes, each unpacked into a new folder and installed in a new, clean browser profile (`SMOKE_CHROME_EXTENSION` and `SMOKE_FIREFOX_EXTENSION`). Browsers: headless Chrome 156.0.8078.48 and headless Firefox 161.0.1. "Synthetic" means the smoke test's fixture pages, not instagram.com. Live results are a separate column, and none exist yet.
+**Status as of 2026-12-09 (PLANS.md P4), version 0.1.0.** Artifacts: `.output/thegram-0.1.0-chrome.zip` (220.0 kB) and `.output/thegram-0.1.0-firefox.zip` (220.1 kB), rebuilt and re-tested after the review fixes, each unpacked into a new folder and installed in a new, clean browser profile (`SMOKE_CHROME_EXTENSION` and `SMOKE_FIREFOX_EXTENSION`). Browsers: headless Chrome 156.0.8078.48 and headless Firefox 161.0.1. "Synthetic" means the smoke test's fixture pages, not instagram.com. Live results are a separate column, and none exist yet.
 
 | # | Check | Chrome (packaged, synthetic) | Firefox (packaged, synthetic) | Live instagram.com |
 | --- | --- | --- | --- | --- |
-| 1 | Clean install; popup and dashboard open without errors | pass: installs from the zip's contents, popup and dashboard render, no console or page errors | pass with a limit: installs as a temporary add-on, popup and dashboard render; this harness cannot read Firefox's extension-page console, so the Browser Console check stays manual | Firefox pass (2026-12-11: from the store zip, no InstaHost errors in the Browser Console); Chrome pending |
+| 1 | Clean install; popup and dashboard open without errors | pass: installs from the zip's contents, popup and dashboard render, no console or page errors | pass with a limit: installs as a temporary add-on, popup and dashboard render; this harness cannot read Firefox's extension-page console, so the Browser Console check stays manual | Firefox pass (2026-12-11: from the store zip, no TheGram errors in the Browser Console); Chrome pending |
 | 2 | Keyboard settings change takes effect and persists after a restart | pass: keyboard change removes post buttons live; the setting survives a browser restart | effect pass; restart persistence pending (temporary add-ons are removed on restart; needs a signed build) | Firefox effect pass (2026-12-11, keyboard only); restart persistence pending in Firefox (signed build) and live in Chrome |
 | 3 | Feed → reels → messages without duplicate controls or stale actions | pass: three rounds of client-side navigation leave one control per post, none left over, and the action looks up the post now shown | pass (same step) | Chrome pass (2026-12-11, three rounds); Firefox pass (2026-12-11, three rounds) |
 | 4 | Account switch keeps settings and history isolated | pass: settings follow each account; per-account history is fixture-tested | pass (same) | pending |
@@ -551,9 +551,9 @@ These need a signed-in Instagram account in each browser, and two accounts for i
 
    Update `src/instagram/selectors.ts` and the fixtures together.
 3. PRD check 4 on instagram.com: switch accounts with Instagram's own account switcher and confirm settings stay with each account.
-4. Firefox: open the Browser Console (Ctrl+Shift+J) with the popup and dashboard open and confirm no InstaHost errors. In the same session, Tab through the popup and the dashboard and confirm the lilac focus ring on every stop (the UI audit cannot observe focus in Firefox), and narrow the dashboard window below 760px to check the wrapped layout.
+4. Firefox: open the Browser Console (Ctrl+Shift+J) with the popup and dashboard open and confirm no TheGram errors. In the same session, Tab through the popup and the dashboard and confirm the lilac focus ring on every stop (the UI audit cannot observe focus in Firefox), and narrow the dashboard window below 760px to check the wrapped layout.
 5. Firefox: install a signed build (AMO unlisted signing) or use Developer Edition with `xpinstall.signatures.required=false`. Change a setting, restart and confirm it persisted.
 6. PRD checks 3, 7 and 8 on instagram.com in both browsers.
 7. Features and options added 2026-12-09 (P1), each fixture-tested only. Every "Remaining manual checks" line in FEATURES.md for `theme.accent`, `theme.live-previews`, `dm.chat-tools`, `profile.list-filter`, `profile.follow-requests`, `notif.history`, `adv.keyboard-shortcuts`, and the 2026-12-09 additions to `privacy.ghost-mode`, `stories.tools`, `filter.clean-feed`, `filter.distractions`, `nav.simplify`, `reels.video-controls` and `confirm.actions`. Most important: whether Instagram's mark-read and story-seen requests carry the thread and media ids that "Mark as read" and "Mark as seen" match on (Network panel, with Ghost mode on); and whether the sidebar and Share list are flex containers (Sidebar order, pinned people).
-8. Done on 2026-12-09 in Chrome for the feed, a profile, the inbox and one chat (see "Results by layer"); still to do there: Reels, the story viewer, Notifications, the Share dialog, downloads, and everything in Firefox. The quickest first look (2026-12-09): with InstaHost on, open the feed, a reel, a profile, Messages, a chat, a story and the Notifications panel on instagram.com, then copy the dashboard's Troubleshooting report. Each tab's "Page structure" section counts what every selector and label matches, with no names, addresses or text, so it can be shared. A 0 where the page clearly has the thing (for example `label "Sponsored": 0` beside a sponsored post) names the selector to fix.
+8. Done on 2026-12-09 in Chrome for the feed, a profile, the inbox and one chat (see "Results by layer"); still to do there: Reels, the story viewer, Notifications, the Share dialog, downloads, and everything in Firefox. The quickest first look (2026-12-09): with TheGram on, open the feed, a reel, a profile, Messages, a chat, a story and the Notifications panel on instagram.com, then copy the dashboard's Troubleshooting report. Each tab's "Page structure" section counts what every selector and label matches, with no names, addresses or text, so it can be shared. A 0 where the page clearly has the thing (for example `label "Sponsored": 0` beside a sponsored post) names the selector to fix.
 9. Rows marked "not assessed, needs a live look" in FEATURES.md (29 on 2026-12-09): look at Instagram Web for each and either add the label to `src/instagram/selectors.ts` or move the row to "Dropped" with the reason.

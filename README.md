@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/icon/128.png" width="96" height="96" alt="InstaHost icon">
+  <img src="public/icon/128.png" width="96" height="96" alt="TheGram icon">
 </p>
 
-<h1 align="center">InstaHost</h1>
+<h1 align="center">TheGram</h1>
 
 <p align="center">
   <img alt="Chrome and Firefox" src="https://img.shields.io/badge/Chrome%20%7C%20Firefox-desktop-f5f5f7?style=for-the-badge&labelColor=1c1c1e">
@@ -24,16 +24,16 @@
   <a href="#build-from-source">Build from source</a>
 </p>
 
-**InstaHost is a free, open source browser extension that customizes Instagram Web in the session you are already signed in to.** Ghost mode, a cleaner feed, downloads into a per-author folder, a private Gallery, video controls, Reel limits and more, all in one place, for Chrome and Firefox on the desktop.
+**TheGram is a free, open source browser extension that customizes Instagram Web in the session you are already signed in to.** Ghost mode, a cleaner feed, downloads into a per-author folder, a private Gallery, video controls, Reel limits and more, all in one place, for Chrome and Firefox on the desktop.
 
-There is no InstaHost account, no backend, no subscription, no analytics and no remote code. It never asks for your Instagram password and never reads your cookies. Everything it keeps stays in your browser profile, separately for each Instagram account you use.
+There is no TheGram account, no backend, no subscription, no analytics and no remote code. It never asks for your Instagram password and never reads your cookies. Everything it keeps stays in your browser profile, separately for each Instagram account you use.
 
 > **Status: early development.** Every feature below works in Chrome and Firefox on test pages and passes 773 automated tests. On live instagram.com, **only part has been checked, and only in Chrome**: the feed, a profile, the inbox and a chat, OLED dark, Save to Gallery and Profile tools. Reels, stories, Notifications, Ghost mode as others see it, and everything in Firefox are not checked live yet, so expect rough edges, and check ghost mode with a second account before you rely on it. [TESTING.md](TESTING.md) lists exactly what was and was not checked.
 
 <table>
   <tr><td><b>Platform</b></td><td>Desktop Chrome and Desktop Firefox 140 or later, both Manifest V3</td></tr>
   <tr><td><b>Price</b></td><td>Free and MIT-licensed. No ads, no telemetry, no account</td></tr>
-  <tr><td><b>Needs</b></td><td>Instagram open and signed in, in the same browser. InstaHost works on the page you are already using</td></tr>
+  <tr><td><b>Needs</b></td><td>Instagram open and signed in, in the same browser. TheGram works on the page you are already using</td></tr>
   <tr><td><b>Your data</b></td><td>Settings, history and the Gallery live in this browser profile, isolated per Instagram account. Nothing is uploaded</td></tr>
   <tr><td><b>Permissions</b></td><td><code>storage</code>, <code>downloads</code>, and access to instagram.com and Instagram's media hosts. Nothing else</td></tr>
   <tr><td><b>Install</b></td><td>From the build output for now: see <a href="#get-started">Get started</a>. Store listings come after live verification</td></tr>
@@ -41,21 +41,21 @@ There is no InstaHost account, no backend, no subscription, no analytics and no 
 </table>
 
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="InstaHost's settings dashboard: black with indigo panels, bright borders and yellow switches" width="100%">
+  <img src="docs/screenshots/dashboard.png" alt="TheGram's settings dashboard on true black, with the first-run starting points" width="100%">
 </p>
 <p align="center">
-  <img src="docs/screenshots/popup.png" alt="The toolbar popup with the pause switch, search, quick actions and ghost mode" width="22%">
-  <img src="docs/screenshots/gallery.png" alt="The Gallery: collections on the left, files as cards with big thumbnails" width="74%">
+  <img src="docs/screenshots/popup.png" alt="The toolbar popup with the pause switch, search, quick actions and ghost mode" width="49%">
+  <img src="docs/screenshots/gallery.png" alt="The Gallery: collections on the left, files as cards with big thumbnails" width="49%">
 </p>
 
-> Screenshots use InstaHost's synthetic test pages and data, so names and files are made up.
+> Screenshots use TheGram's synthetic test pages and data, so names and files are made up.
 
-## Why InstaHost
+## Why TheGram
 
 - **Local, per account.** Each Instagram account gets its own settings profile, history and Gallery. Switching accounts switches everything, and nothing leaks across.
 - **Controls where you need them.** Actions sit beside the post, reel, story or chat they act on, and each one can be switched off separately. The popup holds the pause switch, search and your favorites.
 - **Honest about limits.** A feature that Instagram Web cannot support, or that would defeat someone else's privacy choices, says so in the interface and in [COMPATIBILITY.md](COMPATIBILITY.md) instead of showing a switch that does nothing.
-- **Off means off.** Turning a feature off, switching accounts or pressing the global pause switch removes its controls and releases its listeners and pending work at once. A missing control or a failed module leaves Instagram and the rest of InstaHost working.
+- **Off means off.** Turning a feature off, switching accounts or pressing the global pause switch removes its controls and releases its listeners and pending work at once. A missing control or a failed module leaves Instagram and the rest of TheGram working.
 - **Built to be fixed.** Selectors, navigation and media discovery live in one place, so a change in Instagram's layout is a one-file fix.
 
 ## Features
@@ -64,8 +64,8 @@ Every feature has its own switch, and most have options. Features marked *off by
 
 ### Privacy
 
-- **Ghost mode** *(off by default)*. Stops this browser from telling others that you viewed their story, read their messages or are typing, each separately, plus an option to stop Instagram saving what you open from search to its Recent list. The popup and the **ghost button** in Instagram's sidebar show what was held back on the current tab. It cannot hide everything: see [COMPATIBILITY.md](COMPATIBILITY.md#ghost-mode). When you choose, **Mark as seen** (in Story tools) and **Mark as read** (in a chat) send the one signal InstaHost held back, and lists of people can still see your views and read receipts.
-- **App lock** *(off by default)*. A passcode covers Instagram and InstaHost's own pages until you enter it, right on the lock screen or in the popup. The passcode box on Instagram belongs to InstaHost, so Instagram's page cannot read it. It locks on browser start, on demand and after a time you choose. It hides Instagram from people nearby. It does not protect your account.
+- **Ghost mode** *(off by default)*. Stops this browser from telling others that you viewed their story, read their messages or are typing, each separately, plus an option to stop Instagram saving what you open from search to its Recent list. The popup and the **ghost button** in Instagram's sidebar show what was held back on the current tab. It cannot hide everything: see [COMPATIBILITY.md](COMPATIBILITY.md#ghost-mode). When you choose, **Mark as seen** (in Story tools) and **Mark as read** (in a chat) send the one signal TheGram held back, and lists of people can still see your views and read receipts.
+- **App lock** *(off by default)*. A passcode covers Instagram and TheGram's own pages until you enter it, right on the lock screen or in the popup. The passcode box on Instagram belongs to TheGram, so Instagram's page cannot read it. It locks on browser start, on demand and after a time you choose. It hides Instagram from people nearby. It does not protect your account.
 - **Direct outside links** *(off by default)*. Links to other sites skip Instagram's click-recording redirect and lose tracking tags.
 - **Copy clean link.** A button after Share copies `instagram.com/p/…` or `/reel/…` without `igsh` and `utm_source`.
 - **Confirm actions** *(off by default)*. A small question beside the button asks before a like, follow, unfollow, story like, repost, call, comment or accepted follow request.
@@ -86,7 +86,7 @@ Every feature has its own switch, and most have options. Features marked *off by
 
 ### Downloads and Gallery
 
-- **Downloads.** Posts, reels, carousels, stories, highlight covers, profile pictures, voice messages and reel audio. Choose **Download locally** or **Save to Gallery**. Files go to `InstaHost/<username>/` by default, with other naming patterns available, a retrying background download manager and progress on the button.
+- **Downloads.** Posts, reels, carousels, stories, highlight covers, profile pictures, voice messages and reel audio. Choose **Download locally** or **Save to Gallery**. Files go to `TheGram/<username>/` by default, with other naming patterns available, a retrying background download manager and progress on the button.
 - **Gallery.** Your own photos, videos and audio, kept in this browser per Instagram account: collections (a **collection per author** is made automatically when you save from Instagram), tags, search, a viewer, ZIP export, crop and rotate, and passcode-encrypted protected collections. Nothing is uploaded.
 - **Full-size photos.** A button opens a post's photo in full size with zoom, without a download or a request.
 
@@ -118,13 +118,13 @@ The complete inventory and the verification status of every feature are in [FEAT
 
 ## Get started
 
-InstaHost is not in the extension stores yet. Build it once, then load the output.
+TheGram is not in the extension stores yet. Build it once, then load the output.
 
 **1. Build.** You need [Node.js](https://nodejs.org/) 22.12 or later (or 24, or 26 and later) and npm.
 
 ```sh
-git clone https://github.com/yoshik08/InstaHost-Extension.git
-cd InstaHost-Extension
+git clone https://github.com/yoshik08/TheGram-Extension.git
+cd TheGram-Extension
 npm ci
 npm run package
 ```
@@ -135,10 +135,10 @@ That writes unpacked builds to `.output/chrome-mv3/` and `.output/firefox-mv3/`,
 
 1. Open `chrome://extensions` and turn on **Developer mode** (top right).
 2. Click **Load unpacked** and choose the `.output/chrome-mv3` folder.
-3. Pin InstaHost from the puzzle-piece menu.
+3. Pin TheGram from the puzzle-piece menu.
 4. Reload any open Instagram tabs.
 
-To update, rebuild and click the reload icon on the InstaHost card.
+To update, rebuild and click the reload icon on the TheGram card.
 
 ### Firefox (desktop, version 140 or later)
 
@@ -147,13 +147,13 @@ To update, rebuild and click the reload icon on the InstaHost card.
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on…** and choose `.output/firefox-mv3/manifest.json`.
 
-**To keep it**, Firefox release builds only keep signed add-ons. Sign `instahost-1.0.0-firefox.zip` through addons.mozilla.org (an unlisted submission stays private; upload `instahost-1.0.0-sources.zip` when it asks for sources), or use Firefox Developer Edition or Nightly with `xpinstall.signatures.required` set to `false` in `about:config`.
+**To keep it**, Firefox release builds only keep signed add-ons. Sign `thegram-1.0.0-firefox.zip` through addons.mozilla.org (an unlisted submission stays private; upload `thegram-1.0.0-sources.zip` when it asks for sources), or use Firefox Developer Edition or Nightly with `xpinstall.signatures.required` set to `false` in `about:config`.
 
-After installing, open about:addons → InstaHost → **Permissions** and make sure access to `www.instagram.com` is allowed. InstaHost cannot work without it, and the popup offers an **Allow on instagram.com** button when it is missing.
+After installing, open about:addons → TheGram → **Permissions** and make sure access to `www.instagram.com` is allowed. TheGram cannot work without it, and the popup offers an **Allow on instagram.com** button when it is missing.
 
 ### Building from source (add-on reviewers)
 
-The sources zip (`instahost-1.0.0-sources.zip`) holds everything needed. With Node.js 26.13.0 and npm 11.20.0 (any Node 22.12+ works):
+The sources zip (`thegram-1.0.0-sources.zip`) holds everything needed. With Node.js 26.13.0 and npm 11.20.0 (any Node 22.12+ works):
 
 ```sh
 npm ci
@@ -167,11 +167,11 @@ The output is `.output/firefox-mv3/` (or `.output/chrome-mv3/`). The code is Typ
 - **On instagram.com**, controls appear beside what they act on: a link button after Share, a download button, a speed button beside mute, a seek bar under videos, and the ghost button above More in the sidebar. Tab to a control and press Enter to use it.
 - **The toolbar popup** has the pause switch for everything, the current Instagram account and its settings profile, quick actions (copy the current link, ghost mode), and a search box that tolerates typos. Paste an Instagram link or type `@username` there to open it without tracking tags.
 - **The dashboard** (the popup's *All settings*) has every setting with its explanation and how well each browser supports it. Press `/` to search.
-- **Keyboard shortcuts:** Alt+Shift+P pauses or resumes InstaHost, Alt+Shift+G turns Ghost mode on or off. Change them in `chrome://extensions/shortcuts` or Firefox's *Manage Extension Shortcuts*.
+- **Keyboard shortcuts:** Alt+Shift+P pauses or resumes TheGram, Alt+Shift+G turns Ghost mode on or off. Change them in `chrome://extensions/shortcuts` or Firefox's *Manage Extension Shortcuts*.
 
 ## Privacy, changes and store material
 
-- [PRIVACY.md](PRIVACY.md): what InstaHost stores (only in your browser), the requests it makes (only to Instagram and its media servers), and what it never does.
+- [PRIVACY.md](PRIVACY.md): what TheGram stores (only in your browser), the requests it makes (only to Instagram and its media servers), and what it never does.
 - [CHANGELOG.md](CHANGELOG.md): what is in each version, and what is not verified yet.
 - [docs/store/](docs/store/listing.md): store descriptions, permission justifications and screenshots made from synthetic pages (`npm run screenshots`).
 - [docs/store/SUBMIT.md](docs/store/SUBMIT.md): how to submit to the Chrome Web Store and addons.mozilla.org, and what still gates a release.
@@ -179,22 +179,22 @@ The output is `.output/firefox-mv3/` (or `.output/chrome-mv3/`). The code is Typ
 ## FAQ
 
 **Does it work with my Instagram account without logging in somewhere else?**
-Yes. InstaHost runs inside the Instagram tab you already have open. It has no login of its own and never sees your password or cookies.
+Yes. TheGram runs inside the Instagram tab you already have open. It has no login of its own and never sees your password or cookies.
 
 **Is it safe? Can Instagram ban me?**
-InstaHost never likes, follows, comments or messages for you. It does make read requests to Instagram's web endpoints in your session for downloads, follower scans and the watchlist, one at a time, slowly, only on request or while Instagram is open, and it backs off when Instagram says to slow down. Instagram's terms restrict unofficial tools, so use it at your own risk.
+TheGram never likes, follows, comments or messages for you. It does make read requests to Instagram's web endpoints in your session for downloads, follower scans and the watchlist, one at a time, slowly, only on request or while Instagram is open, and it backs off when Instagram says to slow down. Instagram's terms restrict unofficial tools, so use it at your own risk.
 
 **Does ghost mode really hide me?**
 It holds back the signals that tell others you viewed a story, read a message or were typing, from this browser. It has **not** been checked against a second account on live Instagram, and it cannot hide everything (for example, anything you do on another device). Read [COMPATIBILITY.md](COMPATIBILITY.md#ghost-mode) before relying on it.
 
 **Can it recognize a song that has no credit?**
-No. It shows the song or original sound Instagram names for the reel. Recognizing uncredited audio needs a recognition service or a fingerprint database, and InstaHost sends nothing to third parties.
+No. It shows the song or original sound Instagram names for the reel. Recognizing uncredited audio needs a recognition service or a fingerprint database, and TheGram sends nothing to third parties.
 
 **Can it open view-once messages without the sender knowing?**
-No, and it will not. View-once and disappearing media carry the sender's choice that they vanish and that they will know when it is opened. InstaHost does not defeat that. See [COMPATIBILITY.md](COMPATIBILITY.md#disappearing-and-view-once-media).
+No, and it will not. View-once and disappearing media carry the sender's choice that they vanish and that they will know when it is opened. TheGram does not defeat that. See [COMPATIBILITY.md](COMPATIBILITY.md#disappearing-and-view-once-media).
 
 **Does it work on a phone or in Firefox for Android?**
-No. InstaHost targets desktop Chrome and Firefox.
+No. TheGram targets desktop Chrome and Firefox.
 
 **Does it send my data anywhere?**
 No. There is no telemetry and no backend. Besides Instagram itself, the only thing it fetches is Instagram's own media files, when you download or save to the Gallery.
@@ -213,11 +213,11 @@ Controls that find buttons by their label (Like, Share, Repost…) currently mat
 
 ## Privacy and safety
 
-- InstaHost keeps your settings, settings profiles, the Instagram usernames you used in this browser, and what you choose to save (history, Gallery, notes, watchlist). All of it stays in this browser profile, separated by account. **Forget** on an account removes everything kept for it.
+- TheGram keeps your settings, settings profiles, the Instagram usernames you used in this browser, and what you choose to save (history, Gallery, notes, watchlist). All of it stays in this browser profile, separated by account. **Forget** on an account removes everything kept for it.
 - The Gallery's protected collections and encrypted backups use passcode-derived keys. The app lock hides the interface; it is not encryption of your Instagram session.
 - Diagnostic reports hold versions and feature health, never account names, addresses, message text or page content.
 - No telemetry, no analytics, no ads, no remote code. The Firefox manifest declares that no data is collected.
-- Requests InstaHost makes are bounded and paced, with backoff when Instagram rate limits. Downloads, Save to Gallery and profile lookups first use what Instagram already loaded on the page, so most of them make no extra request at all.
+- Requests TheGram makes are bounded and paced, with backoff when Instagram rate limits. Downloads, Save to Gallery and profile lookups first use what Instagram already loaded on the page, so most of them make no extra request at all.
 
 ## Build from source
 
@@ -253,8 +253,8 @@ Built with TypeScript, [WXT](https://wxt.dev/) and Vitest. Read [ARCHITECTURE.md
 | [DESIGN.md](DESIGN.md), [PRODUCT.md](PRODUCT.md) | The visual system and the product principles |
 | [RyukGramAudit.md](RyukGramAudit.md) | The feature audit of the iOS tweak RyukGram that seeded the inventory |
 
-InstaHost reimplements behavior for the browser independently; it contains no code from RyukGram or SCInsta.
+TheGram reimplements behavior for the browser independently; it contains no code from RyukGram or SCInsta.
 
 ## License
 
-[MIT](LICENSE). InstaHost is an independent project and is not affiliated with, endorsed by or sponsored by Instagram or Meta.
+[MIT](LICENSE). TheGram is an independent project and is not affiliated with, endorsed by or sponsored by Instagram or Meta.

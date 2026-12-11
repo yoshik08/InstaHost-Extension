@@ -35,7 +35,7 @@ function startDownloads(): void {
   // Listeners are registered synchronously so the browser wakes the worker for them.
   downloads.onChanged.addListener((delta) => manager.onChanged(delta));
   browser.runtime.onMessage.addListener((message, sender) => {
-    // Only Instagram tabs running InstaHost's content script start downloads.
+    // Only Instagram tabs running TheGram's content script start downloads.
     const tabId = sender.tab?.id;
     if (tabId === undefined || sender.id !== browser.runtime.id) return undefined;
     if (!sender.url?.startsWith('https://www.instagram.com/')) return undefined;
@@ -78,7 +78,7 @@ export default defineBackground(() => {
   const render = (paused: boolean) => {
     void browser.action.setBadgeText({ text: paused ? 'OFF' : '' });
     void browser.action.setBadgeBackgroundColor({ color: '#5c5e6e' });
-    void browser.action.setTitle({ title: paused ? 'InstaHost (paused)' : 'InstaHost' });
+    void browser.action.setTitle({ title: paused ? 'TheGram (paused)' : 'TheGram' });
   };
   const sync = () => {
     void globalItem.getValue().then((value) => render(value.killSwitch === true));
@@ -101,7 +101,7 @@ export default defineBackground(() => {
   browser.commands?.onCommand.addListener((command) => {
     void runCommand(command, { openDashboard: () => browser.runtime.openOptionsPage() }).catch(() => undefined);
   });
-  // "InstaHost settings" in Instagram's own More menu (src/features/instagram-menu).
+  // "TheGram settings" in Instagram's own More menu (src/features/instagram-menu).
   browser.runtime.onMessage.addListener((message, sender) => {
     if (!isOpenDashboard(message) || sender.id !== browser.runtime.id || !sender.url?.startsWith('https://www.instagram.com/')) return undefined;
     const hash = dashboardHash(message);

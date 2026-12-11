@@ -35,7 +35,7 @@ export function findPanels(root: Element): Element[] {
   for (const heading of headings) {
     let node: Element | null = heading.parentElement;
     for (let depth = 0; node && depth < SELECT.panelMaxDepth; depth++, node = node.parentElement) {
-      if (node.matches('body, main, [role="main"]') || node.closest('[data-instahost]')) break;
+      if (node.matches('body, main, [role="main"]') || node.closest('[data-thegram]')) break;
       if (node.querySelector(ACCOUNT_SELECTORS.navAnchor)) break; // the navigation bar is never the panel
       if (node.querySelectorAll('a[href^="/"]').length >= 2) {
         panels.add(node);
@@ -51,8 +51,8 @@ export function rowText(row: Element): string {
   const parts: string[] = [];
   const walker = row.ownerDocument.createTreeWalker(row, 4 /* NodeFilter.SHOW_TEXT */);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    // Buttons (Follow, Confirm), the age, InstaHost's own nodes and icon titles ("Verified") are not words of the notification.
-    if (node.parentElement?.closest('button, [role="button"], time, abbr, svg, [data-instahost]')) continue;
+    // Buttons (Follow, Confirm), the age, TheGram's own nodes and icon titles ("Verified") are not words of the notification.
+    if (node.parentElement?.closest('button, [role="button"], time, abbr, svg, [data-thegram]')) continue;
     parts.push(node.textContent ?? '');
   }
   return parts.join(' ');
@@ -64,7 +64,7 @@ export function rowText(row: Element): string {
  * largest element around one account's link with no other account in it.
  */
 export function notificationRows(panel: Element): NotificationRecord[] {
-  const ages = Array.from(panel.querySelectorAll(SELECT.age)).filter((el) => !el.closest('[data-instahost]'));
+  const ages = Array.from(panel.querySelectorAll(SELECT.age)).filter((el) => !el.closest('[data-thegram]'));
   return ages.length > 0 ? rowsByAge(panel, ages) : rowsByLink(panel);
 }
 
@@ -98,7 +98,7 @@ function rowsByLink(panel: Element): NotificationRecord[] {
   const done = new Set<Element>();
   for (const link of Array.from(panel.querySelectorAll('a[href^="/"]'))) {
     const user = profileOf(link);
-    if (!user || link.closest('[data-instahost]')) continue;
+    if (!user || link.closest('[data-thegram]')) continue;
     let row: Element = link;
     for (let depth = 0; depth < 8; depth++) {
       const parent: Element | null = row.parentElement;

@@ -276,7 +276,7 @@ describe('ghost mode page controls', () => {
     host.apply(state());
     await flush();
     await page.fetch('/api/graphql', { method: 'POST', body: readBody('999') });
-    const button = document.querySelector<HTMLButtonElement>(`[data-instahost-control="${READ_BUTTON}"]`)!;
+    const button = document.querySelector<HTMLButtonElement>(`[data-thegram-control="${READ_BUTTON}"]`)!;
     expect(button.textContent).toBe('Mark as read');
     button.click();
     expect(button.textContent).toBe('Nothing held back in this chat yet');
@@ -295,10 +295,10 @@ describe('ghost mode page controls', () => {
     document.body.innerHTML = thread();
     host.apply(state({ [GHOST_MODE.dmRead]: false }));
     await flush();
-    expect(document.querySelector(`[data-instahost-control="${READ_BUTTON}"]`)).toBeNull();
+    expect(document.querySelector(`[data-thegram-control="${READ_BUTTON}"]`)).toBeNull();
     host.apply(state({ [GHOST_MODE.chatButton]: false }));
     await flush();
-    expect(document.querySelector(`[data-instahost-control="${READ_BUTTON}"]`)).toBeNull();
+    expect(document.querySelector(`[data-thegram-control="${READ_BUTTON}"]`)).toBeNull();
   });
 
   it('marks a chat read when you reply, only when chosen', async () => {
@@ -370,8 +370,8 @@ describe('ghost mode page controls', () => {
     host.apply(state());
     await flush();
     await page.fetch('/api/graphql', { method: 'POST', body: storyBody('555') });
-    (document.querySelector('[data-instahost-control="story-tools"]') as HTMLElement).click();
-    const menu = document.querySelector('[data-instahost="story-menu"]')!.shadowRoot!;
+    (document.querySelector('[data-thegram-control="story-tools"]') as HTMLElement).click();
+    const menu = document.querySelector('[data-thegram="story-menu"]')!.shadowRoot!;
     const item = menu.querySelector<HTMLElement>('[data-id="seen"]')!;
     expect(item.textContent).toContain('Mark as seen');
     item.click();
@@ -379,10 +379,10 @@ describe('ghost mode page controls', () => {
     expect(menu.textContent).toContain('Marked as seen');
     host.apply(state({ [GHOST_MODE.storySeen]: false }));
     await flush();
-    const toolsButton = document.querySelector('[data-instahost-control="story-tools"]') as HTMLElement;
-    if (document.querySelector('[data-instahost="story-menu"]')?.shadowRoot?.querySelector('[role="menu"]:not([hidden])')) toolsButton.click();
+    const toolsButton = document.querySelector('[data-thegram-control="story-tools"]') as HTMLElement;
+    if (document.querySelector('[data-thegram="story-menu"]')?.shadowRoot?.querySelector('[role="menu"]:not([hidden])')) toolsButton.click();
     toolsButton.click();
-    expect(document.querySelector('[data-instahost="story-menu"]')!.shadowRoot!.querySelector('[data-id="seen"]')).toBeNull();
+    expect(document.querySelector('[data-thegram="story-menu"]')!.shadowRoot!.querySelector('[data-id="seen"]')).toBeNull();
   });
 
   it('moves to the next story after a like or a reply, only when chosen', async () => {

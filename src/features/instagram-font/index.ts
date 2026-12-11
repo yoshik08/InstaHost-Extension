@@ -7,7 +7,7 @@
 import type { FeatureContext, FeatureModule } from '../../core/feature';
 import { FONT } from '../catalog';
 
-export const FONT_ATTR = 'data-instahost-font';
+export const FONT_ATTR = 'data-thegram-font';
 
 /** Choice values (stored numbers) to CSS font stacks. Keep the catalog's choices in step. */
 export const FONT_STACKS: Readonly<Record<number, string>> = {

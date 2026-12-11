@@ -41,11 +41,11 @@ describe('DomWatcher', () => {
     unsubscribe();
   });
 
-  it('ignores nodes InstaHost injected', async () => {
+  it('ignores nodes TheGram injected', async () => {
     const listener = vi.fn();
     const unsubscribe = watcher.subscribe(listener);
     const own = document.createElement('button');
-    own.setAttribute('data-instahost', '');
+    own.setAttribute('data-thegram', '');
     document.body.append(own);
     await tick();
     watcher.flushNow();

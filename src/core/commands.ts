@@ -10,7 +10,7 @@ export const COMMANDS = {
 
 /** Manifest entries. Suggested keys only: the browser may refuse one already in use and leave it unset. */
 export const COMMAND_MANIFEST = {
-  [COMMANDS.pause]: { suggested_key: { default: 'Alt+Shift+P' }, description: 'Pause or resume InstaHost on every Instagram tab' },
+  [COMMANDS.pause]: { suggested_key: { default: 'Alt+Shift+P' }, description: 'Pause or resume TheGram on every Instagram tab' },
   [COMMANDS.ghost]: { suggested_key: { default: 'Alt+Shift+G' }, description: 'Turn Ghost mode on or off' },
-  [COMMANDS.dashboard]: { description: 'Open InstaHost settings' },
+  [COMMANDS.dashboard]: { description: 'Open TheGram settings' },
 } as const;

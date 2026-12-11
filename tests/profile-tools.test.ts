@@ -13,7 +13,7 @@ import { parseProfileInfo } from '../src/instagram/media-api';
 import { FEATURE_MODULES } from '../src/features/runtime';
 import { feedPage, profileInfoJson, profilePage } from './fixtures/instagram';
 
-const BUTTON = `[data-instahost-control="${MENU_CONTROL}"]`;
+const BUTTON = `[data-thegram-control="${MENU_CONTROL}"]`;
 let host: FeatureHost;
 let baselineScopes: number;
 let sent: unknown[];
@@ -31,7 +31,7 @@ const flush = async () => {
   for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
   host.dom.flushNow();
 };
-const menuRoot = () => document.querySelector('[data-instahost="profile-menu"]')!.shadowRoot!;
+const menuRoot = () => document.querySelector('[data-thegram="profile-menu"]')!.shadowRoot!;
 const menuItems = () => Array.from(menuRoot().querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
 const item = (label: string) => menuItems().find((b) => b.textContent!.startsWith(label))!;
 
@@ -87,7 +87,7 @@ describe('Exact counts', () => {
     const followers = document.querySelector('[data-test="followers-count"]')!;
     expect(followers.hasAttribute(FULL_COUNT_ATTR)).toBe(true);
     expect(followers.textContent).toBe('12.5K');
-    const css = document.head.querySelector(`style[data-instahost="${PROFILE_TOOLS.id}"]`)!.textContent!;
+    const css = document.head.querySelector(`style[data-thegram="${PROFILE_TOOLS.id}"]`)!.textContent!;
     expect(css).toContain(`[${FULL_COUNT_ATTR}]::before { content: attr(title)`);
     // Already exact: left alone.
     expect(document.querySelector('[data-test="posts-count"]')!.hasAttribute(FULL_COUNT_ATTR)).toBe(false);
@@ -161,7 +161,7 @@ describe('Profile menu', () => {
     button.click();
     await flush();
     item('View profile picture').click();
-    const viewer = document.documentElement.querySelector<HTMLElement>('[data-instahost="image-viewer"]')!;
+    const viewer = document.documentElement.querySelector<HTMLElement>('[data-thegram="image-viewer"]')!;
     expect(viewer.hidden).toBe(false);
     const root = viewer.shadowRoot!;
     expect(root.querySelector('img')!.getAttribute('src')).toBe('https://scontent.cdninstagram.com/v/hd.jpg');
@@ -171,7 +171,7 @@ describe('Profile menu', () => {
     expect(viewer.hidden).toBe(true);
     expect(document.activeElement).toBe(button);
     host.apply(state({ [PROFILE_TOOLS.enabled]: false }));
-    expect(document.documentElement.querySelector('[data-instahost="image-viewer"]')).toBeNull();
+    expect(document.documentElement.querySelector('[data-thegram="image-viewer"]')).toBeNull();
   });
 
   it('downloads the full-size profile picture through the download manager', async () => {
@@ -180,7 +180,7 @@ describe('Profile menu', () => {
     await flush();
     item('Download profile picture').click();
     const start = sent.find((m) => (m as DownloadStart).type === DOWNLOAD_START) as DownloadStart;
-    expect(start.files).toEqual([{ url: 'https://scontent.cdninstagram.com/v/hd.jpg', filename: 'InstaHost/someone_profile_picture.jpg' }]);
+    expect(start.files).toEqual([{ url: 'https://scontent.cdninstagram.com/v/hd.jpg', filename: 'TheGram/someone_profile_picture.jpg' }]);
     await fakeBrowser.runtime.onMessage.trigger(
       { type: DOWNLOAD_UPDATE, jobId: start.jobId, state: 'complete', total: 1, done: 1, failed: 0 },
       {},
@@ -205,7 +205,7 @@ describe('Profile menu', () => {
     host.apply(state());
     document.querySelector<HTMLButtonElement>(BUTTON)!.click();
     host.apply(state({}, 'alice', true));
-    expect(document.querySelectorAll(`${BUTTON}, [data-instahost="profile-menu"]`)).toHaveLength(0);
+    expect(document.querySelectorAll(`${BUTTON}, [data-thegram="profile-menu"]`)).toHaveLength(0);
     expect(getLiveScopeCount()).toBe(baselineScopes);
   });
 });
@@ -228,8 +228,8 @@ describe('Bulk downloads', () => {
     item('Download highlight covers').click();
     const start = sent.find((m) => (m as DownloadStart).type === DOWNLOAD_START) as DownloadStart;
     expect(start.files).toEqual([
-      { url: 'https://scontent.cdninstagram.com/v/c1.jpg', filename: 'InstaHost/someone_highlight_cover_1.jpg' },
-      { url: 'https://scontent.cdninstagram.com/v/c2.jpg', filename: 'InstaHost/someone_highlight_cover_2.jpg' },
+      { url: 'https://scontent.cdninstagram.com/v/c1.jpg', filename: 'TheGram/someone_highlight_cover_1.jpg' },
+      { url: 'https://scontent.cdninstagram.com/v/c2.jpg', filename: 'TheGram/someone_highlight_cover_2.jpg' },
     ]);
   });
 
@@ -253,7 +253,7 @@ describe('Bulk downloads', () => {
       for (let i = 0; i < 10; i++) await vi.advanceTimersByTimeAsync(0);
       const jobs = sent.filter((m) => (m as DownloadStart).type === DOWNLOAD_START) as DownloadStart[];
       expect(jobs).toHaveLength(14);
-      expect(jobs[0]!.files).toEqual([{ url: 'https://scontent.cdninstagram.com/v/P1.jpg', filename: 'InstaHost/someone_P1.jpg' }]);
+      expect(jobs[0]!.files).toEqual([{ url: 'https://scontent.cdninstagram.com/v/P1.jpg', filename: 'TheGram/someone_P1.jpg' }]);
       const feedCalls = fetchMock.mock.calls.map((c) => c[0] as string).filter((u) => u.includes('/feed/user/777/'));
       expect(feedCalls).toEqual(['/api/v1/feed/user/777/?count=12', '/api/v1/feed/user/777/?count=12&max_id=A']);
       for (const job of jobs) {
@@ -283,7 +283,7 @@ describe('Bulk downloads', () => {
       for (let i = 0; i < 10; i++) await vi.advanceTimersByTimeAsync(0);
       expect(fetchMock.mock.calls.map((c) => c[0] as string).some((u) => u.startsWith('/api/v1/usertags/777/feed/'))).toBe(true);
       const job = sent.find((m) => (m as DownloadStart).type === DOWNLOAD_START) as DownloadStart;
-      expect(job.files[0]!.filename).toBe('InstaHost/tagger_T1.jpg');
+      expect(job.files[0]!.filename).toBe('TheGram/tagger_T1.jpg');
     } finally {
       vi.useRealTimers();
     }
@@ -302,7 +302,7 @@ describe('Numbers on the post grid', () => {
   it('is off by default', async () => {
     host.apply(state());
     await flush();
-    expect(document.querySelector('[data-instahost-control="grid-stat"]')).toBeNull();
+    expect(document.querySelector('[data-thegram-control="grid-stat"]')).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -332,7 +332,7 @@ describe('Numbers on the post grid', () => {
     host.apply(state({ [PROFILE_TOOLS.gridStats]: true }));
     await flush();
     await flush();
-    const stat = (href: string) => document.querySelector(`.grid a[href="${href}"] [data-instahost-control="grid-stat"]`);
+    const stat = (href: string) => document.querySelector(`.grid a[href="${href}"] [data-thegram-control="grid-stat"]`);
     expect(stat('/p/G1/')!.textContent).toContain('♥ 1.2K');
     // The date is shown in local time, so the day depends on the time zone.
     expect(stat('/p/G1/')!.querySelector('.ih-sr-only')!.textContent).toMatch(/^, 1,234 likes, 5 comments, posted Nov 1[45], 2023$/);
@@ -343,8 +343,8 @@ describe('Numbers on the post grid', () => {
     const feedCalls = fetchMock.mock.calls.filter((c) => (c[0] as string).includes('/feed/user/'));
     expect(feedCalls).toHaveLength(1);
     host.apply(state({ [PROFILE_TOOLS.gridStats]: false }));
-    expect(document.querySelector('[data-instahost-control="grid-stat"]')).toBeNull();
-    expect(document.querySelector('[data-instahost-grid]')).toBeNull();
+    expect(document.querySelector('[data-thegram-control="grid-stat"]')).toBeNull();
+    expect(document.querySelector('[data-thegram-grid]')).toBeNull();
   });
 });
 
@@ -352,7 +352,7 @@ describe('Follows you', () => {
   it('is off by default and asks nothing', async () => {
     host.apply(state());
     await flush();
-    expect(document.querySelector('[data-instahost-control="follows-you"]')).toBeNull();
+    expect(document.querySelector('[data-thegram-control="follows-you"]')).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -364,7 +364,7 @@ describe('Follows you', () => {
     });
     host.apply(state({ [PROFILE_TOOLS.followsYou]: true }));
     await flush();
-    const badge = document.querySelector('[data-instahost-control="follows-you"]')!;
+    const badge = document.querySelector('[data-thegram-control="follows-you"]')!;
     expect(badge.textContent).toBe('Follows you');
     expect(fetchMock).toHaveBeenCalledTimes(1);
     host.dom.flushNow();
@@ -374,7 +374,7 @@ describe('Follows you', () => {
     await flush();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     host.stopAll();
-    expect(document.querySelector('[data-instahost-control="follows-you"]')).toBeNull();
+    expect(document.querySelector('[data-thegram-control="follows-you"]')).toBeNull();
     history.pushState(null, '', '/alice/');
     document.body.innerHTML = profilePage('alice');
     fetchMock.mockClear();

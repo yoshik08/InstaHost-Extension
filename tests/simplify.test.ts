@@ -20,7 +20,7 @@ const state = (overrides: Record<string, boolean> = {}, killSwitch = false): Ext
   values: resolveValues(overrides, ALL_SETTINGS),
 });
 const hidden = (selector: string) => !!document.querySelector(selector)?.closest(`[${TRIM_ATTR}]`);
-const note = () => document.querySelector(`[data-instahost-control="${COVER_NAME}"]`);
+const note = () => document.querySelector(`[data-thegram-control="${COVER_NAME}"]`);
 
 const thread = () => `<div id="ig-root">${navBar()}<main role="main"><section class="thread">
   <div class="thread-header"><a href="/friend/">friend</a>
@@ -91,7 +91,7 @@ describe('Simplify Instagram', () => {
     it('covers Home with a named note; Open messages uses Instagram’s own link', () => {
       host.apply(state({ ...ON, [SIMPLIFY.messagesOnly]: true }));
       expect(note()?.getAttribute('aria-labelledby')).toBeTruthy();
-      expect(document.querySelector('[data-test="post-P1"]')!.closest('[data-instahost-trim-cover]')).not.toBeNull();
+      expect(document.querySelector('[data-test="post-P1"]')!.closest('[data-thegram-trim-cover]')).not.toBeNull();
       const link = document.querySelector<HTMLAnchorElement>('a[href="/direct/inbox/"]')!;
       const clicked = vi.fn((event: Event) => event.preventDefault());
       link.addEventListener('click', clicked);
@@ -103,7 +103,7 @@ describe('Simplify Instagram', () => {
       host.apply(state({ ...ON, [SIMPLIFY.messagesOnly]: true }));
       Array.from(note()!.querySelectorAll('button')).find((b) => b.textContent === 'Show this page')!.click();
       expect(note()).toBeNull();
-      expect(document.querySelector('[data-instahost-trim-cover]')).toBeNull();
+      expect(document.querySelector('[data-thegram-trim-cover]')).toBeNull();
       history.pushState(null, '', '/reels/');
       host.nav.check();
       expect(note()).not.toBeNull();
@@ -144,7 +144,7 @@ describe('Simplify Instagram', () => {
     host.apply(state({ ...ON, [SIMPLIFY.messagesOnly]: true, [SIMPLIFY.callButtons]: true }));
     expect(document.querySelectorAll(`[${TRIM_ATTR}]`).length).toBeGreaterThan(0);
     host.apply(state({ ...ON, [SIMPLIFY.messagesOnly]: true }, true));
-    expect(document.querySelectorAll(`[${TRIM_ATTR}], [data-instahost-trim-cover]`)).toHaveLength(0);
+    expect(document.querySelectorAll(`[${TRIM_ATTR}], [data-thegram-trim-cover]`)).toHaveLength(0);
     expect(note()).toBeNull();
     expect(getLiveScopeCount()).toBe(baselineScopes);
   });

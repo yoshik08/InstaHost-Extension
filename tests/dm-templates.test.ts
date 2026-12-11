@@ -10,7 +10,7 @@ import { CONTROL_NAME, findComposer } from '../src/features/dm-templates';
 import { FEATURE_MODULES } from '../src/features/runtime';
 import { navBar } from './fixtures/instagram';
 
-const BUTTON = `[data-instahost-control="${CONTROL_NAME}"]`;
+const BUTTON = `[data-thegram-control="${CONTROL_NAME}"]`;
 let host: FeatureHost;
 let baselineScopes: number;
 const state = (overrides: Record<string, boolean> = {}, profileId = 'default', killSwitch = false): ExtensionState => ({
@@ -28,7 +28,7 @@ const thread = () => `<div id="ig-root">${navBar()}<main role="main"><section cl
   <div class="composer-row" data-test="row"><div role="button"><svg aria-label="Emoji"></svg></div>
     <div class="holder"><div role="textbox" contenteditable="true" aria-label="Message" data-test="box"></div></div>
     <div role="button">Send</div></div></section></main></div>`;
-const menuRoot = () => document.querySelector('[data-instahost="templates-menu"]')!.shadowRoot!;
+const menuRoot = () => document.querySelector('[data-thegram="templates-menu"]')!.shadowRoot!;
 const items = () => Array.from(menuRoot().querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
 const box = () => document.querySelector<HTMLElement>('[data-test="box"]')!;
 
@@ -72,7 +72,7 @@ describe('Message templates', () => {
     expect(items().map((b) => b.textContent)).toEqual(['Thanks, talk soon!', 'On my way', 'Save this message as a template']);
     items()[1]!.click();
     expect(box().textContent).toBe('On my way');
-    expect(document.querySelector('[data-instahost="templates-menu"]')!.shadowRoot!.querySelector('.menu')!.hasAttribute('hidden')).toBe(true);
+    expect(document.querySelector('[data-thegram="templates-menu"]')!.shadowRoot!.querySelector('.menu')!.hasAttribute('hidden')).toBe(true);
   });
 
   it('saves what was typed as a new template, for the active profile', async () => {
@@ -104,7 +104,7 @@ describe('Message templates', () => {
     document.querySelector<HTMLButtonElement>(BUTTON)!.click();
     expect(items()[0]!.textContent).toBe('Work reply');
     host.apply(state({}, 'p-work', true));
-    expect(document.querySelectorAll(`${BUTTON}, [data-instahost="templates-menu"]`)).toHaveLength(0);
+    expect(document.querySelectorAll(`${BUTTON}, [data-thegram="templates-menu"]`)).toHaveLength(0);
     expect(getLiveScopeCount()).toBe(baselineScopes);
   });
 });

@@ -10,8 +10,8 @@
  * - With ghost mode off, recognized signals are forwarded too.
  * - A recognized signal that arrives before the settings are known waits for
  *   them, so nothing leaks while the page loads. After HOLD_MAX_MS without
- *   settings it is sent, so a broken InstaHost cannot break Instagram.
- * - Any error in InstaHost's code forwards the original call.
+ *   settings it is sent, so a broken TheGram cannot break Instagram.
+ * - Any error in TheGram's code forwards the original call.
  *
  * No extension APIs here: this file runs in the page's world.
  */
@@ -46,7 +46,7 @@ export const HELD_KEEP_MS = 30 * 60_000;
 /** Address and body text kept per held signal, for matching only. */
 const HELD_TEXT_MAX = 16 * 1024;
 
-const INSTALLED = Symbol.for('instahost.ghost-shim');
+const INSTALLED = Symbol.for('thegram.ghost-shim');
 
 /* ---------- Recognizing signals (pure) ---------- */
 
@@ -193,7 +193,7 @@ export function installGhostShim(win: ShimWindow, options: { holdMaxMs?: number 
     try {
       fn();
     } catch {
-      // Never let InstaHost's code break Instagram's.
+      // Never let TheGram's code break Instagram's.
     }
   };
   const isBlocked = (category: GhostCategory) => config !== null && config[category];
@@ -423,7 +423,7 @@ export function installGhostShim(win: ShimWindow, options: { holdMaxMs?: number 
     const socketSend = Socket.prototype.send;
     Socket.prototype.send = function (this: WebSocket, data: string | ArrayBufferLike | Blob | ArrayBufferView) {
       // A closing or closed socket drops the frame anyway; skip it so the browser's console error
-      // ("already in CLOSING or CLOSED state") is not reported against InstaHost's script.
+      // ("already in CLOSING or CLOSED state") is not reported against TheGram's script.
       if (this.readyState === 2 || this.readyState === 3) return;
       let category: GhostCategory | null = null;
       try {

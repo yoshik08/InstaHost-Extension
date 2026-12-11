@@ -17,7 +17,7 @@ export type QuickActionState =
 export interface QuickActionInput {
   /** The active tab's URL; undefined when the browser does not expose it. */
   tabUrl: string | undefined;
-  /** Whether InstaHost holds the instagram.com host permission. */
+  /** Whether TheGram holds the instagram.com host permission. */
   hasHostAccess: boolean;
   state: ExtensionState;
 }
@@ -34,8 +34,8 @@ export function quickActionState({ tabUrl, hasHostAccess, state }: QuickActionIn
 }
 
 export const QUICK_ACTION_TEXT: Record<Exclude<QuickActionState['kind'], 'ready'>, string> = {
-  paused: 'InstaHost is paused. Resume it to use quick actions.',
+  paused: 'TheGram is paused. Resume it to use quick actions.',
   disabled: 'Copy clean link is turned off in settings.',
-  'no-access': 'Allow InstaHost to run on instagram.com to use this on the current tab.',
+  'no-access': 'Allow TheGram to run on instagram.com to use this on the current tab.',
   'no-media': 'Open a post or reel on instagram.com to copy its clean link.',
 };

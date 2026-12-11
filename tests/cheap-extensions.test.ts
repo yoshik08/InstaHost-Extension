@@ -154,7 +154,7 @@ describe('Simplify: sidebar order', () => {
     expect(entry(`/${FIXTURE_ACCOUNT}/`).getAttribute(ORDER_ATTR)).toBe('0');
     expect(entry('/direct/inbox/').getAttribute(ORDER_ATTR)).toBe('1');
     expect(entry('/').hasAttribute(ORDER_ATTR)).toBe(false);
-    const css = document.head.querySelector(`style[data-instahost="${SIMPLIFY.id}"]`)!.textContent!;
+    const css = document.head.querySelector(`style[data-thegram="${SIMPLIFY.id}"]`)!.textContent!;
     expect(css).toContain(`[${ORDER_ATTR}="0"] { order: -10 !important; }`);
   });
 
@@ -279,7 +279,7 @@ describe('Confirm actions: voice messages', () => {
     host!.apply(state({ [CONFIRM_ACTIONS.enabled]: true, [CONFIRM_ACTIONS.voice]: true }));
     (document.querySelector('[data-test="mic"]') as HTMLElement).click();
     expect(clicks).toBe(1);
-    const shadow = document.querySelector(`[data-instahost="${CONFIRM_HOST}"]`)!.shadowRoot!;
+    const shadow = document.querySelector(`[data-thegram="${CONFIRM_HOST}"]`)!.shadowRoot!;
     expect(shadow.textContent).toContain('Record a voice message?');
     shadow.querySelector<HTMLButtonElement>('.confirm')!.click();
     expect(clicks).toBe(2);
@@ -311,7 +311,7 @@ describe('Accent color', () => {
     expect(document.documentElement.hasAttribute(ACCENT_ATTR)).toBe(false);
     host!.apply(state({ [ACCENT.enabled]: true, [ACCENT.color]: 3 }));
     expect(document.documentElement.getAttribute(ACCENT_ATTR)).toBe('3');
-    const css = document.head.querySelector(`style[data-instahost="${ACCENT.id}"]`)!.textContent!;
+    const css = document.head.querySelector(`style[data-thegram="${ACCENT.id}"]`)!.textContent!;
     for (const { value } of ACCENT_COLORS) expect(css).toContain(`html[${ACCENT_ATTR}="${value}"]`);
     expect(document.querySelector(`[${ACCENT_NAV_ATTR}]`)).toBeNull();
     host!.apply(state({ [ACCENT.enabled]: false }));

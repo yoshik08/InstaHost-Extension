@@ -34,7 +34,7 @@ const postPage = () => `<div id="ig-root">${navBar(FIXTURE_ACCOUNT)}<main role="
 
 beforeEach(() => {
   fakeBrowser.reset();
-  document.head.querySelectorAll('[data-instahost]').forEach((node) => node.remove());
+  document.head.querySelectorAll('[data-thegram]').forEach((node) => node.remove());
   document.body.innerHTML = '';
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
@@ -130,11 +130,11 @@ describe('a post on its own page, without <article>', () => {
     try {
       const row = document.querySelector('[data-test="row"]')!;
       await vi.waitFor(() => {
-        expect(row.querySelectorAll('[data-instahost-control="download"]')).toHaveLength(1);
-        expect(row.querySelectorAll('[data-instahost-control="copy-clean-link"]')).toHaveLength(1);
+        expect(row.querySelectorAll('[data-thegram-control="download"]')).toHaveLength(1);
+        expect(row.querySelectorAll('[data-thegram-control="copy-clean-link"]')).toHaveLength(1);
       }, { timeout: 2000, interval: 10 });
       // Nothing in the comments.
-      expect(document.querySelector('.comments [data-instahost-control]')).toBeNull();
+      expect(document.querySelector('.comments [data-thegram-control]')).toBeNull();
     } finally {
       runtime.stop();
     }

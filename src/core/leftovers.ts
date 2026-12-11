@@ -1,5 +1,5 @@
 /**
- * Clears what an earlier copy of InstaHost's content script left in this tab.
+ * Clears what an earlier copy of TheGram's content script left in this tab.
  *
  * Firefox injects the content scripts again into open tabs when the add-on is
  * reloaded or updated, and destroys the old copy without running its cleanup
@@ -7,9 +7,9 @@
  * Ghost buttons stacked in one place and the video controls stopped appearing.
  * Chrome does not inject into open tabs, so there this finds nothing.
  *
- * Convention used throughout InstaHost: elements it creates carry
- * `data-instahost`; Instagram's own elements it changes carry only
- * `data-instahost-<name>` marker attributes. Created elements are removed,
+ * Convention used throughout TheGram: elements it creates carry
+ * `data-thegram`; Instagram's own elements it changes carry only
+ * `data-thegram-<name>` marker attributes. Created elements are removed,
  * markers are stripped from Instagram's elements, which stay.
  *
  * The App lock is left alone: lock.content.ts runs on its own and has already
@@ -17,9 +17,9 @@
  */
 import { LOCK_HOST, LOCKED_ATTR } from '../features/app-lock-page';
 
-const OWNED = '[data-instahost], [data-instahost-reload-note]';
-const KEEP = `[data-instahost="${LOCK_HOST}"], [data-instahost="app-lock-style"]`;
-const MARKER_PREFIX = 'data-instahost-';
+const OWNED = '[data-thegram], [data-thegram-reload-note]';
+const KEEP = `[data-thegram="${LOCK_HOST}"], [data-thegram="app-lock-style"]`;
+const MARKER_PREFIX = 'data-thegram-';
 const KEEP_ATTRIBUTES = new Set([LOCKED_ATTR]);
 
 export interface LeftoverReport {

@@ -88,7 +88,7 @@ function startStartPage(ctx: FeatureContext): void {
   // Targets that need an account returned above without one, so '' is never used in a selector.
   const selector = target.link?.(account ?? '');
   const link = selector ? doc.querySelector<HTMLAnchorElement>(selector) : null;
-  if (link && !link.closest('[data-instahost]')) link.click();
+  if (link && !link.closest('[data-thegram]')) link.click();
   else win.location.replace(path);
 }
 

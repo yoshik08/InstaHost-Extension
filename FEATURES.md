@@ -1,6 +1,6 @@
-# InstaHost feature tracking
+# TheGram feature tracking
 
-This file records source coverage, feasibility, implementation and verification for every behavior InstaHost tracks.
+This file records source coverage, feasibility, implementation and verification for every behavior TheGram tracks.
 Feasibility is tracked separately from implementation and verification. A rendered toggle is never evidence that a feature works.
 
 ## Sources and audit path
@@ -37,21 +37,21 @@ Upstream releases referenced (tag, page, publish date UTC):
 
 What the Inssist audit showed:
 
-- **Confirms InstaHost's approach.**
+- **Confirms TheGram's approach.**
   - Inssist's "Ghost mode for stories" and "Ghost mode for DM" work by "Request Blocking" and "WebSocket Patching", the technique `privacy.ghost-mode` uses.
-  - Its entry point is a button on the left inside Instagram's interface ("Assistant+", then "Ghost"), as InstaHost's in-page ghost button (`privacy.ghost-button`).
-- **Where InstaHost differs on purpose.**
+  - Its entry point is a button on the left inside Instagram's interface ("Assistant+", then "Ghost"), as TheGram's in-page ghost button (`privacy.ghost-button`).
+- **Where TheGram differs on purpose.**
   - Inssist's ghost mode is paid (Pro, $14.5 a month or $145 lifetime, per Instagram account) and needs an Inssist account.
   - Inssist keeps billing and DM-manager data on its servers, collects anonymous usage events, and sends AI requests to OpenAI.
   - It claims ghost mode is "completely invisible", with no stated limitations.
-  - InstaHost is free, local and account-free, and labels ghost mode unverified until a two-account check.
+  - TheGram is free, local and account-free, and labels ghost mode unverified until a two-account check.
 - **Inssist features that map to inventory rows here:** "Ad blocker" (`filter.ads`), video "Stop, resume, change volume, mute" controls (`reels.playback-controls`), "Instagram post downloader" and "Bulk profile downloads" (`dl.*`, `dl.save-all-profile`), "Unfollowers tracking" and "Followers export" (`analyzer.*`), "Dark mode for Instagram" (`theme.oled`), and "DM templates" (new row `dm.templates`).
 - **Out of scope by CLAUDE.md**, not added:
   - cloud scheduling and "publish from the cloud" (needs a backend);
   - "Growth autopilot" (automated actions on the user's account);
   - "AI image generation" and "Connect to AI Agents" (remote services);
   - paid tiers and Inssist accounts.
-- **View-once media:** Inssist names no view-once feature. Its guide offers "Peek at photos and videos sent in DMs anonymously". InstaHost declines anything that defeats view-once or disappearing media; see `dm.view-once-limits`.
+- **View-once media:** Inssist names no view-once feature. Its guide offers "Peek at photos and videos sent in DMs anonymously". TheGram declines anything that defeats view-once or disappearing media; see `dm.view-once-limits`.
 
 ### Coverage limits
 
@@ -78,14 +78,14 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 
 - Sources: PRD "Advanced functionality: Global extension kill switch"; PRD core acceptance check 7; RyukGram v1.3.2 "a kill switch for every tweak option" (per-option switches are tracked separately as `adv.per-option-kill-switch`)
 - Feasibility: direct support
-- Behavior: one switch in the popup and the dashboard pauses InstaHost everywhere. Every running feature on every open Instagram tab is stopped. Stopping removes injected controls and styles and releases observers, listeners and timers. Account detection stops as well, so nothing observes the page while paused. Popup quick actions are disabled while paused. The toolbar badge shows `OFF`. Turning the switch back on detects the account again and restarts the features that are enabled.
+- Behavior: one switch in the popup and the dashboard pauses TheGram everywhere. Every running feature on every open Instagram tab is stopped. Stopping removes injected controls and styles and releases observers, listeners and timers. Account detection stops as well, so nothing observes the page while paused. Popup quick actions are disabled while paused. The toolbar badge shows `OFF`. Turning the switch back on detects the account again and restarts the features that are enabled.
 - Settings: `global.killSwitch` (stored in `local:global`, not per profile)
 - Implementation: implemented (`src/core/feature-host.ts`, `src/core/settings/store.ts`, popup, dashboard, background badge)
 - Verification:
   - Fixture-tested: `tests/feature-host.test.ts`, `tests/copy-clean-link.test.ts`
   - Browser smoke-tested (`npm run smoke`, 2026-12-07) in Chrome 156.0.8078.48 and Firefox 161.0.1. Pausing from the popup with the keyboard removed every injected node and style live, the badge showed `OFF`, the native Share control still received clicks, and resuming restored the buttons.
-  - Live Chrome 2026-12-11: pass from the real popup: 29 InstaHost nodes to 0, badge `OFF`, Instagram usable, all back on resume. Live Firefox: pending.
-- Remaining manual check: PRD check 7 on instagram.com in Firefox. With a copy-link button visible on a feed post, pause InstaHost from the popup. Confirm the button disappears without a reload and that Like, Comment and Share still work. Resume and confirm the button returns.
+  - Live Chrome 2026-12-11: pass from the real popup: 29 TheGram nodes to 0, badge `OFF`, Instagram usable, all back on resume. Live Firefox: pending.
+- Remaining manual check: PRD check 7 on instagram.com in Firefox. With a copy-link button visible on a feed post, pause TheGram from the popup. Confirm the button disappears without a reload and that Like, Comment and Share still work. Resume and confirm the button returns.
 
 ### links.copy-clean-link: Copy clean link for posts and reels
 
@@ -94,7 +94,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - RyukGram v1.2.0 "Default tap action: added copy URL, repost, and view mentions options"
   - RyukGram v1.4.0 "Link tracking removal strips Instagram's new igsi parameter and works on links using a custom domain" and "Shared links now have the same tracking parameters removed as links opened in the browser"
   - PRD Privacy "Tracking parameter removal"
-- Feasibility: browser equivalent. RyukGram rewrites the link that Instagram's own share sheet copies. On Instagram Web, InstaHost adds its own copy control instead of rewriting the native "Copy link" action. The user gets the same result: a canonical `https://www.instagram.com/p/<code>/` or `https://www.instagram.com/reel/<code>/` link with every query parameter and fragment removed, which covers `igsh`, `igshid`, `igsi` and `utm_*`.
+- Feasibility: browser equivalent. RyukGram rewrites the link that Instagram's own share sheet copies. On Instagram Web, TheGram adds its own copy control instead of rewriting the native "Copy link" action. The user gets the same result: a canonical `https://www.instagram.com/p/<code>/` or `https://www.instagram.com/reel/<code>/` link with every query parameter and fragment removed, which covers `igsh`, `igshid`, `igsi` and `utm_*`.
 - Options (independently configurable):
   - `copyCleanLink.enabled`: master switch for the feature
   - `copyCleanLink.inPosts`: button beside feed posts and post pages (requires the master switch)
@@ -166,7 +166,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 ### links.open-from-popup: Open a pasted link or @username
 
 - Source: v1.2.2 and v1.6.0 "Open an Instagram link or username from the clipboard via Search" (`links.clipboard-open`).
-- Feasibility: browser equivalent. Reading the clipboard without a paste would need the `clipboardRead` permission, which InstaHost does not request (CLAUDE.md: minimum permissions). Pasting into the popup's search does the same with one keystroke.
+- Feasibility: browser equivalent. Reading the clipboard without a paste would need the `clipboardRead` permission, which TheGram does not request (CLAUDE.md: minimum permissions). Pasting into the popup's search does the same with one keystroke.
 - Behavior:
   - In the popup's search, a pasted Instagram post, reel, story or profile link (from any Instagram host), or a typed `@username`, replaces the setting results with "Open …". Enter or the Open button opens it in a new tab and closes the popup.
   - The address is rebuilt from the parsed parts, so tracking parameters (`igsh`, `utm_*`) never reach the new tab.
@@ -210,7 +210,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   1. With account A signed in, open the popup on an Instagram tab and confirm it shows `@A`, "On this tab".
   2. Turn off "Show beside feed posts" for A. Switch to account B with Instagram's own account switcher and confirm the post buttons are present for B. Switch back and confirm they are gone for A.
   3. Confirm the navigation-bar markup matches `navBar()` in `tests/fixtures/instagram.ts`: a profile link `/<username>/` with an `img`, in the same container as `/explore/` and `/reels/` links, in the wide and narrow layouts.
-  4. Open a story URL directly in a new tab and confirm the page keeps working; InstaHost falls back after 5 seconds.
+  4. Open a story URL directly in a new tab and confirm the page keeps working; TheGram falls back after 5 seconds.
 - Known limitations: see [COMPATIBILITY.md](COMPATIBILITY.md#accounts-and-settings-profiles).
 
 ### adv.setting-profiles: Settings profiles linked to accounts
@@ -236,7 +236,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - RyukGram README: "Turn off typing status, the vanish swipe, and view once limits"
   - SCInsta (audit v0): "no typing status", "hidden story seen receipts"
   - PRD Privacy: "Configurable read receipt controls where supported", "Typing and activity visibility controls", "Story visibility preferences"
-- How Instagram Web sends these signals: not documented by Instagram. The identifiers come from three independent open-source projects, read on 2026-12-07. All are unverified by InstaHost on live Instagram.
+- How Instagram Web sends these signals: not documented by Instagram. The identifiers come from three independent open-source projects, read on 2026-12-07. All are unverified by TheGram on live Instagram.
   - https://github.com/Chocapikk/instagram-story-research (README). Story seen is `PolarisStoriesV3SeenMutation`. DM read is `useIGDMarkThreadAsReadMutation` and `useIGDMarkThreadAsReadValidationMutation`, the latter said to be sent from a SharedWorker. Typing is a realtime WebSocket frame on `gateway.instagram.com` and `edge-chat.instagram.com` with `is_typing`, `typing_activity` or `indicate_activity`.
   - https://greasyfork.org/en/scripts/472077-instagram-blind-stories/code: the older name `PolarisAPIReelSeenMutation`.
   - https://github.com/X2xuyu/Ghostory: the `PolarisStoriesV3SeenMutation` request, and answering the page with a synthetic 200.
@@ -246,10 +246,10 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - Read receipts: partial support. The validation request is reportedly sent from a SharedWorker, which a page script cannot reach in MV3.
 - Behavior:
   - A page-world script installed at `document_start` wraps `fetch`, `XMLHttpRequest`, `navigator.sendBeacon` and `WebSocket.send`. It drops only requests and frames recognized from `src/instagram/signals.ts`, and answers a dropped request with a normal-looking 200.
-  - Recognized signals that arrive before the account's settings are known wait for them, so nothing leaks while the page loads or the account changes. After 15 seconds without settings they are sent, so a broken InstaHost cannot break Instagram.
+  - Recognized signals that arrive before the account's settings are known wait for them, so nothing leaks while the page loads or the account changes. After 15 seconds without settings they are sent, so a broken TheGram cannot break Instagram.
   - A WebSocket frame carrying message text is never treated as typing.
-  - Turning ghost mode or an option off, pausing InstaHost, or unloading it lets every signal through again, live.
-  - The popup's Quick actions has a Ghost mode switch. On an Instagram tab it shows how many story views, read receipts and typing signals were held back on that tab, or asks to reload a tab opened before InstaHost was installed or updated.
+  - Turning ghost mode or an option off, pausing TheGram, or unloading it lets every signal through again, live.
+  - The popup's Quick actions has a Ghost mode switch. On an Instagram tab it shows how many story views, read receipts and typing signals were held back on that tab, or asks to reload a tab opened before TheGram was installed or updated.
 - Options (independently configurable):
   - `ghostMode.enabled`: master switch, off by default
   - `ghostMode.storySeen`: hide story views (requires the master switch, on by default)
@@ -282,7 +282,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): a read-receipt request made in the page world is held, and "Mark as read" sends exactly one request.
 - Review fix 2026-12-09: exceptions read the chat's other person without the inbox column, its Notes or your own account (`threadPeer`), so an exception cannot apply to the wrong chat.
 - Browser smoke-tested 2026-12-09 (headless Chrome 156.0.8078.48 and Firefox 161.0.1, synthetic pages): "Mark a chat read when I reply" releases the chat's held read receipt when a message is sent.
-- **Live, Chrome, 2026-12-09** (signed-in account, InstaHost build of that day): with Ghost mode on, opening a chat left it unread in the inbox and the ghost panel counted read receipts held back, so the read-receipt request names in `src/instagram/signals.ts` match live Instagram. Still unverified from the other person's side (needs a second account). "Mark as read" sits first in the chat bar beside the header's info button. "Show chats I opened as read" marked the open chat's row; on live markup the mark is kept in memory by title and dropped when the row's text changes.
+- **Live, Chrome, 2026-12-09** (signed-in account, TheGram build of that day): with Ghost mode on, opening a chat left it unread in the inbox and the ghost panel counted read receipts held back, so the read-receipt request names in `src/instagram/signals.ts` match live Instagram. Still unverified from the other person's side (needs a second account). "Mark as read" sits first in the chat bar beside the header's info button. "Show chats I opened as read" marked the open chat's row; on live markup the mark is kept in memory by title and dropped when the row's text changes.
 
 ### privacy.ghost-button: Ghost button on Instagram
 
@@ -303,8 +303,8 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - Rendered in a shadow root on `<html>`, outside Instagram's React tree: Instagram's CSS cannot restyle it and re-renders cannot remove it. Its clicks and keys stop at its host, so Instagram's own listeners never see them.
   - Re-renders in place from the host's live state (`ctx.onState`), so pressing it never rebuilds it or loses focus. Settings are written to the shown account's profile.
   - Escape closes the panel and returns focus to the chevron, and a click elsewhere closes it. Opening it from the keyboard moves focus inside; a mouse click does not.
-  - On a tab opened before InstaHost was installed or updated, it says to reload.
-  - Pausing InstaHost or turning the feature off removes it completely.
+  - On a tab opened before TheGram was installed or updated, it says to reload.
+  - Pausing TheGram or turning the feature off removes it completely.
 - Options: `ghostButton.enabled` (on by default)
 - Implementation: implemented (`src/features/ghost-button/`, `FeatureContext.state()` and `onState()` in the feature host, `DOCK_SELECTORS` in `src/instagram/selectors.ts`)
 - Verification:
@@ -336,7 +336,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
     - "Suggested for you" blocks of accounts, recognized as the nearest ancestor holding at least two Follow buttons and no post;
     - elements labelled "Meta AI";
     - links to threads.com or threads.net.
-  - One attribute plus one stylesheet does the hiding. Turning the feature off or pausing InstaHost removes the attribute, so everything returns at once without a reload.
+  - One attribute plus one stylesheet does the hiding. Turning the feature off or pausing TheGram removes the attribute, so everything returns at once without a reload.
   - Only added subtrees are examined. A post whose element Instagram reuses for a normal post is shown again.
   - A caption that merely mentions these words is not matched, because only an element whose whole text is the label counts.
 - Options: `cleanFeed.enabled`, `cleanFeed.sponsored`, `cleanFeed.suggestedPosts`, `cleanFeed.suggestedAccounts`, `cleanFeed.metaAi` (on by default) and `cleanFeed.threads` (off by default: it also removes the Threads entry from Instagram's own sidebar, which is navigation, not a feed insert)
@@ -351,7 +351,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Added 2026-12-08: `cleanFeed.lives` (off), for `filter.lives`. It hides stories-tray items that carry a whole-text "LIVE" badge (English). Lives elsewhere, such as a live banner in the feed, are not recognized yet.
 - Additions 2026-12-09 (PLANS.md P1 1b): "Hide suggested reels" (`cleanFeed.suggestedReels`, on) hides posts and rows headed "Suggested reels" or "Reels for you"; "Hide posts marked as AI" (`cleanFeed.aiPosts`, off) hides posts with Instagram's "AI info" label. Labels in `CLEAN_FEED` in `src/instagram/selectors.ts`, modeled. Fixture-tested (`tests/cheap-extensions.test.ts`); live check pending.
 - Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): "Hide posts marked as AI" hides an "AI info" post live and leaves others; off shows it.
-- **Live, Chrome, 2026-12-09** (signed-in account, InstaHost build of that day): posts are `article`; two "Suggested for you" items were hidden on the feed; no "Sponsored" post appeared during the check.
+- **Live, Chrome, 2026-12-09** (signed-in account, TheGram build of that day): posts are `article`; two "Suggested for you" items were hidden on the feed; no "Sponsored" post appeared during the check.
 
 ### filter.distractions: Fewer distractions (counts, autoplay, stories tray, Explore grid)
 
@@ -372,8 +372,8 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - **Autoplay** (on once the feature is on): a feed video pauses as it starts, unless the user clicked or pressed a key inside the same post within the last 1.5 s. A video the user started may keep restarting after scrolling. A recycled video element loading new content asks again.
   - **Stories tray** (off by default): on Home only, the smallest container holding every story item, widened up to three levels while it holds no post. Profile highlights (`/stories/highlights/…`) are never matched.
   - **Explore grid** (off by default): at exactly `/explore/`, the grid is hidden and a note takes its place: "Explore is hidden", one sentence, and a "Show Explore this time" button. The button shows the grid until the next navigation and moves focus to the first post link. Search and hashtag pages under `/explore/` are untouched.
-  - Its hiding uses its own attribute (`data-instahost-quiet`), separate from Clean feed's, so stopping one feature never undoes the other's hiding.
-  - Turning it off or pausing InstaHost brings everything back without a reload and removes the note. Videos it paused stay paused.
+  - Its hiding uses its own attribute (`data-thegram-quiet`), separate from Clean feed's, so stopping one feature never undoes the other's hiding.
+  - Turning it off or pausing TheGram brings everything back without a reload and removes the note. Videos it paused stay paused.
   - **Home feed** (off by default, added 2026-12-08): at `/`, the feed is covered by the same kind of note ("Your feed is hidden", "Show the feed this time") until the next navigation.
   - **Highlights** (off by default, added 2026-12-08): the list holding a profile's `/stories/highlights/` links, or their smallest common container, is hidden. It is never widened, so the post grid beside it stays.
 - Options: `distractions.enabled` (off by default), `distractions.counts` and `distractions.autoplay` (on), `distractions.storiesTray`, `distractions.exploreGrid`, `distractions.homeFeed` and `distractions.highlights` (off)
@@ -472,8 +472,8 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Verification:
   - Fixture-tested: `tests/downloads.test.ts`, `tests/download-manager.test.ts`, `tests/media-api.test.ts`. They cover naming, the one-request lookup and cache, 429 backoff, the parallel limit, retry, cancel (including from the browser's list), expired links, restart recovery, URL and filename validation, per-account history and cleanup.
   - Browser smoke-tested 2026-12-08 in Chrome 156 and Firefox 161: the button sits after Share. A click makes exactly one media-info request, and the harness's empty answer is explained ("Couldn't read this post's files"). The download itself is not smoke-tested, because it would make the browser fetch from Instagram's CDN.
-  - Live Chrome (2026-12-10): pass for a reel. The rail's Download opened the menu, "Download locally" saved a 4.2 MB MP4 to `InstaHost/<author>/<date>_<shortcode>.mp4` with one video and one audio track. Rail buttons on Reels: one set per reel (6 reels), 60 px apart like Instagram's Save; the hidden Repost button took its count with it. Photo post, carousel, cancel and failure recovery: pending. Live Firefox: pending.
-  - Live Firefox 162 (2026-12-11): pass for two feed reels (35.6 MB and 6 MB MP4 into `InstaHost/<author>/`), cancel during a download (Firefox's list: "Canceled", no file left), and a photo post. **Bug found and fixed:** the photo first saved as `….heic` while holding JPEG bytes, because Instagram's CDN path ends in `.heic` and its `stp=dst-jpg…` parameter converts on the way out; the extension now follows `stp` (`extensionFor`, `tests/media-api.test.ts`) and the same post saved as `….jpg`. **Second fix:** a post on its own page (`/p/<code>/`) and in the post dialog has no `<article>`, so it got no button; such a post is now found from its own action row (`postBlockFor` in `src/instagram/media.ts`, `tests/post-page.test.ts`), live pass in Firefox. Carousel and offline retry: pending in both browsers.
+  - Live Chrome (2026-12-10): pass for a reel. The rail's Download opened the menu, "Download locally" saved a 4.2 MB MP4 to `TheGram/<author>/<date>_<shortcode>.mp4` with one video and one audio track. Rail buttons on Reels: one set per reel (6 reels), 60 px apart like Instagram's Save; the hidden Repost button took its count with it. Photo post, carousel, cancel and failure recovery: pending. Live Firefox: pending.
+  - Live Firefox 162 (2026-12-11): pass for two feed reels (35.6 MB and 6 MB MP4 into `TheGram/<author>/`), cancel during a download (Firefox's list: "Canceled", no file left), and a photo post. **Bug found and fixed:** the photo first saved as `….heic` while holding JPEG bytes, because Instagram's CDN path ends in `.heic` and its `stp=dst-jpg…` parameter converts on the way out; the extension now follows `stp` (`extensionFor`, `tests/media-api.test.ts`) and the same post saved as `….jpg`. **Second fix:** a post on its own page (`/p/<code>/`) and in the post dialog has no `<article>`, so it got no button; such a post is now found from its own action row (`postBlockFor` in `src/instagram/media.ts`, `tests/post-page.test.ts`), live pass in Firefox. Carousel and offline retry: pending in both browsers.
 - Remaining manual checks (PRD check 5, both browsers): download a photo post, a video reel and a 3-item carousel. Confirm the files open and have the expected names. Cancel a carousel midway and confirm the button returns to idle. Go offline mid-download and confirm the retry, then the failure message. Confirm the media-info endpoint and field names match `MEDIA_API` and `parseMediaInfo`.
 - Known limitations: see [COMPATIBILITY.md](COMPATIBILITY.md#downloads).
 - Addition 2026-12-09 (`gallery.audio-download`): the audio button opens the destination menu ("Save audio": Download locally, Save to Gallery).
@@ -487,13 +487,13 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - PRD Profiles and analytics: "Profile information copying", "Full numerical statistics where available", "Local profile visit history"
 - Feasibility: browser equivalent
 - Behavior:
-  - **Profile menu** (on): on a profile page (`/<name>/` and its reels, tagged and saved tabs), a 40px "Profile tools" button sits right after the username, outside any link around it. It opens an InstaHost menu (`role="menu"`, keyboard operable, Escape returns focus) with these items:
+  - **Profile menu** (on): on a profile page (`/<name>/` and its reels, tagged and saved tabs), a 40px "Profile tools" button sits right after the username, outside any link around it. It opens an TheGram menu (`role="menu"`, keyboard operable, Escape returns focus) with these items:
     - Copy username
     - Copy profile link
     - Copy name
     - Copy bio
     - Copy all info (name and username, link, bio, exact counts)
-    - View profile picture (added 2026-12-08, `profile.photo-zoom`): the full-size picture in InstaHost's image viewer (`src/ui/image-viewer.ts`). This is a modal dialog on an opaque black backdrop. The picture fits the window, and you zoom with the buttons, the wheel, + and -, or a click on it (fit or 2×, up to 6×); 0 fits again. When zoomed in, drag it or use the arrow keys to move around. Escape, Close or the backdrop closes it and focus returns to the menu button; Tab stays inside. The address must pass the same CDN allow-list as downloads.
+    - View profile picture (added 2026-12-08, `profile.photo-zoom`): the full-size picture in TheGram's image viewer (`src/ui/image-viewer.ts`). This is a modal dialog on an opaque black backdrop. The picture fits the window, and you zoom with the buttons, the wheel, + and -, or a click on it (fit or 2×, up to 6×); 0 fits again. When zoomed in, drag it or use the arrow keys to move around. Escape, Close or the backdrop closes it and focus returns to the menu button; Tab stays inside. The address must pass the same CDN allow-list as downloads.
     - Download profile picture (full size, through the download manager)
   - Opening the menu makes one `web_profile_info` request, cached. Items needing that answer show "Loading…" and stay disabled until it arrives, or "Not available" if Instagram does not answer. Copy results show in the menu and are announced.
   - **Exact counts** (on): within the profile header, an element whose title is an exact number ("12,534") but whose text is abbreviated ("12.5K") shows the title instead. This uses an attribute and `::before` only, so Instagram's text nodes are never changed.
@@ -519,7 +519,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - Live Chrome: pending. Live Firefox: pending.
 - Remaining manual checks: on a profile with over 10,000 followers, confirm the exact count shows and the button sits beside the username. Copy each item and paste it. Download the picture. Turn on visit history, visit two profiles, and confirm they appear under the right account in the dashboard.
 - Known limitations: see [COMPATIBILITY.md](COMPATIBILITY.md#profile-tools).
-- **Live, Chrome, 2026-12-09** (signed-in account, InstaHost build of that day): the profile menu button and Follower analysis appear on profiles; a large profile showed the exact follower count from the count's tooltip; highlights and the grid were found.
+- **Live, Chrome, 2026-12-09** (signed-in account, TheGram build of that day): the profile menu button and Follower analysis appear on profiles; a large profile showed the exact follower count from the count's tooltip; highlights and the grid were found.
 
 ### nav.simplify: Simplify Instagram
 
@@ -531,7 +531,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Sources: audit summary v0 and v1.2.0 "Hide Feed, Explore, Reels, Create and Messages tabs"; v1.2.0 "Hide call buttons"; v1.2.0, v1.4.0 and v1.5.0 "Messages-only mode"; v1.2.2 "Hide the tab bar in Messages-only mode"; PRD Messages "Messages-only mode", "Hide call buttons and distracting interface components".
 - Feasibility: browser equivalent
 - Behavior:
-  - Hiding uses one attribute of its own (`data-instahost-trim`) and one stylesheet; nothing is removed from the page.
+  - Hiding uses one attribute of its own (`data-thegram-trim`) and one stylesheet; nothing is removed from the page.
   - Sidebar entries are found inside the navigation bar (`findNavigation`): Reels and Explore by href, Create by its label. The hidden element is the link's item wrapper, widened up to three levels while it holds no other control.
   - **Call buttons:** controls whose icon is labelled "Audio call" or "Video call" (and the "Start …" variants).
   - **Messages-only mode** hides Home, Search, Explore, Reels, Notifications and Create in the sidebar, keeping Messages, the profile and the More group. On `/`, `/explore/` and `/reels/` the page content is covered by a note, "Messages-only mode", with two buttons:
@@ -552,7 +552,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): "Messages first" gives the Messages entry a computed CSS order of -10; Instagram's order restores it.
 - Review fix 2026-12-09: the Reels scroll lock leaves the wheel to a panel that scrolls on its own and holds no video, such as comments.
 - Browser smoke-tested 2026-12-09 (headless Chrome 156.0.8078.48 and Firefox 161.0.1, synthetic pages): Save and Share leave posts while Like stays; "Lock scrolling in Reels" stops the wheel and the down arrow on Reels.
-- **Live, Chrome, 2026-12-09** (signed-in account, InstaHost build of that day): live labels are "Audio Call" and "Video Call" (capital C) and "Post" for Create; the selectors now include them, and "Hide call buttons in chats" hid both call buttons live.
+- **Live, Chrome, 2026-12-09** (signed-in account, TheGram build of that day): live labels are "Audio Call" and "Video Call" (capital C) and "Post" for Create; the selectors now include them, and "Hide call buttons in chats" hid both call buttons live.
 
 ### reels.limits: Reel limits
 
@@ -583,7 +583,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Sources: audit summary v1.1.5.1 "Settings export and import"; v1.3.2 "merging backups"; v1.3.3 "password-protected backups"; PRD Privacy "Password-protected backups"; CLAUDE.md "Use appropriate encryption and key management for protected data and backups".
 - Feasibility: direct support
 - Behavior:
-  - The dashboard's "Backup and restore" section saves a JSON file (`instahost-settings-YYYY-MM-DD.json`) with the settings profiles, their changed values and the account → profile links. It never holds history, usage, downloads or anything from Instagram.
+  - The dashboard's "Backup and restore" section saves a JSON file (`thegram-settings-YYYY-MM-DD.json`) with the settings profiles, their changed values and the account → profile links. It never holds history, usage, downloads or anything from Instagram.
   - **With a password** (at least 8 characters, typed twice) the content is encrypted: PBKDF2-SHA-256 with 600,000 iterations and a random 16-byte salt derives an AES-GCM-256 key, used with a random 12-byte IV. The password and key are never stored; a lost password cannot be recovered. Without a password the file is readable JSON, and the section says so.
   - **Restore** reads a chosen file, asks for the password if it is encrypted, and validates everything: unknown settings, wrong types, unlisted choices and malformed profiles or accounts are dropped. A wrong password and an altered file are refused (AES-GCM authentication). Iteration counts outside 100,000–10,000,000 are refused. It then asks "Merge 2 settings profiles and 1 linked account into this browser?". Merging replaces profiles with the same id, adds new ones and relinks accounts; nothing local is deleted.
   - The file is created and read inside the dashboard. Nothing is uploaded and no permission is used.
@@ -600,9 +600,9 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Sources: README (read 2026-12-07) "Download posts, reels, stories, and profile pictures"; audit v0 and v1.1.4 "Download stories, including from the story overlay"; v1.6.0 "Copy story links"; PRD Stories "Copy story links", PRD Media "Download accessible and permitted … stories, highlights".
 - Feasibility: browser equivalent
 - Behavior:
-  - On `/stories/…` pages only, a 40px "Story tools" button sits fixed in the bottom-right corner of the window. Its pointer and key events never reach the story viewer, so pressing it neither pauses nor skips. It opens InstaHost's menu.
+  - On `/stories/…` pages only, a 40px "Story tools" button sits fixed in the bottom-right corner of the window. Its pointer and key events never reach the story viewer, so pressing it neither pauses nor skips. It opens TheGram's menu.
   - **Copy story link** copies `https://www.instagram.com/stories/<name>/<id>/` or a highlight's `/stories/highlights/<id>/`.
-  - **Download story** looks the item up by the media id in the address (one cached media-info request) and saves its largest version as `InstaHost/<owner>_story_<id>.<ext>` through the download manager. In highlights, whose address has no item id, it saves the largest photo or the direct video file the viewer shows. A `blob:` video cannot be saved and says so.
+  - **Download story** looks the item up by the media id in the address (one cached media-info request) and saves its largest version as `TheGram/<owner>_story_<id>.<ext>` through the download manager. In highlights, whose address has no item id, it saves the largest photo or the direct video file the viewer shows. A `blob:` video cannot be saved and says so.
   - **List mentions** (added 2026-12-08): for a story item, opening the menu loads its media answer once (cached, and shared with Download) and adds "Open @name" for each account in its `reel_mentions`.
   - **Don't move on by itself** (off, added 2026-12-08): a video story is paused within its last 0.3 s, once per item (a reused video element that restarts near 0 counts as a new item), so the viewer waits. Photo stories run on Instagram's timer and still advance.
   - Results are shown in the menu and announced.
@@ -636,8 +636,8 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - **Matching:**
     - Words match as whole words in any script, ignoring case and `#`. Entries in Chinese or Japanese match anywhere, because those scripts have no word spacing.
     - Accounts match the post's author (its first profile link).
-    - Text is what the post shows, without InstaHost's own nodes.
-  - **Folding:** a matching post's content is hidden with `data-instahost-folded` and its videos paused. A one-line note says why ("Post hidden by your filters ("spoiler")" or "Post from @x hidden by your filters") and offers "Show post", which reveals it until the lists change. With "Also in Reels", reels in the Reels viewer are folded the same way.
+    - Text is what the post shows, without TheGram's own nodes.
+  - **Folding:** a matching post's content is hidden with `data-thegram-folded` and its videos paused. A one-line note says why ("Post hidden by your filters ("spoiler")" or "Post from @x hidden by your filters") and offers "Show post", which reveals it until the lists change. With "Also in Reels", reels in the Reels viewer are folded the same way.
   - **Stories** ("Also in stories", on, requires the accounts list; added 2026-12-08):
     - Hidden accounts' items in the stories tray are hidden. The owner comes from an item's `/stories/<name>/` link or its "Story by <name>" label.
     - Opening such a story at `/stories/<name>/…` covers the window with a note ("Story from @name hidden by your filters") and pauses the video, keeping it paused while covered.
@@ -669,14 +669,14 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - Browser smoke-tested 2026-12-08 in Chrome 156 and Firefox 161: in a synthetic conversation, the button saved typed text as a template, which then appeared in the dashboard.
   - Live Chrome: pending. Live Firefox: pending.
 - Remaining manual checks: in a chat, insert a template and confirm it appears in the box as typed text, that Send then sends it, and that nothing was sent before. Save a typed message as a template and find it in the dashboard. Confirm the button sits neatly beside the message box.
-- Known limitations: Instagram Web's editor is a rich-text component. If it ignores `insertText`, InstaHost appends a text node and an input event, which the editor may not register. Templates are one line each.
+- Known limitations: Instagram Web's editor is a rich-text component. If it ignores `insertText`, TheGram appends a text node and an input event, which the editor may not register. Templates are one line each.
 
-### nav.instagram-menu: InstaHost in Instagram's menu
+### nav.instagram-menu: TheGram in Instagram's menu
 
-- Source: InstaHost's own requirement (PROGRESS.md, 2026-12-07: every setting reachable inside Instagram). It is the web counterpart of RyukGram's settings entry inside the app (README "settings page inside Instagram") and of `nav.hold-tab-shortcut`.
+- Source: TheGram's own requirement (PROGRESS.md, 2026-12-07: every setting reachable inside Instagram). It is the web counterpart of RyukGram's settings entry inside the app (README "settings page inside Instagram") and of `nav.hold-tab-shortcut`.
 - Feasibility: direct support
 - Behavior:
-  - When Instagram's More menu renders, an "InstaHost settings" entry (ghost icon, the menu's own text color and font) is added right after the Settings item.
+  - When Instagram's More menu renders, an "TheGram settings" entry (ghost icon, the menu's own text color and font) is added right after the Settings item.
   - **Finding the menu:** the smallest container, within six levels of a link to `/accounts/edit/`, that also holds a link to Your activity or Saved. Containers that are page content (`body`, `main`, `article`, `header`) are never the menu, so the profile's "Edit profile" link is ignored.
   - Choosing the entry asks the background to open the dashboard (`runtime.openOptionsPage`). The background accepts the request only from Instagram tabs, and the click never reaches Instagram.
   - Turning it off removes the entry.
@@ -684,7 +684,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Implementation: implemented (`src/features/instagram-menu/`, `MORE_MENU` in `src/instagram/selectors.ts`, `OPEN_DASHBOARD` in `src/core/messages.ts`)
 - Verification:
   - Fixture-tested: `tests/instagram-menu.test.ts`.
-  - Browser smoke-tested 2026-12-08 in Chrome 156 and Firefox 161: "InstaHost settings" appeared in an inserted More menu. Opening the dashboard from it is fixture-tested only.
+  - Browser smoke-tested 2026-12-08 in Chrome 156 and Firefox 161: "TheGram settings" appeared in an inserted More menu. Opening the dashboard from it is fixture-tested only.
   - Live Chrome: pending. Live Firefox: pending.
 - Remaining manual checks: open More in Instagram's sidebar and confirm the entry sits under Settings and looks like a neighbor. Confirm that choosing it opens the dashboard in a new tab, and that the profile page's "Edit profile" button gets no entry.
 
@@ -694,7 +694,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Feasibility: partial support. The browser can use fonts installed on the computer; importing font files (and emoji fonts) is not offered.
 - Behavior:
   - With the feature on, Instagram's text uses the chosen stack: System font (default), Serif, Rounded, Wide and readable (Verdana first, for legibility), or Monospace. Where a font is missing, the next one in the stack is used.
-  - One `data-instahost-font` attribute on `<html>` and one stylesheet. Text elements in the page body get the family; SVG icons are untouched. Off restores Instagram's fonts exactly.
+  - One `data-thegram-font` attribute on `<html>` and one stylesheet. Text elements in the page body get the family; SVG icons are untouched. Off restores Instagram's fonts exactly.
 - Options: `instagramFont.enabled` (off), `instagramFont.family` (System font)
 - Implementation: implemented (`src/features/instagram-font/`)
 - Verification:
@@ -708,7 +708,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Source: v1.6.0 "theme colors for the app, tabs and profiles" (`theme.colors`); v1.3.0 to v1.6.0 custom icons (`theme.icons`, tint only); PRD Appearance.
 - Feasibility: partial support. Instagram Web names its button, link and badge colors in CSS variables, which a stylesheet can set; tab bar opacity, keyboard colors and icon replacement are not offered.
 - Behavior:
-  - With the feature on, one `data-instahost-accent` attribute on `<html>` selects one of seven colors (Violet by default). The stylesheet sets `--ig-primary-button`, its hover, `--ig-link`, `--ig-colors-button-primary-background` and `--ig-badge`, also inside Instagram's dark-mode scopes. Variables the page does not define do nothing.
+  - With the feature on, one `data-thegram-accent` attribute on `<html>` selects one of seven colors (Violet by default). The stylesheet sets `--ig-primary-button`, its hover, `--ig-link`, `--ig-colors-button-primary-background` and `--ig-badge`, also inside Instagram's dark-mode scopes. Variables the page does not define do nothing.
   - "Tint the sidebar icons" marks the navigation bar from `findNavigation()` and draws its icons in the color; a replaced or late sidebar is marked when it appears.
   - Off and the kill switch remove both attributes, restoring Instagram's colors.
 - Options: `accentColor.enabled` (off), `accentColor.color` (Violet), `accentColor.icons` (off)
@@ -733,9 +733,9 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Source: v1.3.0 to v1.5.0 hidden chats (`privacy.hidden-chats`, `share.hide-hidden-chats`), v1.3.0 share-sheet pins (`share.pin-recipients`), v1.4.0 hide reels in chats (`dm.hide-reels-in-chats`), v0 hide the Notes tray (`notes.hide-tray`); PRD Messages.
 - Feasibility: browser equivalent. Hiding and ordering what this browser shows is possible; hiding a chat in the account itself is not.
 - Behavior:
-  - Hidden chats: a "Hide this chat" button in each chat (aria-pressed, "Show this chat in the inbox" once hidden) stores the thread id and the other person's username per Instagram account (`accountDataKey(account, 'hiddenChats')`, up to 200). Inbox rows linking to a hidden thread get `data-instahost-hidden-chat`; a line at the top of the list says how many are hidden, with Show for the visit. In the Share dialog, rows showing a hidden person's username are hidden too.
-  - Pinned people: rows of the Share dialog whose username is on the profile's "Pinned people" list (dashboard, up to 20) get `data-instahost-pin` and a negative CSS order in list order.
-  - Fold reels: in a chat, each link to a reel is hidden and preceded by "Reel folded by InstaHost" with Show.
+  - Hidden chats: a "Hide this chat" button in each chat (aria-pressed, "Show this chat in the inbox" once hidden) stores the thread id and the other person's username per Instagram account (`accountDataKey(account, 'hiddenChats')`, up to 200). Inbox rows linking to a hidden thread get `data-thegram-hidden-chat`; a line at the top of the list says how many are hidden, with Show for the visit. In the Share dialog, rows showing a hidden person's username are hidden too.
+  - Pinned people: rows of the Share dialog whose username is on the profile's "Pinned people" list (dashboard, up to 20) get `data-thegram-pin` and a negative CSS order in list order.
+  - Fold reels: in a chat, each link to a reel is hidden and preceded by "Reel folded by TheGram" with Show.
   - Notes row: in Messages, the element holding "Your note" (up to five levels, never one that holds inbox rows) is hidden.
   - Off and the kill switch remove every attribute, note and button.
 - Options: `chatTools.enabled` (on), `chatTools.hiddenChats` (on), `chatTools.pinned` (on), `chatTools.foldReels` (off), `chatTools.hideNotes` (off); list `pinnedRecipients` per settings profile, in backups.
@@ -745,15 +745,15 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Browser smoke-tested 2026-12-09 in headless Chrome 156.0.8078.48 and Firefox 161.0.1 (synthetic pages, `npm run smoke`): "Hide this chat" by keyboard stores the chat for the account and hides its inbox row with the note; forgetting it shows the row.
 - Review fixes 2026-12-09: the chat's other person skips the inbox column, Notes and your own account; Share rows match any username-like text, so a lower-case name above the username no longer misleads. Regression tests in `tests/larger-features.test.ts` and `tests/ghost-extras.test.ts`.
 - Browser smoke-tested 2026-12-09 (headless Chrome 156.0.8078.48 and Firefox 161.0.1, synthetic pages): a pinned person's row is drawn first in a flex Share list; a shared reel folds and Show brings it back; the Notes row hides while inbox rows stay.
-- **Live, Chrome, 2026-12-09** (signed-in account, InstaHost build of that day): live inbox rows are `div[role=button]` without links, so rows are now matched by title (the open chat's h2 equals the row's first text). Hide this chat sat in the chat bar beside the header's info button, hid the chat's inbox row with the "1 chat hidden" line, and Show restored it. The Notes tray is found as the block before the "Messages" heading (fixture of the live structure, `tests/live-messages.test.ts`); hiding it live was not tried. Pinned people and folded reels: not tried live.
+- **Live, Chrome, 2026-12-09** (signed-in account, TheGram build of that day): live inbox rows are `div[role=button]` without links, so rows are now matched by title (the open chat's h2 equals the row's first text). Hide this chat sat in the chat bar beside the header's info button, hid the chat's inbox row with the "1 chat hidden" line, and Show restored it. The Notes tray is found as the block before the "Messages" heading (fixture of the live structure, `tests/live-messages.test.ts`); hiding it live was not tried. Pinned people and folded reels: not tried live.
 - **Live, Chrome, 2026-12-10:** the Share dialog is a `[role=dialog]` labelled and headed "Share"; its 20 rows are `div[role=button]` with a picture and a single text, the display name, inside a flex container. No row carries a username, link or named picture (two showed a name written like a username). **Fixed:** the Share list now also leaves out a hidden chat by its title (`rowTitle`, test "Share list names"). **Fixed, then:** pinned people now also match by the name learned when the pinned person's chat is opened (`pinnedNamesKey`, per account, pinned usernames only; tests in `tests/live-messages.test.ts`). Clean feed's hiding of "Share to Threads" in the same dialog worked.
-- **Live, Chrome, 2026-12-11:** pinned people **pass**: with `xorbyin` pinned and their chat opened once, the Share dialog drew that row first (`data-instahost-pin=0`, CSS order) ahead of the others; the pin was removed afterwards. A pinned person missing from Instagram's 20 suggestions cannot be moved up (as documented). Hidden chats **pass** the same day: hiding from the chat bar removed the inbox row (with the "1 chat hidden" line), the Share list left the chat out, and Show restored it.
+- **Live, Chrome, 2026-12-11:** pinned people **pass**: with `xorbyin` pinned and their chat opened once, the Share dialog drew that row first (`data-thegram-pin=0`, CSS order) ahead of the others; the pin was removed afterwards. A pinned person missing from Instagram's 20 suggestions cannot be moved up (as documented). Hidden chats **pass** the same day: hiding from the chat bar removed the inbox row (with the "1 chat hidden" line), the Share list left the chat out, and Show restored it.
 
 ### profile.list-filter: Find in lists
 
 - Source: v1.3.0 and v1.3.2 "filter, sort and search follower lists" (`profile.follower-lists`), v1.3.2 and v1.3.3 story viewer tools (`stories.viewers-tools`, search part); PRD Profiles.
 - Feasibility: partial support. Instagram loads these lists page by page as you scroll, so only loaded rows can be searched; sorting would mean moving Instagram's nodes and is not offered.
-- Behavior: a dialog showing at least three distinct profile links gets a search box ("Find in this list (InstaHost)") above its rows. Rows whose text (username and name, accents ignored) does not contain the query get `data-instahost-filtered`; rows loaded later are checked as they arrive; a status says "Showing 3 of 24 loaded". Keys typed in the box never reach Instagram; Escape clears the box first, then closes the dialog as usual.
+- Behavior: a dialog showing at least three distinct profile links gets a search box ("Find in this list (TheGram)") above its rows. Rows whose text (username and name, accents ignored) does not contain the query get `data-thegram-filtered`; rows loaded later are checked as they arrive; a status says "Showing 3 of 24 loaded". Keys typed in the box never reach Instagram; Escape clears the box first, then closes the dialog as usual.
 - Options: `listFilter.enabled` (on)
 - Implementation: implemented 2026-12-09 (`src/features/list-filter/`, `ACCOUNT_LIST` selectors).
 - Verification: fixture-tested (`tests/larger-features.test.ts`, "Find in lists"). Live: pending.
@@ -787,7 +787,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 
 - Source: PRD Advanced "Keyboard shortcuts".
 - Feasibility: direct support. Manifest `commands` work in Chrome and Firefox, and the browser lets people change the keys.
-- Behavior: Alt+Shift+P pauses or resumes InstaHost (the kill switch); Alt+Shift+G turns Ghost mode on or off for the settings profile of the account seen last; "Open InstaHost settings" has no default key. In the page, Video controls adds K, M, J and L for the video being watched (`reels.video-controls`), Message templates Alt+T.
+- Behavior: Alt+Shift+P pauses or resumes TheGram (the kill switch); Alt+Shift+G turns Ghost mode on or off for the settings profile of the account seen last; "Open TheGram settings" has no default key. In the page, Video controls adds K, M, J and L for the video being watched (`reels.video-controls`), Message templates Alt+T.
 - Implementation: implemented 2026-12-09 (`src/core/commands.ts`, `src/core/shortcuts.ts`, background `commands.onCommand`).
 - Verification: fixture-tested (`tests/larger-features.test.ts`, "Keyboard shortcuts"); both built manifests carry the three commands. Live Chrome 2026-12-11: the owner's Chrome had left Alt+Shift+P unassigned (Alt+Shift+G was assigned), so the pause shortcut did nothing. Suggested keys are only suggestions; the dashboard's Quick access now has a Keyboard shortcuts card that shows the key the browser actually set, "Not set" for refused ones, and opens the browser's shortcut settings (`src/entrypoints/options/shortcuts.ts`, test in `tests/welcome.test.ts`).
 - Remaining manual checks: press each shortcut in Chrome and Firefox; check chrome://extensions/shortcuts and Firefox's Manage Extension Shortcuts list them.
@@ -799,10 +799,10 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Behavior:
   - Dashboard → Troubleshooting → "Create a diagnostic report" asks every open Instagram tab. A tab that does not answer within 2 s is counted as silent.
   - The report shows a plain-text report holding:
-    - InstaHost's version and the browser's name and major version (never the rest of the user agent, which names the system);
+    - TheGram's version and the browser's name and major version (never the rest of the user agent, which names the system);
     - for each tab, the kind of page ("home", "profile", …, never the address) and whether an account is confirmed (never which one);
     - the features running, failed (with the error's name and message) or unsupported (with the reason), and up to 40 recent warnings and failures with relative times.
-  - "Copy report" and "Save as file" (a `.txt` file). InstaHost sends it nowhere.
+  - "Copy report" and "Save as file" (a `.txt` file). TheGram sends it nowhere.
   - Entries come from `src/core/diagnostics.ts`, which never receives page content, message text, URLs with user data, tokens or clipboard text.
 - Implementation: implemented (`src/core/diagnostics-report.ts`, `DIAGNOSTICS_REQUEST` in `src/core/messages.ts`, `ContentRuntime.diagnosticsReport`, `FeatureHost.statuses`, `src/entrypoints/options/diagnostics.ts`)
 - Verification:
@@ -814,19 +814,19 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 ### privacy.app-lock: App lock
 
 - Source: v1.3.0 "App-wide passcode lock", v1.6.0 (locks on the stories archive, notifications and follow requests); PRD Privacy "App locking".
-- Feasibility: browser equivalent. One lock covers every Instagram tab in this browser and InstaHost's popup, dashboard and Gallery. Per-surface locks are not offered, because on the web the whole tab is the surface.
+- Feasibility: browser equivalent. One lock covers every Instagram tab in this browser and TheGram's popup, dashboard and Gallery. Per-surface locks are not offered, because on the web the whole tab is the surface.
 - Behavior:
   - **Turning it on:** in the dashboard's App lock section, enter a passcode twice (at least 4 characters) and choose when it locks again: after 5, 15 (default), 60 or 240 minutes, or only on browser start and Lock now. The browser stays unlocked until then.
   - **When it applies:**
-    - On every Instagram tab, a separate content script at `document_start` hides the body (`visibility: hidden`, so nothing can be seen, clicked or focused) and pauses media. A cover in a closed shadow root holds the passcode form: InstaHost's own page `unlock.html`, framed on the cover (2026-12-10, owner's request). Without the frame (no extension URL), the cover says to unlock from the toolbar button.
-    - On InstaHost's pages, the content is hidden and inert and an unlock form takes its place.
+    - On every Instagram tab, a separate content script at `document_start` hides the body (`visibility: hidden`, so nothing can be seen, clicked or focused) and pauses media. A cover in a closed shadow root holds the passcode form: TheGram's own page `unlock.html`, framed on the cover (2026-12-10, owner's request). Without the frame (no extension URL), the cover says to unlock from the toolbar button.
+    - On TheGram's pages, the content is hidden and inert and an unlock form takes its place.
     - The Gallery also forgets the keys of its unlocked collections.
-  - **Unlocking:** on the Instagram lock screen itself, or in the popup, dashboard or Gallery. The passcode is always typed into an InstaHost page: on Instagram that page is a cross-origin frame inside a closed shadow root, so Instagram's scripts can read neither its keystrokes nor its content. A wrong passcode is refused.
+  - **Unlocking:** on the Instagram lock screen itself, or in the popup, dashboard or Gallery. The passcode is always typed into an TheGram page: on Instagram that page is a cross-origin frame inside a closed shadow root, so Instagram's scripts can read neither its keystrokes nor its content. A wrong passcode is refused.
   - **Locking:** on every browser start (`runtime.onStartup` in the background), from "Lock now" in the dashboard or "Lock Instagram now" in the popup, and when the chosen time since unlocking has passed. That last check is a timer in each page, so no `alarms` or `idle` permission is needed.
   - **Storage:** no passcode is stored, only a PBKDF2-SHA-256 salt (310,000 iterations) and a sealed check value it opens (the Gallery's crypto), plus the unlock time.
   - **Changing it:** change the passcode (with the current one) or turn the lock off (with the passcode). Every page follows the change live.
   - **No flash, no trap:** Instagram tabs stay hidden, without the cover, until the first storage read says whether a lock is set. If that read never answers, the page is shown after 1.5 s, so a broken lock cannot make Instagram unusable.
-  - It works independently of the feature host and the global kill switch. While locked, the popup and dashboard cannot pause InstaHost, because they are locked too.
+  - It works independently of the feature host and the global kill switch. While locked, the popup and dashboard cannot pause TheGram, because they are locked too.
 - Options: none in the settings store; `appLock` and `appLockState` in `storage.local`.
 - Implementation: implemented (`src/core/app-lock.ts`, `src/features/app-lock-page.ts`, `src/entrypoints/lock.content.ts`, `src/entrypoints/unlock/` (the framed form, web-accessible on www.instagram.com only), `src/ui/lock-gate.ts`, `src/entrypoints/options/app-lock.ts`; the background locks on startup)
 - Verification:
@@ -893,7 +893,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Source: v1.2.0 "Media viewer with zoom" (`media.viewer-zoom`); PRD media.
 - Feasibility: browser equivalent. On the web, the button replaces the app's gesture.
 - Behavior:
-  - With the feature on, each post with a photo gets a "View photo full size" button in its action row. It sits after Share and after InstaHost's Copy clean link and Download buttons when they are present.
+  - With the feature on, each post with a photo gets a "View photo full size" button in its action row. It sits after Share and after TheGram's Copy clean link and Download buttons when they are present.
   - A click opens the photo on screen in the image viewer (see `profile.tools`, "View profile picture"), with zoom, panning and the same keyboard support, and returns focus to the button on close.
   - **Which photo:** a post's photos are its `img[srcset]` elements whose largest size is at least 480 px wide, so avatars (up to about 320 px) are skipped. In a carousel, the slide whose centre is inside the post is the one in view. If that slide is a video, nothing opens and the button's tooltip says that only photos open.
   - **Which size:** the largest candidate in the `srcset`. No request is made, and the address must pass the CDN allow-list used for downloads.
@@ -977,12 +977,12 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Behavior:
   - Every `<time datetime="…">` on Instagram, such as post ages, comments and messages where Instagram marks them, shows its date in the chosen format instead of an age like "3d". The formats are "Dec 5, 2026", "Dec 5, 2026, 2:05 PM" (both in the browser's language), "2026-12-05" and "2026-12-05 14:05", all in the browser's time zone.
   - "Keep ages under a day" (on) leaves "5m" or "3h" as Instagram writes them.
-  - **Instagram's text is never edited.** The element gets `data-instahost-date` and a `--instahost-date-size` variable holding its own font size. CSS sets the element's font size to 0 and shows the attribute through `::after` at the original size. Removing the attribute restores Instagram's text exactly, and React's text nodes are untouched.
-  - New elements arrive through the shared DOM watcher. Recycled elements whose `datetime` changes are caught by one `MutationObserver` limited to that attribute. Elements inside InstaHost's own UI are skipped.
+  - **Instagram's text is never edited.** The element gets `data-thegram-date` and a `--thegram-date-size` variable holding its own font size. CSS sets the element's font size to 0 and shows the attribute through `::after` at the original size. Removing the attribute restores Instagram's text exactly, and React's text nodes are untouched.
+  - New elements arrive through the shared DOM watcher. Recycled elements whose `datetime` changes are caught by one `MutationObserver` limited to that attribute. Elements inside TheGram's own UI are skipped.
 - Options: `exactDates.enabled` (off), `exactDates.format` ("Dec 5, 2026"), `exactDates.keepRecent` (on)
 - Implementation: implemented (`src/features/exact-dates/`)
 - Verification:
-  - Fixture-tested: `tests/exact-dates.test.ts`: the four formats, keeping recent ages, unreadable dates, off by default, marking without changing the text, posts added later, recycled `datetime` changes in both directions, InstaHost's own elements skipped, exact restoration when turned off or by the kill switch, and observers released.
+  - Fixture-tested: `tests/exact-dates.test.ts`: the four formats, keeping recent ages, unreadable dates, off by default, marking without changing the text, posts added later, recycled `datetime` changes in both directions, TheGram's own elements skipped, exact restoration when turned off or by the kill switch, and observers released.
   - Browser smoke-tested 2026-12-08 in Chrome 156 and Firefox 161: "6d" was shown as the date in each browser's language ("Dec 1, 2026" and "1 Dec 2026") at the original 16px size, Instagram's text stayed "6d", and turning it off restored the original rendering.
   - Live Chrome: pending. Live Firefox: pending.
 - Remaining manual checks: confirm on the feed, a post page, comments and Messages that Instagram's times are `<time datetime>` elements, that the date fits beside the author name without wrapping, and that the hover title Instagram shows is unchanged.
@@ -994,7 +994,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Sources: audit summary v1.3.0 "Follower/following scans", v1.3.2 "Analyzer snapshots and rollback", v1.3.3 "Growth page"; Inssist "Unfollowers tracking" (comparison); PRD Profiles and analytics "Follower and following analysis using authorized data", "Follower snapshots", "Growth visualization", "Non-follower identification", "Sorting and filtering", "User-controlled watchlists with conservative request pacing".
 - Feasibility: browser equivalent
 - Behavior:
-  - On the signed-in account's own profile only, a "Follower analysis" button in the profile header opens a modal InstaHost dialog: Escape and the backdrop close it, and focus returns to the button. Nothing is requested until the user presses "Scan now".
+  - On the signed-in account's own profile only, a "Follower analysis" button in the profile header opens a modal TheGram dialog: Escape and the backdrop close it, and focus returns to the button. Nothing is requested until the user presses "Scan now".
   - **Scan:**
     - The account's numeric id comes from one `web_profile_info` request.
     - Followers and then following are read from `/api/v1/friendships/<id>/{followers|following}/` at 50 per page, waiting 2.5 s plus up to 1 s of jitter between pages.
@@ -1060,11 +1060,11 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - Live Chrome: pending. Live Firefox: pending.
 - Remaining manual checks: star two features and confirm they appear in Quick access and in the popup. Apply "Focus", confirm the stated count matches what changed, then "Reset to defaults".
 
-### core.not-offered: Explaining what InstaHost leaves out
+### core.not-offered: Explaining what TheGram leaves out
 
 - Source: CLAUDE.md "Explain unavailable controls".
 - Behavior:
-  - `src/features/not-offered.ts` lists 12 well-known RyukGram behaviors InstaHost does not offer, each with a plain reason, in two groups:
+  - `src/features/not-offered.ts` lists 12 well-known RyukGram behaviors TheGram does not offer, each with a plain reason, in two groups:
     - not offered, to respect other people's privacy and choices (view-once replays, unsend logs, screenshot notices, poll answers, the Reveal blur, password-locked reels, batch unfollow, call recording);
     - not possible on Instagram Web (app icons and other device features, location and device IDs, Instants, touch gestures).
   - A dashboard search shows up to three matching items below the matching settings ("… related behaviors are not offered; see why below"). The popup shows one when no setting matches.
@@ -1130,13 +1130,13 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
   - RyukGram v1.3.0 (2026-05-26): "Theme picker (Off / Light / Dark / OLED) with a Force-theme toggle, replacing the separate Force-dark and Full-OLED switches"
   - RyukGram v1.3.0 fix: "OLED keyboard reverting to translucent on focus"
   - PRD Appearance "Light, dark and AMOLED themes"
-  - Neither release page says which surfaces the OLED theme turns black. The browser behavior below is InstaHost's own design.
+  - Neither release page says which surfaces the OLED theme turns black. The browser behavior below is TheGram's own design.
 - Feasibility: partial support. Light and Dark are Instagram Web's own appearance setting. OLED is layered on top of Instagram's dark mode. Force theme, the OLED chat theme as a separate switch, and the keyboard theme are tracked separately below.
 - Behavior:
   - While Instagram shows its dark appearance, the page and panel backgrounds become pure black. Menus and dialogs stay at `rgb(12, 12, 12)` so their edges stay visible.
   - The feature sets Instagram's own color variables with one stylesheet. A variable is changed only if the page defines it and its current value is already dark and opaque. A light or translucent value is never changed.
   - Switching Instagram between light and dark is followed live. Detection is a targeted observer on the class and style of `<html>` and `<body>` plus the system color-scheme query and navigation, with no polling.
-  - Turning the feature off, pausing InstaHost or changing accounts restores Instagram's colors without a reload.
+  - Turning the feature off, pausing TheGram or changing accounts restores Instagram's colors without a reload.
   - The dashboard preview shows dark grey next to OLED and follows the Full OLED option.
 - Options (independently configurable):
   - `oledTheme.enabled`: master switch, **on by default** (user direction, 2026-12-07: "full oled by default")
@@ -1155,8 +1155,8 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 - Remaining manual checks (both browsers, signed in, Instagram set to dark with More → Switch appearance):
   1. In DevTools, on `<html>`, record which of the names in `THEME_VARIABLES` Instagram defines in dark mode and their formats. Update `src/instagram/selectors.ts` and `THEME_FIXTURE_CSS` together.
   2. Turn on OLED dark. Confirm the feed, sidebar, Messages list and conversation, search panel and profile page show black backgrounds, and that menus and the post dialog stay distinguishable.
-  3. Switch Instagram to light mode without reloading and confirm InstaHost changes nothing. Switch back and confirm black returns.
-  4. With the page's DevTools console open, confirm the warning `[InstaHost] oledTheme: warning (dark page without known color variables; …)` does not appear. It means none of the variable names matched.
+  3. Switch Instagram to light mode without reloading and confirm TheGram changes nothing. Switch back and confirm black returns.
+  4. With the page's DevTools console open, confirm the warning `[TheGram] oledTheme: warning (dark page without known color variables; …)` does not appear. It means none of the variable names matched.
 - Known limitations: see [COMPATIBILITY.md](COMPATIBILITY.md#oled-dark).
 
 ## Inventory (first pass, not exhaustive)
@@ -1164,7 +1164,7 @@ Partial and unavailable entries must have a matching section in [COMPATIBILITY.m
 Unless a row says otherwise, feasibility is **unassessed**, implementation is **not started** and verification is **none**.
 Rows that merge behaviors from several releases list every source. Independently configurable options stay as separate rows.
 Rows already decided as never-build, and rows cut as low value, are listed under "Dropped from the inventory" at the end of this file.
-- **Live, Chrome, 2026-12-09** (signed-in account, InstaHost build of that day): Instagram's dark mode class `__fb-dark-mode` is on `<html>` and `--ig-primary-background` computed to `0, 0, 0` with InstaHost on.
+- **Live, Chrome, 2026-12-09** (signed-in account, TheGram build of that day): Instagram's dark mode class `__fb-dark-mode` is on `<html>` and `--ig-primary-background` computed to `0, 0, 0` with TheGram on.
 
 ### Links and sharing
 
@@ -1198,7 +1198,7 @@ Rows already decided as never-build, and rows cut as low value, are listed under
 | feed.engagement-filters | Feed engagement filters. Browser equivalent in `filter.content`: like-count ceiling and floor for posts | v1.4.5 |
 | explore.hide-grid | Hide the Explore grid. Implemented in `filter.distractions` | v0 |
 | search.no-recent | Don't save recent searches. Implemented as a Ghost mode option (`privacy.ghost-mode`, off by default) | v0 |
-| search.hide-trending | Hide trending searches. Not assessed: InstaHost has no evidence yet that Instagram Web shows trending searches; needs a live look | v0 |
+| search.hide-trending | Hide trending searches. Not assessed: TheGram has no evidence yet that Instagram Web shows trending searches; needs a live look | v0 |
 | search.hide-suggestions | Hide search suggestions. Not assessed: what the web search panel suggests needs a live look | v1.4.5, PRD |
 | comments.download-gif | Download GIF comments. **Not assessed, needs a live look:** how Instagram Web renders GIF comments, and from which host, is unknown; a non-Instagram host would need a new permission | v1.1.5.1 |
 | comments.hide-sponsored | Hide sponsored posts between comments. Not assessed: needs a live look at whether web comment lists carry them | v1.5.1 |
@@ -1251,7 +1251,7 @@ Rows already decided as never-build, and rows cut as low value, are listed under
 | reels.author-date | Reel dates shown by the author. Implemented in `reels.video-controls` (opt-in date pill) | v1.6.0 |
 | reels.music-info | Recognize the music of a reel or video. **Partial, implemented in `reels.video-controls`** (opt-in song pill): shows the song or original sound Instagram credits and copies its name. Recognizing uncredited audio is not offered (COMPATIBILITY.md, "Video controls") | owner request 2026-12-08 |
 
-| dl.author-folders | Folder per author for downloads and the Gallery. **Implemented** (2026-12-08, owner request): downloads default to `InstaHost/<username>/<date>_<code>` (audio too); Save to Gallery files into a collection named for the author, made on first use. Fixture-tested (`tests/author-folders.test.ts`); not seen live | owner request 2026-12-08 |
+| dl.author-folders | Folder per author for downloads and the Gallery. **Implemented** (2026-12-08, owner request): downloads default to `TheGram/<username>/<date>_<code>` (audio too); Save to Gallery files into a collection named for the author, made on first use. Fixture-tested (`tests/author-folders.test.ts`); not seen live | owner request 2026-12-08 |
 | reels.series-download | Download every episode of a series. **Not assessed, needs a live look:** series are not known on Instagram Web | v1.6.0 |
 
 ### Downloads and media
@@ -1265,8 +1265,8 @@ Rows already decided as never-build, and rows cut as low value, are listed under
 | dl.highlight-covers | Download highlight covers. Implemented in `profile.tools` | v1.1.5.1, PRD |
 | dl.buttons | Download buttons on feed, reels and stories. Feed and reels implemented in `dl.posts`; stories not started | v1.1.4 |
 | dl.hud | Non-blocking download progress pill. Browser equivalent in `dl.posts`: progress shows on the button itself | v1.1.4, PRD |
-| dl.album | Optional named album. **Partial:** browsers have no photo albums; `dl.posts` offers an "InstaHost" folder inside the downloads folder (on or off), not named albums | v1.1.5.1, v1.3.0 |
-| dl.hd | HD downloads up to 1080p, full resolution, higher-quality CDN images. **Implemented in `dl.posts`:** always saves the largest photo and video version Instagram offers this account. Higher-quality video tracks that Instagram serves only as separate DASH video and audio are not combined, because InstaHost does not re-encode or mux (COMPATIBILITY.md, "Downloads") | v1.2.0, v1.3.0, v1.4.0, PRD |
+| dl.album | Optional named album. **Partial:** browsers have no photo albums; `dl.posts` offers an "TheGram" folder inside the downloads folder (on or off), not named albums | v1.1.5.1, v1.3.0 |
+| dl.hd | HD downloads up to 1080p, full resolution, higher-quality CDN images. **Implemented in `dl.posts`:** always saves the largest photo and video version Instagram offers this account. Higher-quality video tracks that Instagram serves only as separate DASH video and audio are not combined, because TheGram does not re-encode or mux (COMPATIBILITY.md, "Downloads") | v1.2.0, v1.3.0, v1.4.0, PRD |
 | dl.audio-only | Audio-only quality option. Implemented in `dl.posts` (audio button on reels, opt-in) | v1.2.2, PRD |
 | dl.manager | Download manager with parallel queue (rebuilt in v1.3.3). Implemented in `dl.posts` (3 at once) | v1.3.0, v1.3.3, PRD |
 | dl.progress | Live progress percentage. Partial in `dl.posts`: files done of total; no byte percentage (would need polling) | v1.3.0, PRD |
@@ -1374,7 +1374,7 @@ Rows already decided as never-build, and rows cut as low value, are listed under
 | nav.hide-tabs | Hide Feed, Explore, Reels, Create and Messages tabs. Reels, Explore and Create implemented in `nav.simplify`; Feed and Search only through Messages-only mode; hiding Messages not offered (it is the remaining way in) | v0, v1.2.0, PRD |
 | nav.launch-tab | Choose the launch tab. Browser equivalent in `nav.launch-tab` (Start page) | v1.2.0 |
 | theme.oled | OLED dark with Full OLED (assessed above) | v1.2.2, v1.3.0, PRD |
-| theme.light-dark | Light and Dark choices of the theme picker. Browser equivalent: Instagram Web's own Switch appearance setting; InstaHost adds nothing | v1.3.0, PRD |
+| theme.light-dark | Light and Dark choices of the theme picker. Browser equivalent: Instagram Web's own Switch appearance setting; TheGram adds nothing | v1.3.0, PRD |
 | theme.force | Force the chosen theme regardless of Instagram's setting. Feasibility unassessed: needs a live check of how Instagram Web applies its dark mode | v1.2.2, v1.3.0 |
 | theme.keyboard | Keyboard theme picker and OLED keyboard. Unavailable on Instagram Web: the device keyboard is not part of the page | v1.2.2, v1.3.0 |
 | theme.colors | Theme colors for the app, tabs and profiles; tab bar color and opacity; keyboard color. **Partial in `theme.accent`** (Accent color): seven colors for Instagram's buttons, links and badges; tab bar opacity and keyboard colors not offered (the keyboard is not part of the page) | v1.6.0, PRD |
@@ -1406,7 +1406,7 @@ Rows already decided as never-build, and rows cut as low value, are listed under
 | ID | Behavior | Source |
 | --- | --- | --- |
 | privacy.block-lists | Per-chat and per-story block lists, exclusion by username, per-account lists. **Partial in `privacy.ghost-mode`** ("Let chosen people see me"): two lists per settings profile, "Accounts that see my story views" and "Chats that get read receipts" (one-to-one chats, by the other person's username); group chats and per-story lists are not offered. fixture-tested 2026-12-09 | v1.1.5.1, v1.2.2, v1.3.0, PRD |
-| privacy.app-lock | App-wide passcode lock; locks on stories archive, notifications and follow requests. Browser equivalent in `privacy.app-lock`: one lock over Instagram tabs and every InstaHost page; separate locks per surface are not offered | v1.3.0, v1.6.0, PRD |
+| privacy.app-lock | App-wide passcode lock; locks on stories archive, notifications and follow requests. Browser equivalent in `privacy.app-lock`: one lock over Instagram tabs and every TheGram page; separate locks per surface are not offered | v1.3.0, v1.6.0, PRD |
 | privacy.hidden-chats | Hidden chats and their management. **Browser equivalent in `dm.chat-tools`** ("Hidden chats"): hide a chat from its own button, a line in the inbox shows them for the visit, per account. Only this browser hides them (COMPATIBILITY.md). fixture-tested 2026-12-09 | v1.3.0, v1.3.3, PRD |
 
 ### Advanced, settings and maintenance
@@ -1419,11 +1419,11 @@ Rows already decided as never-build, and rows cut as low value, are listed under
 | adv.setting-profiles | Setting profiles with account links (assessed above); colors and icons not started | v1.4.0, PRD |
 | core.account-isolation | Per-account configuration and account detection (assessed above) | PRD |
 | adv.typo-search | Typo-tolerant settings search. **Implemented:** typo-tolerant search in the popup and dashboard (`src/core/search.ts`, `tests/search.test.ts`, UI audit search checks) | v1.5.0, PRD |
-| adv.api-pacing | API pacing settings, fewer requests with rate-limit backoff, slow-down status page. **Partial:** InstaHost's own requests (downloads, profile menu) are made only on clicks, cached, one in flight per item, and pause for 30 s doubling to 15 min after a 429 (`src/instagram/media-api.ts`); there is no pacing settings page | v1.4.5, v1.5.0, v1.6.0, PRD |
+| adv.api-pacing | API pacing settings, fewer requests with rate-limit backoff, slow-down status page. **Partial:** TheGram's own requests (downloads, profile menu) are made only on clicks, cached, one in flight per item, and pause for 30 s doubling to 15 min after a 429 (`src/instagram/media-api.ts`); there is no pacing settings page | v1.4.5, v1.5.0, v1.6.0, PRD |
 | adv.storage-page | Unified storage page. **Partial:** the dashboard's "Your history" shows and clears per-account data (visits, Reels usage, downloads); settings data is under Profiles and accounts | v1.6.0, PRD |
 | adv.logs | File logging, crash logging, logs from other accounts. Browser equivalent in `adv.diagnostics`: a content-free report from open Instagram tabs, copied or saved on request; nothing is logged to disk | v1.3.2, v1.4.5, v1.5.1, PRD |
 | adv.experimental | Experimental features menu, feature flags with bulk toggling, sorting and presets. Presets and bulk changes: browser equivalent in `core.quick-access`; Instagram's internal feature flags are app-only (see `adv.mobileconfig`) | v1.2.2, v1.5.1, v1.6.0, PRD |
-| adv.localization | Translation layer, languages, language switcher with import/export. **Partial, recorded in COMPATIBILITY.md ("Languages"):** InstaHost's own text is English only; addresses and paths it relies on work in every Instagram language, but labels it matches (Sponsored, Follow, Requested and others in `src/instagram/selectors.ts`) are English, so those features need Instagram in English for now | v1.2.0, v1.2.2, v1.3.0, v1.5.0 |
+| adv.localization | Translation layer, languages, language switcher with import/export. **Partial, recorded in COMPATIBILITY.md ("Languages"):** TheGram's own text is English only; addresses and paths it relies on work in every Instagram language, but labels it matches (Sponsored, Follow, Requested and others in `src/instagram/selectors.ts`) are English, so those features need Instagram in English for now | v1.2.0, v1.2.2, v1.3.0, v1.5.0 |
 
 ## Dropped from the inventory (2026-12-08)
 
@@ -1436,7 +1436,7 @@ Already classified as unavailable on Instagram Web, incompatible with security a
 | ID | Behavior and classification | Source | Was listed under |
 | --- | --- | --- | --- |
 | feed.reels-in-place | Play feed reels in place. **Native on the web:** Instagram Web plays reels inside the feed | v1.4.0 | Feed, Explore and search |
-| ui.context-actions | Context-aware action buttons with per-context default tap action. **Not offered:** app-specific tap behavior; InstaHost's contextual buttons each have their own switch instead | v1.2.0 | Navigation, appearance and interface |
+| ui.context-actions | Context-aware action buttons with per-context default tap action. **Not offered:** app-specific tap behavior; TheGram's contextual buttons each have their own switch instead | v1.2.0 | Navigation, appearance and interface |
 | profile.local-spoofs | Local-only fake stats, username, picture, post/view counts, bio, daily growth. **Not offered:** a convincing local fake works as a tool for misleading screenshots, and a labelled one serves no purpose (COMPATIBILITY.md, "Not offered") | v1.2.2, v1.4.0, v1.4.5, v1.5.0, v1.5.1, PRD | Profiles, analyzer and watchlist |
 | dm.read-notification | Notify when someone reads your message. **Native on the web:** Instagram Web shows "Seen" under your last message; a system notification would need the notifications permission for little gain | v1.3.2 | Messages |
 | dm.hide-friends-map | Hide the friends map. **Unavailable on Instagram Web:** the map is an app feature | v0 | Messages |
@@ -1450,9 +1450,9 @@ Already classified as unavailable on Instagram Web, incompatible with security a
  |
 | feed.refresh-controls | Feed refresh controls. **Unavailable on Instagram Web:** pull-to-refresh is an app gesture; the browser's reload is the web equivalent | v1.2.0 | Feed, Explore and search
  |
-| comments.copy-text | Copy comment text. **Browser equivalent, native:** Instagram Web lets you select and copy comment text; InstaHost adds nothing | v1.1.5.1 | Feed, Explore and search
+| comments.copy-text | Copy comment text. **Browser equivalent, native:** Instagram Web lets you select and copy comment text; TheGram adds nothing | v1.1.5.1 | Feed, Explore and search
  |
-| media.copy-caption | Copy post captions. **Browser equivalent, native:** captions are selectable text on Instagram Web; InstaHost adds nothing. Profile bios: `profile.tools` | v0 | Feed, Explore and search
+| media.copy-caption | Copy post captions. **Browser equivalent, native:** captions are selectable text on Instagram Web; TheGram adds nothing. Profile bios: `profile.tools` | v0 | Feed, Explore and search
  |
 | filter.testflight-popup | Hide the TestFlight popup. **Unavailable on Instagram Web:** TestFlight is iOS beta distribution; the web has no such popup | v1.3.0 | Content filtering
  |
@@ -1470,7 +1470,7 @@ Already classified as unavailable on Instagram Web, incompatible with security a
  |
 | dl.destination | Save via share sheet or straight to the photo library. **Unavailable on Instagram Web:** the iOS share sheet and photo library; browsers save to the downloads folder | v1.1.4 | Downloads and media
  |
-| dl.hd-encoding | Advanced HD encoding panel. **Unavailable on Instagram Web:** InstaHost saves Instagram's files as served and does not re-encode video | v1.3.0 | Downloads and media
+| dl.hd-encoding | Advanced HD encoding panel. **Unavailable on Instagram Web:** TheGram saves Instagram's files as served and does not re-encode video | v1.3.0 | Downloads and media
  |
 | dl.raw-photo | Raw photo quality option. **Unavailable on Instagram Web:** Instagram Web is not served raw photo files; `dl.posts` saves the largest version offered | v1.2.2 | Downloads and media
  |
@@ -1534,15 +1534,15 @@ Already classified as unavailable on Instagram Web, incompatible with security a
  |
 | dm.blocked-composer-bypass | Bypass the blocked-composer banner. **Incompatible with security and privacy:** works around a restriction Instagram places on a conversation (respect account authorization) | v1.3.2 | Messages
  |
-| dm.call-recording | Call recording and bulk actions. **Incompatible with security and privacy:** records other people without their knowledge; web calls also run in a separate window InstaHost does not control | v1.3.3, v1.4.0 | Messages
+| dm.call-recording | Call recording and bulk actions. **Incompatible with security and privacy:** records other people without their knowledge; web calls also run in a separate window TheGram does not control | v1.3.3, v1.4.0 | Messages
  |
-| analyzer.follow-actions | Follow/unfollow and batch unfollow in the Analyzer. Not offered: InstaHost only reads; each result links to the profile, where Instagram's own Follow button is | v1.3.0 | Profiles, analyzer and watchlist
+| analyzer.follow-actions | Follow/unfollow and batch unfollow in the Analyzer. Not offered: TheGram only reads; each result links to the profile, where Instagram's own Follow button is | v1.3.0 | Profiles, analyzer and watchlist
  |
 | analyzer.remove-nonfollowers | Bulk removal of non-followers. Not offered: bulk actions on the account are automation (see `analyzer.follow-actions`) | v1.3.2, PRD | Profiles, analyzer and watchlist
  |
 | nav.tab-swipe | Tab swipe behavior. **Unavailable on Instagram Web:** app tab-bar swipe gesture | v0 | Navigation, appearance and interface
  |
-| nav.hold-tab-shortcut | Hold a tab to open an extension screen. Browser equivalent of the shortcut: `nav.instagram-menu` ("InstaHost settings" in Instagram's More menu). **Unavailable on Instagram Web:** app tab-bar hold gesture; the InstaHost popup and in-page ghost button are the web shortcuts | v1.4.0 | Navigation, appearance and interface
+| nav.hold-tab-shortcut | Hold a tab to open an extension screen. Browser equivalent of the shortcut: `nav.instagram-menu` ("TheGram settings" in Instagram's More menu). **Unavailable on Instagram Web:** app tab-bar hold gesture; the TheGram popup and in-page ghost button are the web shortcuts | v1.4.0 | Navigation, appearance and interface
  |
 | nav.block-camera-swipe | Block the right swipe that opens the camera. **Unavailable on Instagram Web:** Instagram Web has no camera swipe | v1.4.0 | Navigation, appearance and interface
  |
@@ -1564,7 +1564,7 @@ Already classified as unavailable on Instagram Web, incompatible with security a
  |
 | privacy.hide-ui-capture | Hide the UI during screenshots or recording. **Unavailable on Instagram Web:** pages cannot detect screenshots or screen recording | v1.2.2 | Privacy and security
  |
-| privacy.encrypt-saved | On-device encryption of saved content with hidden filenames. **Unavailable on Instagram Web:** downloads are written by the browser into your downloads folder; InstaHost keeps no copy of saved media to encrypt | v1.6.0, PRD | Privacy and security
+| privacy.encrypt-saved | On-device encryption of saved content with hidden filenames. **Unavailable on Instagram Web:** downloads are written by the browser into your downloads folder; TheGram keeps no copy of saved media to encrypt | v1.6.0, PRD | Privacy and security
  |
 | privacy.fake-location | Fake location app-wide with presets. **Unavailable on Instagram Web:** device location spoofing; Instagram Web asks the browser for location only with permission, which the browser already controls | v1.2.0 | Privacy and security
  |
@@ -1582,9 +1582,9 @@ Already classified as unavailable on Instagram Web, incompatible with security a
  |
 | adv.shortcuts | Shortcuts automation and copyable Shortcuts links from settings switches. **Unavailable on Instagram Web:** iOS Shortcuts automation | v1.5.0, v1.6.0 | Advanced, settings and maintenance
  |
-| adv.update-checker | Built-in update checker, About page, release notes popup. **Browser equivalent, native:** browser extension stores update InstaHost automatically; the dashboard's About section shows the version | v1.2.2, v1.4.0, PRD | Advanced, settings and maintenance
+| adv.update-checker | Built-in update checker, About page, release notes popup. **Browser equivalent, native:** browser extension stores update TheGram automatically; the dashboard's About section shows the version | v1.2.2, v1.4.0, PRD | Advanced, settings and maintenance
  |
-| adv.instagram-language | Change Instagram's language. **Browser equivalent, native:** Instagram Web's own language setting; InstaHost adds nothing | v1.3.3 | Advanced, settings and maintenance
+| adv.instagram-language | Change Instagram's language. **Browser equivalent, native:** Instagram Web's own language setting; TheGram adds nothing | v1.3.3 | Advanced, settings and maintenance
  |
 
 ### Dropped as low value, duplicate or unrealistic (50)
@@ -1631,7 +1631,7 @@ Cut on the owner's request. None is an implemented row, and none is a PRD scope 
  |
 | gallery.flag-deleted | Flag saved items deleted on Instagram | v1.5.0 | Needs a request per saved item to check; violates bounded-request goals | Gallery
  |
-| gallery.speed-steps | Speed steps of 0.05×. Not started: InstaHost's video speed offers 0.5×–2× in five steps (`reels.playback-speed`) | v1.6.0 | Finer speed steps add clutter; five steps are enough | Gallery
+| gallery.speed-steps | Speed steps of 0.05×. Not started: TheGram's video speed offers 0.5×–2× in five steps (`reels.playback-speed`) | v1.6.0 | Finer speed steps add clutter; five steps are enough | Gallery
  |
 | stories.mention-hold-menu | Hold a mention to open profile or picture, or copy username, link, name or ID | v1.6.0 | Touch long-press menu; covered by `stories.view-mentions` | Stories and notes
  |
@@ -1677,7 +1677,7 @@ Cut on the owner's request. None is an implemented row, and none is a PRD scope 
  |
 | ui.notification-pill | Universal notification pill replacing toasts | v1.3.0 | Replaces app toasts; the web has no equivalent surface to replace | Navigation, appearance and interface
  |
-| ui.in-app-banners | In-app banners | v1.3.3 | InstaHost messages already appear in its own popup and dashboard | Navigation, appearance and interface
+| ui.in-app-banners | In-app banners | v1.3.3 | TheGram messages already appear in its own popup and dashboard | Navigation, appearance and interface
  |
 | ui.overlay-editor | Resize-capable overlay editor | v1.5.0, PRD | Large editor for little value; `profile.grid-overlays` has plain options | Navigation, appearance and interface
  |

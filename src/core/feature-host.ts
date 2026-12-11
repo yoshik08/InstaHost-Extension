@@ -110,7 +110,7 @@ export class FeatureHost {
     }
   }
 
-  /** Call every feature's idle hook. Used when InstaHost unloads, after stopAll(). */
+  /** Call every feature's idle hook. Used when TheGram unloads, after stopAll(). */
   idleAll(): void {
     for (const module of this.#modules) {
       if (!this.#running.has(module.id)) this.#idle(module);
@@ -155,7 +155,7 @@ export class FeatureHost {
       }
       if (module.styles) {
         const style = doc.createElement('style');
-        style.setAttribute('data-instahost', module.id);
+        style.setAttribute('data-thegram', module.id);
         style.textContent = module.styles;
         (doc.head ?? doc.documentElement).append(style);
         scope.own(style);

@@ -455,11 +455,11 @@ export const FEATURES: readonly FeatureMeta[] = [
     name: 'Ghost mode',
     category: 'privacy',
     summary:
-      'Stops this browser from telling others that you viewed their story, read their messages or are typing, wherever InstaHost recognizes the signal.',
+      'Stops this browser from telling others that you viewed their story, read their messages or are typing, wherever TheGram recognizes the signal.',
     feasibility: 'partial support',
     verification: { chrome: 'live-verified', firefox: 'fixture-tested' },
     compatibilityNote:
-      'Checked in Chrome on Instagram (2026-12-10): a second account did not see the views or reads held back. Not yet checked in Firefox. Instagram may also report activity in ways InstaHost cannot see, such as from a background worker. Reload open Instagram tabs after installing or updating InstaHost.',
+      'Checked in Chrome on Instagram (2026-12-10): a second account did not see the views or reads held back. Not yet checked in Firefox. Instagram may also report activity in ways TheGram cannot see, such as from a background worker. Reload open Instagram tabs after installing or updating TheGram.',
     masterSetting: GHOST_MODE.enabled,
     keywords: ['ghost', 'anonymous', 'incognito', 'invisible', 'stealth', 'seen', 'privacy', 'hide', 'viewer list'],
     settings: [
@@ -547,16 +547,16 @@ export const FEATURES: readonly FeatureMeta[] = [
   },
   {
     id: INSTAGRAM_MENU.id,
-    name: 'InstaHost in Instagram’s menu',
+    name: 'TheGram in Instagram’s menu',
     category: 'layout',
-    summary: 'Adds “InstaHost settings” to Instagram’s own More menu, below Settings, so every InstaHost setting is reachable without the toolbar button.',
+    summary: 'Adds “TheGram settings” to Instagram’s own More menu, below Settings, so every TheGram setting is reachable without the toolbar button.',
     feasibility: 'direct support',
     verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
     compatibilityNote: 'Finds Instagram’s menu by its Settings link, which works in every language. Not yet verified on Instagram.',
     masterSetting: INSTAGRAM_MENU.enabled,
     keywords: ['menu', 'more', 'settings', 'dashboard', 'open', 'shortcut', 'in instagram'],
     settings: [
-      toggle(INSTAGRAM_MENU.id, INSTAGRAM_MENU.enabled, 'InstaHost in Instagram’s menu', 'Show “InstaHost settings” in Instagram’s More menu.', true, undefined, ['menu', 'more']),
+      toggle(INSTAGRAM_MENU.id, INSTAGRAM_MENU.enabled, 'TheGram in Instagram’s menu', 'Show “TheGram settings” in Instagram’s More menu.', true, undefined, ['menu', 'more']),
     ],
   },
   {
@@ -594,7 +594,7 @@ export const FEATURES: readonly FeatureMeta[] = [
         START_PAGE.id,
         START_PAGE.page,
         'Open Instagram on',
-        'The page shown when you open Instagram. Pages for your profile wait until InstaHost knows which account is signed in.',
+        'The page shown when you open Instagram. Pages for your profile wait until TheGram knows which account is signed in.',
         1,
         [
           { value: 1, label: 'Following feed' },
@@ -615,7 +615,7 @@ export const FEATURES: readonly FeatureMeta[] = [
     name: 'Watchlist',
     category: 'profiles',
     summary:
-      'Watch profiles you choose and see when their name, bio, links, pronouns, privacy or picture change. InstaHost checks them gently while Instagram is open: when you visit one, and once a day, a few at a time.',
+      'Watch profiles you choose and see when their name, bio, links, pronouns, privacy or picture change. TheGram checks them gently while Instagram is open: when you visit one, and once a day, a few at a time.',
     feasibility: 'browser equivalent',
     verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
     compatibilityNote:
@@ -809,7 +809,7 @@ export const FEATURES: readonly FeatureMeta[] = [
       ),
       toggle(SIMPLIFY.id, SIMPLIFY.repostButton, 'Hide the Repost button', 'Remove the Repost button from posts and reels, so nothing is reposted by accident.', false, SIMPLIFY.enabled, ['repost', 'reshare', 'share']),
       toggle(SIMPLIFY.id, SIMPLIFY.saveButton, 'Hide the Save button', 'Remove the bookmark button from posts and reels. Saved posts stay in your profile’s Saved tab.', false, SIMPLIFY.enabled, ['save', 'bookmark', 'saved', 'action buttons', 'post buttons']),
-      toggle(SIMPLIFY.id, SIMPLIFY.shareButton, 'Hide the Share button', 'Remove the paper-plane Share button from posts and reels. InstaHost’s own Copy clean link stays.', false, SIMPLIFY.enabled, ['share', 'send', 'paper plane', 'action buttons', 'post buttons']),
+      toggle(SIMPLIFY.id, SIMPLIFY.shareButton, 'Hide the Share button', 'Remove the paper-plane Share button from posts and reels. TheGram’s own Copy clean link stays.', false, SIMPLIFY.enabled, ['share', 'send', 'paper plane', 'action buttons', 'post buttons']),
       toggle(SIMPLIFY.id, SIMPLIFY.lockReels, 'Lock scrolling in Reels', 'In the Reels viewer, the mouse wheel and arrow keys no longer move to another reel, so you stay on the one you are watching. Instagram’s up and down buttons still work.', false, SIMPLIFY.enabled, ['scroll', 'lock', 'disable scrolling', 'reels', 'wheel', 'accidental']),
       toggle(SIMPLIFY.id, SIMPLIFY.messagesOnly, 'Messages-only mode', 'Keep only Messages, your profile and More in the sidebar. Home, Explore and Reels show a note with a button to your messages, or to show the page once.', false, SIMPLIFY.enabled, ['messages only', 'dm only', 'chat only', 'focus', 'inbox']),
       choice(
@@ -894,7 +894,7 @@ export const FEATURES: readonly FeatureMeta[] = [
     feasibility: 'browser equivalent',
     verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
     compatibilityNote:
-      'Counts time on Instagram’s Reels pages while the tab is visible, in this browser only, for the signed-in account. Reels opened inside the feed or in messages are not counted. Turning the feature off or pausing InstaHost ends a limit at once, so it supports your intentions rather than enforcing them. Not yet verified on Instagram.',
+      'Counts time on Instagram’s Reels pages while the tab is visible, in this browser only, for the signed-in account. Reels opened inside the feed or in messages are not counted. Turning the feature off or pausing TheGram ends a limit at once, so it supports your intentions rather than enforcing them. Not yet verified on Instagram.',
     masterSetting: REEL_LIMITS.enabled,
     keywords: ['limit', 'time limit', 'screen time', 'reels', 'doomscroll', 'focus', 'wellbeing', 'daily', 'weekend', 'strict', 'usage'],
     settings: [
@@ -931,7 +931,7 @@ export const FEATURES: readonly FeatureMeta[] = [
     feasibility: 'browser equivalent',
     verification: { chrome: 'live-verified', firefox: 'fixture-tested' },
     compatibilityNote:
-      'Saves media your account can access. Gallery saves require a detected account and access to Instagram’s media servers. InstaHost pauses media lookups when Instagram asks it to slow down. Download, cancel and recovery were checked in Chrome on Instagram; not yet in Firefox.',
+      'Saves media your account can access. Gallery saves require a detected account and access to Instagram’s media servers. TheGram pauses media lookups when Instagram asks it to slow down. Download, cancel and recovery were checked in Chrome on Instagram; not yet in Firefox.',
     masterSetting: DOWNLOADS.enabled,
     keywords: ['download', 'save', 'export', 'photo', 'video', 'reel', 'carousel', 'original quality', 'hd', 'file'],
     settings: [
@@ -946,7 +946,7 @@ export const FEATURES: readonly FeatureMeta[] = [
         { value: 2, label: 'Folder per account' },
         { value: 3, label: 'Post code only' },
       ], DOWNLOADS.enabled, ['filename', 'name', 'naming', 'prefix', 'date', 'folder per account']),
-      toggle(DOWNLOADS.id, DOWNLOADS.folder, 'Save into an InstaHost folder', 'Put files in an “InstaHost” folder inside your downloads folder, named after the account and post (for example someone_C1a2B3_1.jpg).', true, DOWNLOADS.enabled, ['folder', 'filename', 'location']),
+      toggle(DOWNLOADS.id, DOWNLOADS.folder, 'Save into an TheGram folder', 'Put files in an “TheGram” folder inside your downloads folder, named after the account and post (for example someone_C1a2B3_1.jpg).', true, DOWNLOADS.enabled, ['folder', 'filename', 'location']),
       toggle(DOWNLOADS.id, DOWNLOADS.history, 'Remember what I downloaded', 'Keep a list of saved posts for this Instagram account only, so the button shows which posts you already have. Stored in this browser, never sent anywhere.', true, DOWNLOADS.enabled, ['history', 'duplicate', 'already downloaded']),
     ],
   },
@@ -1159,11 +1159,11 @@ export const FEATURES: readonly FeatureMeta[] = [
     name: 'OLED dark',
     category: 'appearance',
     summary:
-      'Always on: while Instagram is in dark mode, its dark grey backgrounds, menus and dialogs turn pure black. InstaHost’s own popup and dashboard are pure black too.',
+      'Always on: while Instagram is in dark mode, its dark grey backgrounds, menus and dialogs turn pure black. TheGram’s own popup and dashboard are pure black too.',
     feasibility: 'partial support',
     verification: { chrome: 'fixture-tested', firefox: 'fixture-tested' },
     compatibilityNote:
-      'Works on top of Instagram’s own dark mode, so turn that on in Instagram’s More menu (Switch appearance). It has no switch: pausing InstaHost is the only way to turn it off. InstaHost cannot force dark mode or change your device keyboard.',
+      'Works on top of Instagram’s own dark mode, so turn that on in Instagram’s More menu (Switch appearance). It has no switch: pausing TheGram is the only way to turn it off. TheGram cannot force dark mode or change your device keyboard.',
     masterSetting: OLED_THEME.enabled,
     alwaysOn: true,
     keywords: ['amoled', 'black', 'dark mode', 'night', 'theme', 'appearance', 'battery', 'colors', 'oled'],

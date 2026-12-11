@@ -113,7 +113,7 @@ describe('profile notes on Instagram', () => {
     account,
     values: resolveValues(values, ALL_SETTINGS),
   });
-  const chip = () => document.querySelector<HTMLElement>(`[data-instahost-control="${NOTE_CONTROL}"]`);
+  const chip = () => document.querySelector<HTMLElement>(`[data-thegram-control="${NOTE_CONTROL}"]`);
 
   beforeEach(() => {
     history.pushState(null, '', '/someone/');
@@ -147,9 +147,9 @@ describe('profile notes on Instagram', () => {
     const send = vi.spyOn(browser.runtime, 'sendMessage').mockResolvedValue(undefined);
     host.apply(state());
     await flush();
-    document.querySelector<HTMLButtonElement>('[data-instahost-control="profile-menu"]')!.click();
+    document.querySelector<HTMLButtonElement>('[data-thegram-control="profile-menu"]')!.click();
     await flush();
-    const root = document.querySelector('[data-instahost="profile-menu"]')!.shadowRoot!;
+    const root = document.querySelector('[data-thegram="profile-menu"]')!.shadowRoot!;
     const item = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')).find((b) => b.textContent!.startsWith('Add a private note'))!;
     expect(item).toBeDefined();
     item.click();

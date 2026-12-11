@@ -1,5 +1,5 @@
 ---
-name: InstaHost
+name: TheGram
 description: "Part of Instagram: Instagram's dark palette on true black, Apple-clean layout, Attenly's faces."
 colors:
   bg: "#000000"
@@ -74,15 +74,15 @@ spacing:
   space-7: "48px"
 ---
 
-# InstaHost design
+# TheGram design
 
-North star: **part of Instagram.** Someone who lives in Instagram should not be able to tell where Instagram ends and InstaHost begins. The settings pages read like Instagram's own settings, drawn with Apple's restraint; the controls on instagram.com are drawn the way Instagram draws its own.
+North star: **part of Instagram.** Someone who lives in Instagram should not be able to tell where Instagram ends and TheGram begins. The settings pages read like Instagram's own settings, drawn with Apple's restraint; the controls on instagram.com are drawn the way Instagram draws its own.
 
 Replaces the neobrutalist world (2026-12-08) and the violet "one neutral scale" world before it (2026-12-07), on the owner's request of 2026-12-09: "remove the entirety of neobrutalism, a clean, rich, Apple-like UI, as if it were part of Instagram itself, in Attenly's font". Source of truth for tokens: `src/ui/tokens.css`.
 
 ## Two materials
 
-1. **InstaHost's own pages** (popup, dashboard, Gallery, the lock screen). Attenly's faces, bundled in `public/fonts` under the SIL Open Font License and never fetched: **Geist** for all text, **Archivo** (variable, width axis) for page and section titles. True black ground (the owner prefers OLED black), near-black grouped surfaces with a hairline edge and 12px corners, Instagram's blue as the one accent.
+1. **TheGram's own pages** (popup, dashboard, Gallery, the lock screen). Attenly's faces, bundled in `public/fonts` under the SIL Open Font License and never fetched: **Geist** for all text, **Archivo** (variable, width axis) for page and section titles. True black ground (the owner prefers OLED black), near-black grouped surfaces with a hairline edge and 12px corners, Instagram's blue as the one accent.
 2. **Controls placed on instagram.com** (`src/ui/inpage.ts`, `src/ui/control-styles.ts`, the ghost panel, menus, the confirmation box). Instagram's own font stack and Instagram's own materials, so they read as Instagram's:
    - buttons are Instagram's secondary button: 32px, 8px corners, a filled grey taken from the page's ink (`color-mix(currentColor 21%)`, so it follows light and dark mode), semibold 14px;
    - floating panels and menus are Instagram's dark menu: `#262626`, 16px corners, a soft drop (`0 4px 12px rgba(0,0,0,.25), 0 16px 40px rgba(0,0,0,.45)`), no hairline;

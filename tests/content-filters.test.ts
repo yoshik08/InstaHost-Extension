@@ -11,7 +11,7 @@ import { authorOf, FOLD_ATTR, likeCountOf, NOTE_NAME, parseCount, STORY_NOTE, st
 import { FEATURE_MODULES } from '../src/features/runtime';
 import { feedPage, feedPost, reelItem, reelsPage, storiesTray, storyViewerPage } from './fixtures/instagram';
 
-const NOTE = `[data-instahost-control="${NOTE_NAME}"]`;
+const NOTE = `[data-thegram-control="${NOTE_NAME}"]`;
 let host: FeatureHost;
 let baselineScopes: number;
 const state = (overrides: Record<string, boolean> = {}, profileId = 'default', killSwitch = false): ExtensionState => ({
@@ -163,7 +163,7 @@ describe('Hidden words and accounts', () => {
     await saveList('default', 'hiddenAccounts', ['spammer']);
     host.apply(state());
     await flush();
-    const cover = document.querySelector(`[data-instahost-control="${STORY_NOTE}"]`)!;
+    const cover = document.querySelector(`[data-thegram-control="${STORY_NOTE}"]`)!;
     expect(cover.textContent).toContain('Story from @spammer hidden by your filters');
     const video = document.querySelector('video')!;
     const pause = vi.spyOn(video, 'pause');
@@ -173,19 +173,19 @@ describe('Hidden words and accounts', () => {
     document.querySelector('[data-test="next"]')!.addEventListener('click', next);
     Array.from(cover.querySelectorAll('button')).find((b) => b.textContent === 'Skip')!.click();
     expect(next).toHaveBeenCalledTimes(1);
-    expect(document.querySelector(`[data-instahost-control="${STORY_NOTE}"]`)).toBeNull();
+    expect(document.querySelector(`[data-thegram-control="${STORY_NOTE}"]`)).toBeNull();
     // Show reveals this story until the lists change.
     history.pushState(null, '', '/stories/spammer/124/');
     host.nav.check();
-    Array.from(document.querySelector(`[data-instahost-control="${STORY_NOTE}"]`)!.querySelectorAll('button')).find((b) => b.textContent === 'Show story')!.click();
-    expect(document.querySelector(`[data-instahost-control="${STORY_NOTE}"]`)).toBeNull();
+    Array.from(document.querySelector(`[data-thegram-control="${STORY_NOTE}"]`)!.querySelectorAll('button')).find((b) => b.textContent === 'Show story')!.click();
+    expect(document.querySelector(`[data-thegram-control="${STORY_NOTE}"]`)).toBeNull();
     host.dom.flushNow();
-    expect(document.querySelector(`[data-instahost-control="${STORY_NOTE}"]`)).toBeNull();
+    expect(document.querySelector(`[data-thegram-control="${STORY_NOTE}"]`)).toBeNull();
     host.apply(state({ [CONTENT_FILTERS.inStories]: false }));
     history.pushState(null, '', '/stories/spammer/125/');
     host.nav.check();
     await flush();
-    expect(document.querySelector(`[data-instahost-control="${STORY_NOTE}"]`)).toBeNull();
+    expect(document.querySelector(`[data-thegram-control="${STORY_NOTE}"]`)).toBeNull();
   });
 
   it('reads story owners from tray items and paths', () => {

@@ -25,7 +25,7 @@ import { VIDEO_SPEED } from '../catalog';
 
 export const SPEEDS = [1, 1.25, 1.5, 2, 0.5] as const;
 export const CONTROL_NAME = 'video-speed';
-const CONTROL_SELECTOR = `[data-instahost-control="${CONTROL_NAME}"]`;
+const CONTROL_SELECTOR = `[data-thegram-control="${CONTROL_NAME}"]`;
 
 export function nextSpeed(current: number): number {
   const index = SPEEDS.indexOf(current as (typeof SPEEDS)[number]);
@@ -89,8 +89,8 @@ function startVideoSpeed(ctx: FeatureContext): void {
     if (!strip || strip.querySelector(`:scope > ${CONTROL_SELECTOR}`)) return;
     const control = doc.createElement('button');
     control.type = 'button';
-    control.setAttribute('data-instahost', '');
-    control.setAttribute('data-instahost-control', CONTROL_NAME);
+    control.setAttribute('data-thegram', '');
+    control.setAttribute('data-thegram-control', CONTROL_NAME);
     label(control);
     addStripControl(strip, control, CONTROL_NAME);
   };

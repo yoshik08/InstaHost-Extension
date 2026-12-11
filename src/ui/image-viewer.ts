@@ -1,5 +1,5 @@
 /**
- * A full-window image viewer InstaHost opens inside instagram.com
+ * A full-window image viewer TheGram opens inside instagram.com
  * (profile.photo-zoom), in a shadow root so Instagram's styles never reach it.
  *
  * A modal dialog: the image fits the window; zoom with the buttons, the wheel,
@@ -74,7 +74,7 @@ export class ImageViewer {
   constructor(doc: Document, scope: Scope) {
     this.#doc = doc;
     const host = doc.createElement('div');
-    host.setAttribute('data-instahost', VIEWER_HOST);
+    host.setAttribute('data-thegram', VIEWER_HOST);
     host.hidden = true;
     const root = host.attachShadow({ mode: 'open' });
     const style = doc.createElement('style');
@@ -185,7 +185,7 @@ export class ImageViewer {
     this.#img.addEventListener('pointerup', endDrag);
     this.#img.addEventListener('pointercancel', endDrag);
     dialog.addEventListener('keydown', (event) => this.#key(event));
-    // Keys and clicks inside stay with InstaHost, not Instagram's shortcuts.
+    // Keys and clicks inside stay with TheGram, not Instagram's shortcuts.
     host.addEventListener('keydown', (event) => event.stopPropagation());
   }
 

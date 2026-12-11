@@ -17,7 +17,7 @@ const state = (overrides: Record<string, boolean> = {}, killSwitch = false): Ext
   values: resolveValues({ [CONFIRM_ACTIONS.enabled]: true, ...overrides }, ALL_SETTINGS),
 });
 const q = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
-const shadow = () => document.documentElement.querySelector(`[data-instahost="${HOST_NAME}"]`)!.shadowRoot!;
+const shadow = () => document.documentElement.querySelector(`[data-thegram="${HOST_NAME}"]`)!.shadowRoot!;
 const ask = () => shadow().querySelector<HTMLElement>('.ask')!;
 const confirmButton = () => shadow().querySelector<HTMLButtonElement>('.confirm')!;
 const cancelButton = () => shadow().querySelector<HTMLButtonElement>('.cancel')!;
@@ -192,7 +192,7 @@ describe('Confirm actions', () => {
     host.apply(state());
     q('[data-test="like-AAA111"]').click();
     host.apply(state({ [CONFIRM_ACTIONS.enabled]: false }));
-    expect(document.documentElement.querySelector(`[data-instahost="${HOST_NAME}"]`)).toBeNull();
+    expect(document.documentElement.querySelector(`[data-thegram="${HOST_NAME}"]`)).toBeNull();
     q('[data-test="like-AAA111"]').click();
     expect(instagram.like).toHaveBeenCalledTimes(1);
     host.apply(state());

@@ -21,10 +21,10 @@ import { addUsage, dayKey, emptyDay, limitState, loadUsage, type DayUsage, type 
 
 export const COVER_NAME = 'reel-limit-note';
 export const TIMER_NAME = 'reel-limit-timer';
-const COVER_HIDE_ATTR = 'data-instahost-limit-cover';
+const COVER_HIDE_ATTR = 'data-thegram-limit-cover';
 export const FLUSH_MS = 15_000;
 export const EXTRA_MINUTES = 5;
-const TIMER_SELECTOR = `[data-instahost-control="${TIMER_NAME}"]`;
+const TIMER_SELECTOR = `[data-thegram-control="${TIMER_NAME}"]`;
 
 export function remainingText(state: ReturnType<typeof limitState>): string {
   if (state.reached) return '';
@@ -92,8 +92,8 @@ function startReelLimits(ctx: FeatureContext): void {
 
   const timer = showTimer ? scope.own(doc.createElement('div')) : null;
   if (timer) {
-    timer.setAttribute('data-instahost', '');
-    timer.setAttribute('data-instahost-control', TIMER_NAME);
+    timer.setAttribute('data-thegram', '');
+    timer.setAttribute('data-thegram-control', TIMER_NAME);
   }
 
   const cover = new PageCover(doc, scope, {

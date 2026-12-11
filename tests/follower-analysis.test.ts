@@ -85,7 +85,7 @@ describe('Follower analysis', () => {
   let baseline: number;
   const realFetch = globalThis.fetch;
   const state = (account: string | null = 'someone', killSwitch = false): ExtensionState => ({ killSwitch, profileId: 'default', account, values: resolveValues({}, ALL_SETTINGS) });
-  const dialog = () => document.documentElement.querySelector(`[data-instahost="${DIALOG_HOST}"]`) as HTMLElement | null;
+  const dialog = () => document.documentElement.querySelector(`[data-thegram="${DIALOG_HOST}"]`) as HTMLElement | null;
   const root = () => dialog()!.shadowRoot!;
   const settle = async () => {
     for (let i = 0; i < 10; i++) await vi.advanceTimersByTimeAsync(0);
@@ -114,7 +114,7 @@ describe('Follower analysis', () => {
   it('adds no layer over the page until opened, and a hidden dialog is not displayed', async () => {
     host.apply(state('someone'));
     expect(dialog()).toBeNull();
-    document.querySelector<HTMLButtonElement>(`[data-instahost-control="${BUTTON_NAME}"]`)!.click();
+    document.querySelector<HTMLButtonElement>(`[data-thegram-control="${BUTTON_NAME}"]`)!.click();
     await settle();
     const css = root().querySelector('style')!.textContent!;
     expect(css).toContain(':host([hidden]) { display: none !important; }');
@@ -122,16 +122,16 @@ describe('Follower analysis', () => {
 
   it('shows its button only on the signed-in account’s own profile', () => {
     host.apply(state('someone'));
-    expect(document.querySelector(`[data-instahost-control="${BUTTON_NAME}"]`)?.getAttribute('aria-label')).toBe('Follower analysis');
+    expect(document.querySelector(`[data-thegram-control="${BUTTON_NAME}"]`)?.getAttribute('aria-label')).toBe('Follower analysis');
     host.apply(state('other'));
-    expect(document.querySelector(`[data-instahost-control="${BUTTON_NAME}"]`)).toBeNull();
+    expect(document.querySelector(`[data-thegram-control="${BUTTON_NAME}"]`)).toBeNull();
     host.apply(state(null));
-    expect(document.querySelector(`[data-instahost-control="${BUTTON_NAME}"]`)).toBeNull();
+    expect(document.querySelector(`[data-thegram-control="${BUTTON_NAME}"]`)).toBeNull();
   });
 
   it('reads nothing until Scan, then shows the comparison and keeps a snapshot', async () => {
     host.apply(state());
-    document.querySelector<HTMLButtonElement>(`[data-instahost-control="${BUTTON_NAME}"]`)!.click();
+    document.querySelector<HTMLButtonElement>(`[data-thegram-control="${BUTTON_NAME}"]`)!.click();
     await settle();
     expect(globalThis.fetch).not.toHaveBeenCalled();
     expect(root().querySelector('[role="dialog"]')!.getAttribute('aria-modal')).toBe('true');
@@ -155,7 +155,7 @@ describe('Follower analysis', () => {
 
   it('closes with Escape, returning focus, and cleans up when paused', async () => {
     host.apply(state());
-    const button = document.querySelector<HTMLButtonElement>(`[data-instahost-control="${BUTTON_NAME}"]`)!;
+    const button = document.querySelector<HTMLButtonElement>(`[data-thegram-control="${BUTTON_NAME}"]`)!;
     button.click();
     await settle();
     root().querySelector('[role="dialog"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));

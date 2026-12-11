@@ -1,5 +1,5 @@
-InstaHost
-InstaHost is an open source browser extension for customizing Instagram Web within the active browser session
+TheGram
+TheGram is an open source browser extension for customizing Instagram Web within the active browser session
 Desktop Firefox and Chrome are equally required release targets
 Use PRD.md for product scope and release acceptance checks
 Keep all features usable without a separate login or backend or subscription

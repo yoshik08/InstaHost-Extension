@@ -24,7 +24,7 @@ export const INJECTED_CONTROL_STYLES = `
 /* Reels side rail: every slot, native or ours, is the same height so the icons sit evenly. */
 [data-ih-rail] > * { box-sizing: border-box; height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 /* A slot whose only icon is hidden (Repost trimmed) is removed instead of leaving a gap. */
-[data-ih-rail] > div:has([data-instahost-trim]):not(:has(svg:not([data-instahost-trim] svg))) { display: none !important; }
+[data-ih-rail] > div:has([data-thegram-trim]):not(:has(svg:not([data-thegram-trim] svg))) { display: none !important; }
 .ih-control:hover { opacity: 0.6; }
 .ih-control:focus-visible { outline: 2px solid #4cb5f9; outline-offset: 2px; }
 .ih-control svg { display: none; width: 24px; height: 24px; flex: none; }

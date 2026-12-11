@@ -9,7 +9,7 @@ import { CONTROL_NAME, postMedia, shownItem } from '../src/features/photo-viewer
 import { FEATURE_MODULES } from '../src/features/runtime';
 import { carouselPost, feedPage, feedPost, photoSrcset } from './fixtures/instagram';
 
-const BUTTON = `[data-instahost-control="${CONTROL_NAME}"]`;
+const BUTTON = `[data-thegram-control="${CONTROL_NAME}"]`;
 let host: FeatureHost;
 let baselineScopes: number;
 let fetchSpy: ReturnType<typeof vi.spyOn>;
@@ -19,7 +19,7 @@ const state = (enabled = true, killSwitch = false): ExtensionState => ({
   account: 'alice',
   values: resolveValues({ [PHOTO_VIEWER.enabled]: enabled }, ALL_SETTINGS),
 });
-const viewer = () => document.documentElement.querySelector<HTMLElement>('[data-instahost="image-viewer"]');
+const viewer = () => document.documentElement.querySelector<HTMLElement>('[data-thegram="image-viewer"]');
 
 /** happy-dom has no layout: place each slide by its inline `left` so "in view" can be computed. */
 function layOut(post: Element): void {

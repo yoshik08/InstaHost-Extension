@@ -116,7 +116,7 @@ describe('the lock on instagram.com', () => {
     return root!;
   };
 
-  it('asks for the passcode on the lock screen in InstaHost\'s own framed page, never in an input of Instagram\'s page', () => {
+  it('asks for the passcode on the lock screen in TheGram\'s own framed page, never in an input of Instagram\'s page', () => {
     const url = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop/unlock.html';
     const lock = createPageLock(document, { unlockUrl: url });
     const shadow = coverShadow(() => lock.set(true));
@@ -127,7 +127,7 @@ describe('the lock on instagram.com', () => {
     expect(document.querySelector('input')).toBeNull();
     expect(shadow.textContent).toContain('Instagram’s page cannot read what you type');
     lock.set(false);
-    expect(document.documentElement.querySelector(`[data-instahost="${LOCK_HOST}"]`)).toBeNull();
+    expect(document.documentElement.querySelector(`[data-thegram="${LOCK_HOST}"]`)).toBeNull();
     lock.dispose();
   });
 
@@ -135,7 +135,7 @@ describe('the lock on instagram.com', () => {
     const lock = createPageLock(document);
     const shadow = coverShadow(() => lock.set(true));
     expect(shadow.querySelector('iframe')).toBeNull();
-    expect(shadow.textContent).toContain('Click the InstaHost button in the toolbar');
+    expect(shadow.textContent).toContain('Click the TheGram button in the toolbar');
     lock.dispose();
   });
 
@@ -143,7 +143,7 @@ describe('the lock on instagram.com', () => {
     const lock = createPageLock(document);
     lock.hold();
     expect(document.documentElement.hasAttribute(LOCKED_ATTR)).toBe(true);
-    expect(document.documentElement.querySelector(`[data-instahost="${LOCK_HOST}"]`)).toBeNull();
+    expect(document.documentElement.querySelector(`[data-thegram="${LOCK_HOST}"]`)).toBeNull();
     lock.set(false);
     expect(document.documentElement.hasAttribute(LOCKED_ATTR)).toBe(false);
     lock.dispose();
@@ -155,18 +155,18 @@ describe('the lock on instagram.com', () => {
     const pause = vi.spyOn(video, 'pause').mockImplementation(() => undefined);
     const lock = createPageLock(document);
     lock.set(true);
-    const host = document.documentElement.querySelector(`[data-instahost="${LOCK_HOST}"]`) as HTMLElement;
+    const host = document.documentElement.querySelector(`[data-thegram="${LOCK_HOST}"]`) as HTMLElement;
     expect(host).not.toBeNull();
     expect(host.shadowRoot).toBeNull(); // closed: Instagram's scripts cannot reach into it
     expect(document.documentElement.hasAttribute(LOCKED_ATTR)).toBe(true);
-    expect(document.querySelector('style[data-instahost="app-lock-style"]')!.textContent).toContain('visibility: hidden');
+    expect(document.querySelector('style[data-thegram="app-lock-style"]')!.textContent).toContain('visibility: hidden');
     expect(pause).toHaveBeenCalled();
     pause.mockClear();
     video.dispatchEvent(new Event('play'));
     expect(pause).toHaveBeenCalledTimes(1);
     lock.set(false);
-    expect(document.documentElement.querySelector(`[data-instahost="${LOCK_HOST}"]`)).toBeNull();
-    expect(document.querySelector('style[data-instahost="app-lock-style"]')).toBeNull();
+    expect(document.documentElement.querySelector(`[data-thegram="${LOCK_HOST}"]`)).toBeNull();
+    expect(document.querySelector('style[data-thegram="app-lock-style"]')).toBeNull();
     pause.mockClear();
     video.dispatchEvent(new Event('play'));
     expect(pause).not.toHaveBeenCalled();
@@ -174,7 +174,7 @@ describe('the lock on instagram.com', () => {
   });
 });
 
-describe('the lock on InstaHost pages', () => {
+describe('the lock on TheGram pages', () => {
   it('keeps the page hidden until the state is known, then shows it when there is no lock', async () => {
     const content = document.createElement('div');
     document.body.append(content);

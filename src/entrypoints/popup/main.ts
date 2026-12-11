@@ -291,7 +291,7 @@ async function askTabStatus(): Promise<void> {
     tabAccount = response.account;
     tabGhost = response.ghost ?? null;
   } catch {
-    // No content script yet, for example on a tab opened before InstaHost was installed.
+    // No content script yet, for example on a tab opened before TheGram was installed.
   }
 }
 
@@ -333,7 +333,7 @@ function renderGhost(): void {
   const onInstagram = Boolean(tabUrl?.startsWith('https://www.instagram.com/'));
   if (state.killSwitch) {
     // Nothing is held back while paused: say so, so the switch above is not read as protection.
-    ghostNote.textContent = on ? 'Not active while InstaHost is paused. Story views, read receipts and typing are sent as usual.' : '';
+    ghostNote.textContent = on ? 'Not active while TheGram is paused. Story views, read receipts and typing are sent as usual.' : '';
   } else if (!on) {
     ghostNote.textContent = '';
   } else if (onInstagram && tabGhost && !tabGhost.shim) {
@@ -384,7 +384,7 @@ openDashboard.addEventListener('click', () => {
 
 const app = document.getElementById('app');
 if (app) {
-  installLockGate({ content: app, what: 'InstaHost' });
+  installLockGate({ content: app, what: 'TheGram' });
   browse.append(
     h('section', { class: 'ih-popup-section', attrs: { 'aria-labelledby': 'qa-title' } },
       h('h2', { class: 'ih-eyebrow', text: 'Quick actions', attrs: { id: 'qa-title' } }),
@@ -409,7 +409,7 @@ if (app) {
         'div',
         { class: 'ih-brand' },
         h('img', { attrs: { src: '/icon/32.png', alt: '', width: '20', height: '20' } }),
-        h('h1', { text: 'InstaHost' }),
+        h('h1', { text: 'TheGram' }),
       ),
       killSwitch.element,
     ),

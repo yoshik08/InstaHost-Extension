@@ -15,9 +15,9 @@ import { PageMenu } from '../../ui/page-menu';
 import { CHAT_BACKGROUND_PRESETS, CHAT_BACKGROUNDS } from '../catalog';
 import { findComposer } from '../dm-templates';
 
-export const BG_ATTR = 'data-instahost-chat-bg';
+export const BG_ATTR = 'data-thegram-chat-bg';
 export const BUTTON_NAME = 'chat-background';
-const BUTTON_SELECTOR = `[data-instahost-control="${BUTTON_NAME}"]`;
+const BUTTON_SELECTOR = `[data-thegram-control="${BUTTON_NAME}"]`;
 const MAX_CHATS = 200;
 
 export function threadFromPath(path: string): string | null {
@@ -66,12 +66,12 @@ function startChatBackgrounds(ctx: FeatureContext): void {
     const button = doc.createElement('button');
     button.type = 'button';
     button.className = 'ih-control';
-    button.setAttribute('data-instahost', '');
-    button.setAttribute('data-instahost-control', BUTTON_NAME);
+    button.setAttribute('data-thegram', '');
+    button.setAttribute('data-thegram-control', BUTTON_NAME);
     button.setAttribute('aria-haspopup', 'menu');
     button.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-label', 'Chat background');
-    button.title = 'Chat background (InstaHost)';
+    button.title = 'Chat background (TheGram)';
     button.append(createIcon(doc, 'moon'));
     holder.before(button);
   };

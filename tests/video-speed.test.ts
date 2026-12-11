@@ -10,7 +10,7 @@ import { CONTROL_NAME, nextSpeed, speedLabel } from '../src/features/video-speed
 import { FEATURE_MODULES } from '../src/features/runtime';
 import { feedPage, videoBlock } from './fixtures/instagram';
 
-const CONTROL = `[data-instahost-control="${CONTROL_NAME}"]`;
+const CONTROL = `[data-thegram-control="${CONTROL_NAME}"]`;
 let host: FeatureHost;
 let baselineScopes: number;
 const state = (overrides: Record<string, boolean> = {}, killSwitch = false, account: string | null = 'alice'): ExtensionState => ({
@@ -69,9 +69,9 @@ describe('Video speed', () => {
     const control = controls()[0]!;
     expect(control.parentElement!.style.getPropertyValue('--ih-strip-right')).toBe(`${570 - 530 + 8}px`);
     expect(control.parentElement!.style.getPropertyValue('--ih-strip-bottom')).toBe('12px');
-    const css = document.head.querySelector(`style[data-instahost="${VIDEO_SPEED.id}"]`)!.textContent!;
+    const css = document.head.querySelector(`style[data-thegram="${VIDEO_SPEED.id}"]`)!.textContent!;
     expect(css).toContain('opacity: 0;');
-    expect(css).toContain(`:hover > [data-instahost-strip] > ${CONTROL}`);
+    expect(css).toContain(`:hover > [data-thegram-strip] > ${CONTROL}`);
     expect(control.hasAttribute('data-changed')).toBe(false);
     control.click();
     expect(control.hasAttribute('data-changed')).toBe(true);
@@ -152,13 +152,13 @@ describe('Video speed', () => {
 describe('strip visibility under Instagram overlays', () => {
   it('marks the strip when the pointer is over an overlay that sits beside the player wrapper', async () => {
     const { NEAR_ATTR, trackStripHover } = await import('../src/instagram/video-strip');
-    document.body.innerHTML = `<article><div class="media"><div class="player" style="position:relative"><video></video><div data-instahost-strip data-instahost></div></div><div class="overlay" data-test="overlay"></div></div></article><div data-test="outside"></div>`;
+    document.body.innerHTML = `<article><div class="media"><div class="player" style="position:relative"><video></video><div data-thegram-strip data-thegram></div></div><div class="overlay" data-test="overlay"></div></div></article><div data-test="outside"></div>`;
     const listeners: Array<[string, (e: Event) => void]> = [];
     trackStripHover(document, (type, handler) => {
       listeners.push([type, handler]);
       document.addEventListener(type, handler, true);
     });
-    const strip = document.querySelector('[data-instahost-strip]')!;
+    const strip = document.querySelector('[data-thegram-strip]')!;
     document.querySelector('[data-test="overlay"]')!.dispatchEvent(new Event('pointerover', { bubbles: true }));
     expect(strip.hasAttribute(NEAR_ATTR)).toBe(true);
     document.querySelector('[data-test="outside"]')!.dispatchEvent(new Event('pointerover', { bubbles: true }));

@@ -12,7 +12,7 @@ import { historyKey, loadHistory, withRecord, HISTORY_LIMIT } from '../src/featu
 import { FEATURE_MODULES } from '../src/features/runtime';
 import { feedPage, feedPost, mediaInfoJson, reelItem, reelsPage } from './fixtures/instagram';
 
-const CONTROL = `[data-instahost-control="${CONTROL_NAME}"]`;
+const CONTROL = `[data-thegram-control="${CONTROL_NAME}"]`;
 let host: FeatureHost;
 let baselineScopes: number;
 let sent: unknown[];
@@ -26,7 +26,7 @@ const state = (overrides: Record<string, boolean> = {}, account: string | null =
   values: resolveValues({ [DOWNLOADS.naming]: 0, ...overrides } as never, ALL_SETTINGS),
 });
 const control = (id: string) => document.querySelector<HTMLButtonElement>(`[data-test="post-${id}"] ${CONTROL}`)!;
-const menu = () => document.querySelector(`[data-instahost="${DOWNLOAD_MENU}"]`)!.shadowRoot!;
+const menu = () => document.querySelector(`[data-thegram="${DOWNLOAD_MENU}"]`)!.shadowRoot!;
 function choose(button: HTMLButtonElement, destination: 'local' | 'gallery' = 'local') {
   button.click();
   menu().querySelector<HTMLButtonElement>(`[data-id="${destination}"]`)!.click();
@@ -67,9 +67,9 @@ afterEach(() => {
 });
 
 describe('file names', () => {
-  it('names files after the owner and post, numbering carousel items, inside the InstaHost folder', () => {
+  it('names files after the owner and post, numbering carousel items, inside the TheGram folder', () => {
     const info = { shortcode: 'C1', owner: 'some.one', files: [{ ext: 'jpg' }, { ext: 'mp4' }] } as never;
-    expect(filenamesFor(info, true)).toEqual(['InstaHost/some.one_C1_1.jpg', 'InstaHost/some.one_C1_2.mp4']);
+    expect(filenamesFor(info, true)).toEqual(['TheGram/some.one_C1_1.jpg', 'TheGram/some.one_C1_2.mp4']);
     expect(filenamesFor({ shortcode: 'C1', owner: null, files: [{ ext: 'jpg' }] } as never, false)).toEqual(['instagram_C1.jpg']);
     expect(safePart('../..//etc')).toBe('etc');
   });
@@ -77,8 +77,8 @@ describe('file names', () => {
   it('follows the chosen naming pattern, with the post’s date', () => {
     const takenAt = new Date(2026, 11, 8, 12).getTime() / 1000;
     const info = { shortcode: 'C1', owner: 'someone', files: [{ ext: 'jpg' }], stats: { takenAt } } as never;
-    expect(filenamesFor(info, true, NAMING.dateOwnerCode)).toEqual(['InstaHost/2026-12-08_someone_C1.jpg']);
-    expect(filenamesFor(info, true, NAMING.ownerFolder)).toEqual(['InstaHost/someone/2026-12-08_C1.jpg']);
+    expect(filenamesFor(info, true, NAMING.dateOwnerCode)).toEqual(['TheGram/2026-12-08_someone_C1.jpg']);
+    expect(filenamesFor(info, true, NAMING.ownerFolder)).toEqual(['TheGram/someone/2026-12-08_C1.jpg']);
     expect(filenamesFor(info, false, NAMING.code)).toEqual(['C1.jpg']);
     expect(filenamesFor(info, false)).toEqual(['someone_C1.jpg']);
   });
@@ -130,8 +130,8 @@ describe('Downloads', () => {
     host = makeHost([DOWNLOADS.id, COPY_CLEAN_LINK.id]);
     host.apply(state());
     const share = document.querySelector('[data-test="share-P1"]')!;
-    expect(share.nextElementSibling?.getAttribute('data-instahost-control')).toBe('copy-clean-link');
-    expect(share.nextElementSibling?.nextElementSibling?.getAttribute('data-instahost-control')).toBe(CONTROL_NAME);
+    expect(share.nextElementSibling?.getAttribute('data-thegram-control')).toBe('copy-clean-link');
+    expect(share.nextElementSibling?.nextElementSibling?.getAttribute('data-thegram-control')).toBe(CONTROL_NAME);
   });
 
   it('looks the post up once and hands the named files to the background', async () => {
@@ -142,7 +142,7 @@ describe('Downloads', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(starts()).toHaveLength(1);
     expect(starts()[0]!.files).toEqual([
-      { url: 'https://scontent.cdninstagram.com/v/big.jpg?stp=1', filename: 'InstaHost/some.one_P1.jpg' },
+      { url: 'https://scontent.cdninstagram.com/v/big.jpg?stp=1', filename: 'TheGram/some.one_P1.jpg' },
     ]);
     expect(control('P1').getAttribute('aria-busy')).toBe('true');
   });
@@ -156,7 +156,7 @@ describe('Downloads', () => {
     await flush();
     expect(control('P1').getAttribute('data-state')).toBe('saved');
     expect(control('P1').getAttribute('aria-label')).toBe('Saved');
-    expect(document.querySelector('[role="status"][data-instahost-feature="downloads"]')!.textContent).toContain('Saved');
+    expect(document.querySelector('[role="status"][data-thegram-feature="downloads"]')!.textContent).toContain('Saved');
     const history = await loadHistory('alice');
     expect(history.map((r) => r.shortcode)).toEqual(['P1']);
     expect(await loadHistory('bob')).toEqual([]);
@@ -236,7 +236,7 @@ describe('Downloads', () => {
     host.apply(state());
     expect(document.querySelectorAll(CONTROL)).toHaveLength(2);
     host.apply(state({}, 'alice', true));
-    expect(document.querySelectorAll(`${CONTROL}, [data-instahost-feature="downloads"]`)).toHaveLength(0);
+    expect(document.querySelectorAll(`${CONTROL}, [data-thegram-feature="downloads"]`)).toHaveLength(0);
     expect(getLiveScopeCount()).toBe(baselineScopes);
   });
 });
@@ -258,14 +258,14 @@ describe('Audio button', () => {
     host.apply(state({ [DOWNLOADS.audio]: true }));
     const audio = document.querySelector<HTMLButtonElement>('[data-kind="audio"]')!;
     expect(audio.getAttribute('aria-label')).toBe('Download audio');
-    expect(audio.previousElementSibling?.getAttribute('data-instahost-control')).toBe(CONTROL_NAME);
+    expect(audio.previousElementSibling?.getAttribute('data-thegram-control')).toBe(CONTROL_NAME);
     expect(audio.getAttribute('aria-haspopup')).toBe('menu');
     audio.click();
     expect(menu().getElementById('menu-title')?.textContent).toBe('Save audio');
     expect(fetchMock).not.toHaveBeenCalled();
     menu().querySelector<HTMLButtonElement>('[data-id="local"]')!.click();
     await flush();
-    expect(starts()[0]!.files).toEqual([{ url: 'https://scontent.cdninstagram.com/a.mp4', filename: 'InstaHost/someone_R1_audio.m4a' }]);
+    expect(starts()[0]!.files).toEqual([{ url: 'https://scontent.cdninstagram.com/a.mp4', filename: 'TheGram/someone_R1_audio.m4a' }]);
     await update(starts()[0]!.jobId, { state: 'complete', done: 1 });
     expect(audio.getAttribute('aria-label')).toBe('Audio saved');
     expect(await loadHistory('alice')).toEqual([]);
@@ -315,17 +315,17 @@ describe('Voice messages', () => {
       <div class="msg"><audio src="blob:https://www.instagram.com/x"></audio></div></main>`;
     host = makeHost();
     host.apply(state());
-    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-instahost-control="voice-download"]');
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-thegram-control="voice-download"]');
     expect(buttons).toHaveLength(1);
     expect(buttons[0]!.getAttribute('aria-label')).toBe('Download voice message');
     buttons[0]!.click();
     const start = starts()[0]!;
     expect(start.files[0]!.url).toBe('https://scontent.cdninstagram.com/v/voice.mp4?x=1');
-    expect(start.files[0]!.filename).toMatch(/^InstaHost\/voice_message_\d{14}\.m4a$/);
+    expect(start.files[0]!.filename).toMatch(/^TheGram\/voice_message_\d{14}\.m4a$/);
     await update(start.jobId, { state: 'complete', done: 1 });
     expect(buttons[0]!.getAttribute('aria-label')).toBe('Voice message saved');
     host.apply(state({ [DOWNLOADS.voice]: false }));
-    expect(document.querySelector('[data-instahost-control="voice-download"]')).toBeNull();
+    expect(document.querySelector('[data-thegram-control="voice-download"]')).toBeNull();
     history.pushState(null, '', '/');
   });
 });
@@ -353,9 +353,9 @@ describe('Placing buttons for a batch of posts', () => {
     host.dom.flushNow();
     for (const id of ['P1', 'P2', 'B1', 'B2', 'B3']) {
       const share = document.querySelector(`[data-test="share-${id}"]`)!;
-      expect(document.querySelectorAll(`[data-test="post-${id}"] [data-instahost-control="${CONTROL_NAME}"]`), id).toHaveLength(1);
-      expect(share.nextElementSibling?.getAttribute('data-instahost-control'), id).toBe('copy-clean-link');
-      expect(share.nextElementSibling?.nextElementSibling?.getAttribute('data-instahost-control'), id).toBe(CONTROL_NAME);
+      expect(document.querySelectorAll(`[data-test="post-${id}"] [data-thegram-control="${CONTROL_NAME}"]`), id).toHaveLength(1);
+      expect(share.nextElementSibling?.getAttribute('data-thegram-control'), id).toBe('copy-clean-link');
+      expect(share.nextElementSibling?.nextElementSibling?.getAttribute('data-thegram-control'), id).toBe(CONTROL_NAME);
     }
   });
 });

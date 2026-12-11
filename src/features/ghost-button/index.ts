@@ -106,7 +106,7 @@ function switchButton(doc: Document, labelId: string, setting: string): HTMLButt
 }
 
 function build(doc: Document): Refs {
-  const host = el(doc, 'div', '', { 'data-instahost': HOST_NAME });
+  const host = el(doc, 'div', '', { 'data-thegram': HOST_NAME });
   const root = host.attachShadow({ mode: 'open' });
   const style = el(doc, 'style');
   style.textContent = GHOST_BUTTON_STYLES;

@@ -88,7 +88,7 @@ export function classify(
   on: Partial<ConfirmFlags>,
 ): Pending | null {
   const clickable = target.closest<HTMLElement>(CONFIRM_SELECTORS.clickable);
-  if (!clickable || clickable.closest('[data-instahost]')) return null;
+  if (!clickable || clickable.closest('[data-thegram]')) return null;
   // A like control holds the Like heart and no other labelled icon.
   if (clickable.querySelector(CONFIRM_SELECTORS.likeIcon) && clickable.querySelectorAll('svg[aria-label]').length === 1) {
     const story = path.startsWith('/stories/');
@@ -138,7 +138,7 @@ function startConfirmActions(ctx: FeatureContext): void {
   };
 
   const host = doc.createElement('div');
-  host.setAttribute('data-instahost', HOST_NAME);
+  host.setAttribute('data-thegram', HOST_NAME);
   const root = host.attachShadow({ mode: 'open' });
   const style = doc.createElement('style');
   style.textContent = STYLES;

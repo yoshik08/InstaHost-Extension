@@ -8,7 +8,7 @@ import {
   type DownloadUpdate,
 } from '../src/core/downloads/protocol';
 
-const file = (n: number) => ({ url: `https://scontent.cdninstagram.com/v/${n}.jpg`, filename: `InstaHost/a_${n}.jpg` });
+const file = (n: number) => ({ url: `https://scontent.cdninstagram.com/v/${n}.jpg`, filename: `TheGram/a_${n}.jpg` });
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 let nextId: number;
@@ -145,7 +145,7 @@ describe('message validation', () => {
   });
 
   it('accepts only relative file names without traversal', () => {
-    expect(isSafeFilename('InstaHost/someone_C1_1.jpg')).toBe(true);
+    expect(isSafeFilename('TheGram/someone_C1_1.jpg')).toBe(true);
     expect(isSafeFilename('../x.jpg')).toBe(false);
     expect(isSafeFilename('/etc/x.jpg')).toBe(false);
     expect(isSafeFilename('C:\\x.jpg')).toBe(false);

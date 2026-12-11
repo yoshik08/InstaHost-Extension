@@ -1,6 +1,6 @@
 /**
  * Watchlist data, per Instagram account under accountDataKey(account,
- * 'watchlist'): the profiles you chose to watch, what InstaHost last saw on
+ * 'watchlist'): the profiles you chose to watch, what TheGram last saw on
  * each (name, bio, links, pronouns, privacy, picture), and the changes found
  * since. Never written without a confirmed account; nothing leaves the browser.
  *

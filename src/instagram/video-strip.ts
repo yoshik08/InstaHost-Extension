@@ -1,5 +1,5 @@
 /**
- * The video control strip: one row of InstaHost buttons per video, beside
+ * The video control strip: one row of TheGram buttons per video, beside
  * Instagram's own mute toggle (bottom right). Video speed, picture in picture
  * and any later on-video control add their button here instead of measuring
  * the player themselves, so a change in Instagram's player layout is fixed in
@@ -12,7 +12,7 @@
  */
 import { VIDEO_CONTROL_GAP, VIDEO_SELECTORS } from './selectors';
 
-export const STRIP_ATTR = 'data-instahost-strip';
+export const STRIP_ATTR = 'data-thegram-strip';
 export const STRIP_SELECTOR = `[${STRIP_ATTR}]`;
 
 /** Position of each control in the row, counted from the mute toggle outwards. */
@@ -94,7 +94,7 @@ ${STRIP_SELECTOR} > * { pointer-events: auto; }
 function placeBesideAudio(anchor: HTMLElement, strip: HTMLElement): void {
   const audio = anchor.querySelector(VIDEO_SELECTORS.audioControl);
   const target = audio?.closest('button, [role="button"]') ?? audio;
-  if (!target || target.closest('[data-instahost]')) return;
+  if (!target || target.closest('[data-thegram]')) return;
   const box = anchor.getBoundingClientRect();
   const rect = target.getBoundingClientRect();
   if (rect.width === 0 && rect.height === 0) return;
@@ -114,7 +114,7 @@ export function ensureStrip(video: HTMLVideoElement, doc: Document, win: Window)
   }
   if (!strip) {
     strip = doc.createElement('div');
-    strip.setAttribute('data-instahost', '');
+    strip.setAttribute('data-thegram', '');
     strip.setAttribute(STRIP_ATTR, '');
     anchor.append(strip);
     placeBesideAudio(anchor, strip);
@@ -167,7 +167,7 @@ export function isolateControlEvents(
 }
 
 /** Set on a strip while the pointer is anywhere over its player, overlays included. */
-export const NEAR_ATTR = 'data-instahost-near';
+export const NEAR_ATTR = 'data-thegram-near';
 /** A post or dialog is searched, then the climb stops; the page level is never searched. */
 const HOVER_BOUNDARY = 'article, [role="dialog"]';
 const PAGE_LEVEL = 'main, [role="main"], body, html';

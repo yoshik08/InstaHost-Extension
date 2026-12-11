@@ -30,8 +30,8 @@ import { encodeRelease, RELEASE_EVENT, RELEASED_EVENT, type GhostConfig } from '
 
 export { storyOwner, threadId, threadPeer, trayOwner };
 
-export const LOCAL_READ_ATTR = 'data-instahost-read-locally';
-export const WATCHED_ATTR = 'data-instahost-watched';
+export const LOCAL_READ_ATTR = 'data-thegram-read-locally';
+export const WATCHED_ATTR = 'data-thegram-watched';
 export const READ_BUTTON = 'ghost-mark-read';
 /** Stories count as watched for a day, as long as a story stays up. */
 export const WATCHED_MS = 24 * 60 * 60_000;
@@ -100,7 +100,7 @@ function cleanStamps(value: unknown, now: number, maxAge: number, limit: number)
 export const PAGE_STYLES = `
 [${LOCAL_READ_ATTR}], [${LOCAL_READ_ATTR}] * { font-weight: 400 !important; }
 [${WATCHED_ATTR}] { opacity: 0.45 !important; filter: grayscale(1) !important; }
-${pillStyles(`[data-instahost-control="${READ_BUTTON}"]`)}
+${pillStyles(`[data-thegram-control="${READ_BUTTON}"]`)}
 ${CHAT_BAR_STYLES}
 `;
 
@@ -215,7 +215,7 @@ export function startGhostPage(ctx: FeatureContext, base: GhostConfig, post: (co
     const now = Date.now();
     const items = root instanceof Element && root.matches(GHOST_PAGE.trayItem) ? [root] : Array.from(root.querySelectorAll(GHOST_PAGE.trayItem));
     for (const item of items) {
-      if (item.closest('[data-instahost]')) continue;
+      if (item.closest('[data-thegram]')) continue;
       const owner = trayOwner(item);
       const at = owner ? watched[owner] : undefined;
       item.toggleAttribute(WATCHED_ATTR, at !== undefined && now - at < WATCHED_MS);
@@ -285,12 +285,12 @@ export function startGhostPage(ctx: FeatureContext, base: GhostConfig, post: (co
     scope.add(() => tidyChatBars(doc));
     const button = scope.own(doc.createElement('button'));
     button.type = 'button';
-    button.setAttribute('data-instahost', '');
-    button.setAttribute('data-instahost-control', READ_BUTTON);
+    button.setAttribute('data-thegram', '');
+    button.setAttribute('data-thegram-control', READ_BUTTON);
     button.append(createIcon(doc, 'check'), doc.createTextNode(TEXT.markRead));
-    button.title = 'Send the read receipt InstaHost held back for this chat (Ghost mode)';
+    button.title = 'Send the read receipt TheGram held back for this chat (Ghost mode)';
     const status = scope.own(doc.createElement('span'));
-    status.setAttribute('data-instahost', '');
+    status.setAttribute('data-thegram', '');
     status.setAttribute('role', 'status');
     status.className = 'ih-sr-only';
     const label = button.lastChild as Text;
@@ -338,7 +338,7 @@ export function startGhostPage(ctx: FeatureContext, base: GhostConfig, post: (co
         const key = event as KeyboardEvent;
         if (key.key !== 'Enter' || key.shiftKey || key.isComposing || !threadId(nav.url.pathname)) return;
         const target = key.target as Element | null;
-        if (target?.closest?.('[role="textbox"], textarea') && !target.closest('[data-instahost]')) later();
+        if (target?.closest?.('[role="textbox"], textarea') && !target.closest('[data-thegram]')) later();
       },
       { capture: true },
     );
@@ -348,7 +348,7 @@ export function startGhostPage(ctx: FeatureContext, base: GhostConfig, post: (co
       (event) => {
         if (!threadId(nav.url.pathname)) return;
         const control = (event.target as Element | null)?.closest?.('button, [role="button"]');
-        if (!control || control.closest('[data-instahost]')) return;
+        if (!control || control.closest('[data-thegram]')) return;
         const text = control.textContent?.trim() ?? '';
         if (GHOST_PAGE.sendTexts.includes(text) || control.querySelector(GHOST_PAGE.sendIcon)) later();
       },

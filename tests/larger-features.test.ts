@@ -98,7 +98,7 @@ describe('Chat tools', () => {
     document.body.innerHTML = thread();
     start(CHAT_TOOLS.id).apply(state({}));
     await flush();
-    const button = document.querySelector<HTMLButtonElement>(`[data-instahost-control="${HIDE_BUTTON}"]`)!;
+    const button = document.querySelector<HTMLButtonElement>(`[data-thegram-control="${HIDE_BUTTON}"]`)!;
     expect(button.textContent).toBe('Hide this chat');
     button.click();
     await flush();
@@ -110,8 +110,8 @@ describe('Chat tools', () => {
     await flush();
     expect(document.querySelector('[data-test="row-111"]')!.hasAttribute(HIDDEN_CHAT_ATTR)).toBe(true);
     expect(document.querySelector('[data-test="row-222"]')!.hasAttribute(HIDDEN_CHAT_ATTR)).toBe(false);
-    const note = document.querySelector(`[data-instahost-control="${INBOX_NOTE}"]`)!;
-    expect(note.textContent).toContain('1 chat hidden by InstaHost');
+    const note = document.querySelector(`[data-thegram-control="${INBOX_NOTE}"]`)!;
+    expect(note.textContent).toContain('1 chat hidden by TheGram');
     note.querySelector('button')!.click();
     expect(document.querySelector('[data-test="row-111"]')!.hasAttribute(HIDDEN_CHAT_ATTR)).toBe(false);
     expect(note.textContent).toContain('Showing 1 hidden chat');
@@ -142,7 +142,7 @@ describe('Chat tools', () => {
     expect(document.querySelector(`[${HIDDEN_CHAT_ATTR}]`)).toBeNull();
     host!.apply(state({}, false, null));
     await flush();
-    expect(document.querySelector(`[data-instahost-control="${HIDE_BUTTON}"]`)).toBeNull();
+    expect(document.querySelector(`[data-thegram-control="${HIDE_BUTTON}"]`)).toBeNull();
   });
 
   it('folds reels shared in a chat with a Show button, only when chosen', async () => {
@@ -154,10 +154,10 @@ describe('Chat tools', () => {
     host!.apply(state({ [CHAT_TOOLS.foldReels]: true }));
     await flush();
     expect(document.querySelector('[data-test="reel-msg"]')!.hasAttribute(FOLD_ATTR)).toBe(true);
-    const note = document.querySelector(`[data-instahost-control="${FOLD_NOTE}"]`)!;
+    const note = document.querySelector(`[data-thegram-control="${FOLD_NOTE}"]`)!;
     note.querySelector('button')!.click();
     expect(document.querySelector('[data-test="reel-msg"]')!.hasAttribute(FOLD_ATTR)).toBe(false);
-    expect(document.querySelector(`[data-instahost-control="${FOLD_NOTE}"]`)).toBeNull();
+    expect(document.querySelector(`[data-thegram-control="${FOLD_NOTE}"]`)).toBeNull();
   });
 
   it('hides the Notes row in Messages only, and everything comes back when turned off or paused', async () => {
@@ -170,7 +170,7 @@ describe('Chat tools', () => {
     expect(notes.contains(document.querySelector('.notes li'))).toBe(true);
     expect(notes.contains(document.querySelector('[data-test="row-111"]'))).toBe(false);
     host!.apply(state({ [CHAT_TOOLS.enabled]: false }));
-    expect(document.querySelector(`[${NOTES_ATTR}], [${HIDDEN_CHAT_ATTR}], [data-instahost-control="${INBOX_NOTE}"]`)).toBeNull();
+    expect(document.querySelector(`[${NOTES_ATTR}], [${HIDDEN_CHAT_ATTR}], [data-thegram-control="${INBOX_NOTE}"]`)).toBeNull();
     host!.apply(state({ [CHAT_TOOLS.hideNotes]: true }, true));
     expect(document.querySelector(`[${NOTES_ATTR}]`)).toBeNull();
     host!.stopAll();
@@ -204,13 +204,13 @@ describe('Find in lists', () => {
     start(LIST_FILTER.id).apply(state({}));
     document.body.insertAdjacentHTML('beforeend', followers(5));
     await flush();
-    const input = document.querySelector<HTMLInputElement>(`[data-instahost-control="${FILTER_NAME}"] input`)!;
-    expect(input.getAttribute('aria-label')).toBe('Find in this list (InstaHost)');
+    const input = document.querySelector<HTMLInputElement>(`[data-thegram-control="${FILTER_NAME}"] input`)!;
+    expect(input.getAttribute('aria-label')).toBe('Find in this list (TheGram)');
     input.value = 'zoe';
     input.dispatchEvent(new Event('input'));
     expect(document.querySelectorAll(`[${ROW_HIDDEN_ATTR}]`)).toHaveLength(4);
     expect(document.querySelector('[data-test="row-2"]')!.hasAttribute(ROW_HIDDEN_ATTR)).toBe(false);
-    expect(document.querySelector(`[data-instahost-control="${FILTER_NAME}"] output`)!.textContent).toBe('Showing 1 of 5 loaded. Scroll the list to load more.');
+    expect(document.querySelector(`[data-thegram-control="${FILTER_NAME}"] output`)!.textContent).toBe('Showing 1 of 5 loaded. Scroll the list to load more.');
     document.querySelector('.rows')!.insertAdjacentHTML('beforeend', '<div class="row" data-test="row-9"><a href="/late/">late</a><span>Late</span></div>');
     await flush();
     expect(document.querySelector('[data-test="row-9"]')!.hasAttribute(ROW_HIDDEN_ATTR)).toBe(true);
@@ -229,11 +229,11 @@ describe('Find in lists', () => {
   it('removes the box and shows every row when turned off', async () => {
     document.body.innerHTML = followers(4);
     start(LIST_FILTER.id).apply(state({}));
-    const input = document.querySelector<HTMLInputElement>(`[data-instahost-control="${FILTER_NAME}"] input`)!;
+    const input = document.querySelector<HTMLInputElement>(`[data-thegram-control="${FILTER_NAME}"] input`)!;
     input.value = 'nobody';
     input.dispatchEvent(new Event('input'));
     host!.apply(state({ [LIST_FILTER.enabled]: false }));
-    expect(document.querySelector(`[data-instahost-control="${FILTER_NAME}"], [${ROW_HIDDEN_ATTR}]`)).toBeNull();
+    expect(document.querySelector(`[data-thegram-control="${FILTER_NAME}"], [${ROW_HIDDEN_ATTR}]`)).toBeNull();
     host!.stopAll();
     expect(getLiveScopeCount()).toBe(baseline);
   });
@@ -302,24 +302,24 @@ describe('Follow requests log', () => {
     document.body.innerHTML = privateProfile('Follow');
     start(FOLLOW_REQUESTS.id).apply(state({ [FOLLOW_REQUESTS.enabled]: true }));
     await flush();
-    const note = document.querySelector(`[data-instahost-control="${NOTE_NAME}"]`)!;
+    const note = document.querySelector(`[data-thegram-control="${NOTE_NAME}"]`)!;
     expect(note.textContent).toContain('You asked to follow @locked.one on');
     expect(note.textContent).toContain('no longer pending');
     expect((await loadRequests(FIXTURE_ACCOUNT)).find((r) => r.username === 'locked.one')!.state).toBe('ended');
     history.pushState(null, '', '/friendly.one/');
     document.body.innerHTML = profilePage('friendly.one').replace('<header data-test="profile-header">', '<header data-test="profile-header"><div role="button">Following</div>');
     await flush();
-    expect(document.querySelector(`[data-instahost-control="${NOTE_NAME}"]`)).toBeNull();
+    expect(document.querySelector(`[data-thegram-control="${NOTE_NAME}"]`)).toBeNull();
     expect((await loadRequests(FIXTURE_ACCOUNT)).find((r) => r.username === 'friendly.one')!.state).toBe('accepted');
     history.pushState(null, '', '/locked.one/');
     document.body.innerHTML = privateProfile('Follow');
     await flush();
-    document.querySelector<HTMLButtonElement>(`[data-instahost-control="${NOTE_NAME}"] button`)!.click();
+    document.querySelector<HTMLButtonElement>(`[data-thegram-control="${NOTE_NAME}"] button`)!.click();
     await flush();
     expect((await loadRequests(FIXTURE_ACCOUNT)).map((r) => r.username)).toEqual(['friendly.one']);
     host!.apply(state({ [FOLLOW_REQUESTS.enabled]: true, [FOLLOW_REQUESTS.warning]: false }));
     await flush();
-    expect(document.querySelector(`[data-instahost-control="${NOTE_NAME}"]`)).toBeNull();
+    expect(document.querySelector(`[data-thegram-control="${NOTE_NAME}"]`)).toBeNull();
   });
 });
 
@@ -363,7 +363,7 @@ describe('Simplify: Save and Share buttons, Reels scroll lock', () => {
 });
 
 describe('Keyboard shortcuts', () => {
-  it('pauses and resumes InstaHost', async () => {
+  it('pauses and resumes TheGram', async () => {
     expect(await runCommand(COMMANDS.pause, { openDashboard: () => undefined })).toBe('paused');
     expect((await loadState()).killSwitch).toBe(true);
     expect(await runCommand(COMMANDS.pause, { openDashboard: () => undefined })).toBe('resumed');

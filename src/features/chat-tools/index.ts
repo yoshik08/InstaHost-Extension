@@ -28,10 +28,10 @@ import { createIcon } from '../../ui/icons';
 import { CHAT_BAR_STYLES, chatBar, noteStyles, pillStyles, tidyChatBars } from '../../ui/inpage';
 import { CHAT_TOOLS } from '../catalog';
 
-export const HIDDEN_CHAT_ATTR = 'data-instahost-hidden-chat';
-export const PIN_ATTR = 'data-instahost-pin';
-export const FOLD_ATTR = 'data-instahost-folded';
-export const NOTES_ATTR = 'data-instahost-notes';
+export const HIDDEN_CHAT_ATTR = 'data-thegram-hidden-chat';
+export const PIN_ATTR = 'data-thegram-pin';
+export const FOLD_ATTR = 'data-thegram-folded';
+export const NOTES_ATTR = 'data-thegram-notes';
 export const HIDE_BUTTON = 'hide-chat';
 export const INBOX_NOTE = 'hidden-chats-note';
 export const FOLD_NOTE = 'folded-reel';
@@ -136,9 +136,9 @@ export function rowUsername(row: Element): string | null {
 const STYLES = `
 [${HIDDEN_CHAT_ATTR}], [${FOLD_ATTR}], [${NOTES_ATTR}] { display: none !important; }
 ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map((i) => `[${PIN_ATTR}="${i}"] { order: ${i - 40} !important; }`).join('\n')}
-${pillStyles(`[data-instahost-control="${HIDE_BUTTON}"]`)}
-${noteStyles(`[data-instahost-control="${INBOX_NOTE}"]`)}
-${noteStyles(`[data-instahost-control="${FOLD_NOTE}"]`)}
+${pillStyles(`[data-thegram-control="${HIDE_BUTTON}"]`)}
+${noteStyles(`[data-thegram-control="${INBOX_NOTE}"]`)}
+${noteStyles(`[data-thegram-control="${FOLD_NOTE}"]`)}
 ${CHAT_BAR_STYLES}
 `;
 
@@ -190,8 +190,8 @@ function startChatTools(ctx: FeatureContext): void {
 
   /* Hidden chats: the inbox, the chat's own button and the Share list. */
   const note = scope.own(doc.createElement('div'));
-  note.setAttribute('data-instahost', '');
-  note.setAttribute('data-instahost-control', INBOX_NOTE);
+  note.setAttribute('data-thegram', '');
+  note.setAttribute('data-thegram-control', INBOX_NOTE);
   note.setAttribute('role', 'status');
   const noteText = doc.createElement('span');
   const noteButton = doc.createElement('button');
@@ -208,8 +208,8 @@ function startChatTools(ctx: FeatureContext): void {
   const buttonLabel = doc.createElement('span');
   button.append(createIcon(doc, 'eye', 16), buttonLabel);
   button.type = 'button';
-  button.setAttribute('data-instahost', '');
-  button.setAttribute('data-instahost-control', HIDE_BUTTON);
+  button.setAttribute('data-thegram', '');
+  button.setAttribute('data-thegram-control', HIDE_BUTTON);
   scope.listen(button, 'click', (event) => {
     event.preventDefault();
     event.stopPropagation();
@@ -251,7 +251,7 @@ function startChatTools(ctx: FeatureContext): void {
     if (!list) return;
     noteText.textContent = reveal
       ? count === 1 ? 'Showing 1 hidden chat' : `Showing ${count} hidden chats`
-      : count === 1 ? '1 chat hidden by InstaHost' : `${count} chats hidden by InstaHost`;
+      : count === 1 ? '1 chat hidden by TheGram' : `${count} chats hidden by TheGram`;
     noteButton.textContent = reveal ? 'Hide them' : 'Show';
     if (note.parentElement !== list) list.prepend(note);
   };
@@ -269,7 +269,7 @@ function startChatTools(ctx: FeatureContext): void {
     const label = isHidden ? 'Show this chat in the inbox' : 'Hide this chat';
     if (buttonLabel.textContent !== label) buttonLabel.textContent = label;
     button.setAttribute('aria-pressed', String(isHidden));
-    button.title = isHidden ? 'This chat is hidden from your inbox in this browser (InstaHost)' : 'Hide this chat from your inbox and the Share list in this browser (InstaHost)';
+    button.title = isHidden ? 'This chat is hidden from your inbox in this browser (TheGram)' : 'Hide this chat from your inbox and the Share list in this browser (TheGram)';
     const bar = chatBar(doc, place);
     if (button.parentElement !== bar) {
       bar.append(button);
@@ -289,7 +289,7 @@ function startChatTools(ctx: FeatureContext): void {
     const peers = new Set(hidden.map((h) => h.peer).filter((p): p is string => p !== null));
     const titles = new Set(hidden.map((h) => h.title).filter((t): t is string => t !== null));
     for (const dialog of dialogs) {
-      if (dialog.closest('[data-instahost]') || !isShareDialog(dialog)) continue;
+      if (dialog.closest('[data-thegram]') || !isShareDialog(dialog)) continue;
       for (const row of Array.from(dialog.querySelectorAll(SELECT.shareRow))) {
         if (!row.querySelector('img') || row.parentElement?.closest(SELECT.shareRow)) continue;
         const names = rowUsernames(row);
@@ -318,13 +318,13 @@ function startChatTools(ctx: FeatureContext): void {
     if (!on.fold || !threadId(nav.url.pathname)) return;
     const links = root instanceof Element && root.matches(SELECT.sharedReel) ? [root] : Array.from(root.querySelectorAll(SELECT.sharedReel));
     for (const link of links) {
-      if (link.closest('[data-instahost]') || revealed.has(link) || link.hasAttribute(FOLD_ATTR)) continue;
+      if (link.closest('[data-thegram]') || revealed.has(link) || link.hasAttribute(FOLD_ATTR)) continue;
       if (!link.closest('main')) continue;
       const foldNote = doc.createElement('div');
-      foldNote.setAttribute('data-instahost', '');
-      foldNote.setAttribute('data-instahost-control', FOLD_NOTE);
+      foldNote.setAttribute('data-thegram', '');
+      foldNote.setAttribute('data-thegram-control', FOLD_NOTE);
       const text = doc.createElement('span');
-      text.textContent = 'Reel folded by InstaHost';
+      text.textContent = 'Reel folded by TheGram';
       const show = doc.createElement('button');
       show.type = 'button';
       show.textContent = 'Show';
@@ -360,7 +360,7 @@ function startChatTools(ctx: FeatureContext): void {
       let tray: Element | null = node.parentElement;
       let found: Element | null = null;
       for (let depth = 0; tray && depth < SELECT.notesMaxDepth; depth++, tray = tray.parentElement) {
-        if (tray.matches('main, body, [role="main"]') || tray.querySelector(SELECT.inboxRow) || tray.closest('[data-instahost]')) break;
+        if (tray.matches('main, body, [role="main"]') || tray.querySelector(SELECT.inboxRow) || tray.closest('[data-thegram]')) break;
         found = tray;
       }
       if (found) found.setAttribute(NOTES_ATTR, '');

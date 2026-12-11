@@ -1,6 +1,6 @@
 /**
  * Simplify Instagram (FEATURES.md: nav.simplify). Hides chosen parts of
- * Instagram with one attribute of its own (`data-instahost-trim`) and one
+ * Instagram with one attribute of its own (`data-thegram-trim`) and one
  * stylesheet, so stopping restores everything without a reload:
  *
  * - sidebar entries (nav.hide-tabs): Reels and Explore by href, Create by label;
@@ -20,9 +20,9 @@ import { coverStyles, PageCover } from '../../ui/page-cover';
 import { NAV_ORDERS, SIMPLIFY } from '../catalog';
 import { msUntilNextEdge, scheduleActive } from './schedule';
 
-export const TRIM_ATTR = 'data-instahost-trim';
+export const TRIM_ATTR = 'data-thegram-trim';
 export const COVER_NAME = 'messages-only-note';
-const COVER_HIDE_ATTR = 'data-instahost-trim-cover';
+const COVER_HIDE_ATTR = 'data-thegram-trim-cover';
 
 /** The nav item wrapping a link: widened while the wrapper holds no other control. */
 export function navItemFor(control: Element, nav: Element): Element {
@@ -36,7 +36,7 @@ export function navItemFor(control: Element, nav: Element): Element {
   return item;
 }
 
-export const ORDER_ATTR = 'data-instahost-order';
+export const ORDER_ATTR = 'data-thegram-order';
 
 /**
  * The element of the sidebar's entry list that holds `entry`: the ancestor
@@ -101,7 +101,7 @@ function startSimplify(ctx: FeatureContext): void {
       add(SELECT.notificationsIcon, true);
     }
     for (const target of targets) {
-      if (target.closest('[data-instahost]')) continue;
+      if (target.closest('[data-thegram]')) continue;
       hide(navItemFor(target, bar));
     }
   };
@@ -119,7 +119,7 @@ function startSimplify(ctx: FeatureContext): void {
     };
     order.forEach((key, index) => {
       const entry = entryFor(key);
-      if (!entry || entry.closest('[data-instahost]')) return;
+      if (!entry || entry.closest('[data-thegram]')) return;
       const item = listChildOf(entry, bar);
       if (item && item.getAttribute(ORDER_ATTR) !== String(index)) item.setAttribute(ORDER_ATTR, String(index));
     });
@@ -133,7 +133,7 @@ function startSimplify(ctx: FeatureContext): void {
   const trimReposts = (root: ParentNode) => {
     for (const icon of queryWithin(root, SELECT.repostIcon)) {
       const control = icon.closest(SELECT.clickable);
-      if (control && !control.closest('[data-instahost]') && control.querySelectorAll('svg[aria-label]').length === 1) {
+      if (control && !control.closest('[data-thegram]') && control.querySelectorAll('svg[aria-label]').length === 1) {
         // Find the number while the button is still on screen: hiding it moves everything.
         const box = control.getBoundingClientRect();
         let row: Element | null = control.parentElement;
@@ -155,7 +155,7 @@ function startSimplify(ctx: FeatureContext): void {
     for (const selector of selectors) {
       for (const icon of queryWithin(root, selector)) {
         const control = icon.closest(SELECT.clickable);
-        if (!control || control.closest('[data-instahost]') || control.querySelectorAll('svg[aria-label]').length !== 1) continue;
+        if (!control || control.closest('[data-thegram]') || control.querySelectorAll('svg[aria-label]').length !== 1) continue;
         // A Share or Save inside the sidebar or a dialog's menu is not a post's action button.
         if (bar?.contains(control)) continue;
         hide(control);
@@ -166,7 +166,7 @@ function startSimplify(ctx: FeatureContext): void {
   const trimCalls = (root: ParentNode) => {
     for (const icon of queryWithin(root, SELECT.callIcon)) {
       const control = icon.closest(SELECT.clickable);
-      if (control && !control.closest('[data-instahost]')) hide(control);
+      if (control && !control.closest('[data-thegram]')) hide(control);
     }
   };
 
@@ -175,7 +175,7 @@ function startSimplify(ctx: FeatureContext): void {
         name: COVER_NAME,
         hideAttr: COVER_HIDE_ATTR,
         title: 'Messages-only mode',
-        body: 'InstaHost is keeping your feed, Explore and Reels out of the way. Your messages are one click away.',
+        body: 'TheGram is keeping your feed, Explore and Reels out of the way. Your messages are one click away.',
         actions: [
           {
             label: 'Open messages',
@@ -257,7 +257,7 @@ function startSimplify(ctx: FeatureContext): void {
       doc,
       'wheel',
       (event) => {
-        if (!onReels() || (event.target as Element | null)?.closest?.('[role="dialog"], [data-instahost]')) return;
+        if (!onReels() || (event.target as Element | null)?.closest?.('[role="dialog"], [data-thegram]')) return;
         if (insideOtherScroller(event.target as Element | null)) return;
         event.preventDefault();
         event.stopPropagation();

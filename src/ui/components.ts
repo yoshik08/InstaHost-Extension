@@ -198,9 +198,9 @@ function createChoice(
 }
 
 export const KILL_SWITCH_TEXT = {
-  label: 'Run InstaHost on Instagram',
+  label: 'Run TheGram on Instagram',
   active: 'Active on Instagram',
-  paused: 'Paused. InstaHost controls are removed from every Instagram tab.',
+  paused: 'Paused. TheGram controls are removed from every Instagram tab.',
 } as const;
 
 export function createKillSwitch(options: { compact?: boolean; onError?(message: string): void } = {}): RowHandle {

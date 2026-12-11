@@ -4,7 +4,7 @@ Text to paste into the Chrome Web Store and addons.mozilla.org forms. Keep it in
 
 ## Name
 
-InstaHost
+TheGram
 
 ## Short description (Chrome, at most 132 characters; also the manifest description)
 
@@ -16,7 +16,7 @@ Customize Instagram Web in your own browser: a cleaner feed, ghost mode for stor
 
 ## Description (both stores)
 
-InstaHost changes how Instagram Web looks and behaves in your own browser. Everything runs on your computer: there is no InstaHost account, server, subscription or analytics, and it never asks for your Instagram password.
+TheGram changes how Instagram Web looks and behaves in your own browser. Everything runs on your computer: there is no TheGram account, server, subscription or analytics, and it never asks for your Instagram password.
 
 What you can do:
 - A cleaner feed. Hide sponsored and suggested posts and reels, suggested accounts and Meta AI prompts. Fold posts that mention words or come from accounts you choose.
@@ -29,11 +29,11 @@ What you can do:
 
 Every feature has its own switch, explained in plain language, and one pause switch turns everything off at once. Each Instagram account you use gets its own settings.
 
-Honest limits: InstaHost only changes what this browser shows and sends. Hiding something is not a privacy guarantee for your account, and Ghost mode cannot control what Instagram records in other ways. InstaHost does not replay view-once media or keep messages others unsend.
+Honest limits: TheGram only changes what this browser shows and sends. Hiding something is not a privacy guarantee for your account, and Ghost mode cannot control what Instagram records in other ways. TheGram does not replay view-once media or keep messages others unsend.
 
-InstaHost is not affiliated with, endorsed by or connected to Instagram or Meta.
+TheGram is not affiliated with, endorsed by or connected to Instagram or Meta.
 
-Open source under the MIT license: https://github.com/yoshik08/InstaHost-Extension
+Open source under the MIT license: https://github.com/yoshik08/TheGram-Extension
 
 ## Category
 
@@ -50,19 +50,19 @@ Customize the Instagram website in the user's own browser session: filter and si
 | --- | --- |
 | `storage` | Saves the user's settings, per-account history they turn on, and the local Gallery index in the browser. |
 | `downloads` | Saves the photo, video or audio the user chooses with the Download button to their downloads folder, with progress and retry. |
-| Host `https://www.instagram.com/*` | Runs InstaHost's features on Instagram's website and reads the media a user chooses to download, with their own session. |
+| Host `https://www.instagram.com/*` | Runs TheGram's features on Instagram's website and reads the media a user chooses to download, with their own session. |
 | Hosts `https://*.cdninstagram.com/*`, `https://*.fbcdn.net/*` | Fetches the media file the user chose to save to their local Gallery from Instagram's media servers. |
 
 Remote code: **No.** All code is in the package.
 
 ## Data usage (Chrome form; Firefox: data collection "none")
 
-- Collected or transmitted: **none**. InstaHost does not collect personally identifiable information, health, financial, authentication, personal communications, location, web history, user activity or website content for anyone. Data the user chooses to keep (settings, history, Gallery) stays in their browser.
+- Collected or transmitted: **none**. TheGram does not collect personally identifiable information, health, financial, authentication, personal communications, location, web history, user activity or website content for anyone. Data the user chooses to keep (settings, history, Gallery) stays in their browser.
 - Certifications: not sold to third parties; not used or transferred for purposes unrelated to the single purpose; not used for creditworthiness or lending.
 
 ## Privacy policy
 
-Link to PRIVACY.md in the repository, for example https://github.com/yoshik08/InstaHost-Extension/blob/main/PRIVACY.md
+Link to PRIVACY.md in the repository, for example https://github.com/yoshik08/TheGram-Extension/blob/main/PRIVACY.md
 
 ## Screenshots
 
@@ -72,12 +72,12 @@ Chrome promo tiles, from the same script: `promo-small-440x280.png` (required) a
 
 ## URLs
 
-- Homepage: https://github.com/yoshik08/InstaHost-Extension
-- Support: https://github.com/yoshik08/InstaHost-Extension/issues
+- Homepage: https://github.com/yoshik08/TheGram-Extension
+- Support: https://github.com/yoshik08/TheGram-Extension/issues
 
 ## Firefox reviewer notes
 
-- Source: `instahost-1.0.0-sources.zip`, built with Node.js 26.13.0 and npm 11.20.0 on Windows 11: `npm ci`, then `npm run build:firefox`. The output is `.output/firefox-mv3/`. WXT 0.21 bundles the TypeScript with Vite; there is no minification beyond Vite's defaults and no remote code.
+- Source: `thegram-1.0.0-sources.zip`, built with Node.js 26.13.0 and npm 11.20.0 on Windows 11: `npm ci`, then `npm run build:firefox`. The output is `.output/firefox-mv3/`. WXT 0.21 bundles the TypeScript with Vite; there is no minification beyond Vite's defaults and no remote code.
 - `content_scripts` with `world: "MAIN"` (ghost mode) wraps fetch, XMLHttpRequest, sendBeacon and WebSocket.send on www.instagram.com, to hold back the story-seen, read-receipt and typing signals listed in `src/instagram/signals.ts`. It forwards everything else unchanged.
 
 ## Before you submit

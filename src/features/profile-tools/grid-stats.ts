@@ -14,8 +14,8 @@ import { parseFeedPage, FEED_PAGE_SIZE } from '../../instagram/user-feed';
 import { parseInstagramUrl } from '../../instagram/urls';
 
 export const GRID_STAT = 'grid-stat';
-const STAT_SELECTOR = `[data-instahost-control="${GRID_STAT}"]`;
-export const GRID_ANCHOR_ATTR = 'data-instahost-grid';
+const STAT_SELECTOR = `[data-thegram-control="${GRID_STAT}"]`;
+export const GRID_ANCHOR_ATTR = 'data-thegram-grid';
 export const MAX_PAGES = 10;
 const GRID_LINKS = 'main a[href*="/p/"], main a[href*="/reel/"]';
 
@@ -111,7 +111,7 @@ export class GridStats {
     if (!this.#username) return;
     let missing = false;
     for (const anchor of Array.from(this.#doc.querySelectorAll<HTMLAnchorElement>(GRID_LINKS))) {
-      if (anchor.closest('header, [data-instahost], [role="dialog"]')) continue;
+      if (anchor.closest('header, [data-thegram], [role="dialog"]')) continue;
       const ref = parseInstagramUrl(anchor.getAttribute('href') ?? '');
       if (!ref) continue;
       const stats = this.#stats.get(ref.shortcode);
@@ -124,8 +124,8 @@ export class GridStats {
       if (text.parts.length === 0 && !text.date) continue;
       anchor.setAttribute(GRID_ANCHOR_ATTR, '');
       const stat = this.#doc.createElement('span');
-      stat.setAttribute('data-instahost', '');
-      stat.setAttribute('data-instahost-control', GRID_STAT);
+      stat.setAttribute('data-thegram', '');
+      stat.setAttribute('data-thegram-control', GRID_STAT);
       const visible = this.#doc.createElement('span');
       visible.setAttribute('aria-hidden', 'true');
       visible.textContent = text.parts.join('  ');

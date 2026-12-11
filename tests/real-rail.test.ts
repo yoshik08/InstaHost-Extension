@@ -77,8 +77,8 @@ describe('markRail', () => {
 });
 
 describe('isRailColumn (P3, 2026-12-09)', () => {
-  it('ignores InstaHost’s own controls when judging a block column by its first two children', () => {
-    document.body.innerHTML = '<div id="rail"><button data-instahost-control="copy-clean-link"></button><div id="a"></div><div id="b"></div></div>';
+  it('ignores TheGram’s own controls when judging a block column by its first two children', () => {
+    document.body.innerHTML = '<div id="rail"><button data-thegram-control="copy-clean-link"></button><div id="a"></div><div id="b"></div></div>';
     const box = (top: number) => () => ({ top, bottom: top + 60, left: 0, right: 48, width: 48, height: 60, x: 0, y: top, toJSON: () => ({}) }) as DOMRect;
     document.getElementById('a')!.getBoundingClientRect = box(0);
     document.getElementById('b')!.getBoundingClientRect = box(60);

@@ -13,7 +13,7 @@ import type { FeatureContext, FeatureModule } from '../../core/feature';
 import { CLEAN_FEED as SELECT, FOLLOW_TEXTS, SELECTORS } from '../../instagram/selectors';
 import { CLEAN_FEED } from '../catalog';
 
-export const HIDDEN_ATTR = 'data-instahost-hidden';
+export const HIDDEN_ATTR = 'data-thegram-hidden';
 
 export type HiddenReason = 'sponsored' | 'suggested-post' | 'suggested-reels' | 'ai' | 'suggested-accounts' | 'meta-ai' | 'threads' | 'live';
 
@@ -92,7 +92,7 @@ function startCleanFeed(ctx: FeatureContext): void {
   /** Press Instagram's own "See post" button, only inside a cover that says "Sensitive content". */
   const openSensitiveCovers = (root: Element) => {
     for (const button of Array.from(root.querySelectorAll<HTMLElement>('button, [role="button"]'))) {
-      if (opened.has(button) || button.closest('[data-instahost]')) continue;
+      if (opened.has(button) || button.closest('[data-thegram]')) continue;
       if (!(SELECT.sensitiveRevealTexts as readonly string[]).includes(button.textContent?.trim() ?? '')) continue;
       // Never look beyond the button's own post (the feed holds other posts' covers).
       const post = button.closest(SELECTORS.postContainer);
@@ -124,7 +124,7 @@ function startCleanFeed(ctx: FeatureContext): void {
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
           if (!(SELECT.suggestedReelLabels as readonly string[]).includes(node.textContent?.trim() ?? '')) continue;
           const heading = node.parentElement;
-          if (!heading || heading.closest(`${SELECTORS.postContainer}, [data-instahost]`)) continue;
+          if (!heading || heading.closest(`${SELECTORS.postContainer}, [data-thegram]`)) continue;
           const block = reelsBlock(heading);
           if (block) hide(block, 'suggested-reels');
         }

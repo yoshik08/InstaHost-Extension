@@ -10,7 +10,7 @@ import './unlock.css';
 import { installLockGate } from '../../ui/lock-gate';
 
 const app = document.getElementById('app')!;
-installLockGate({ content: app, what: 'InstaHost' });
+installLockGate({ content: app, what: 'TheGram' });
 
 // The cover focuses this frame when it loads; put the caret in the passcode box.
 const focusInput = () => document.querySelector<HTMLInputElement>('.ih-lock-gate:not([hidden]) input')?.focus();

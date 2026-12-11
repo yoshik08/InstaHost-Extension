@@ -2,7 +2,7 @@
  * Story tools (FEATURES.md: stories.tools). On /stories/ pages a "Story
  * tools" button sits in the bottom-right corner of the window (the story
  * viewer's own controls are at the top and the reply box at the bottom
- * centre). It opens InstaHost's menu:
+ * centre). It opens TheGram's menu:
  *
  * - Copy story link (links.copy-story): /stories/<name>/<id>/, nothing else;
  * - Download story (dl.stories): the item's files from the media-info endpoint
@@ -29,7 +29,7 @@ import { safePart } from '../downloads';
 export const CONTROL_NAME = 'story-tools';
 /** How close to its end a video story is paused, seconds. */
 export const HOLD_BEFORE_END_S = 0.3;
-const CONTROL_SELECTOR = `[data-instahost-control="${CONTROL_NAME}"]`;
+const CONTROL_SELECTOR = `[data-thegram-control="${CONTROL_NAME}"]`;
 
 export type StoryRef =
   | { kind: 'story'; username: string; pk: string }
@@ -68,7 +68,7 @@ export function largestFromSrcset(srcset: string): string | null {
 export function shownMedia(doc: Document): MediaFile | null {
   let best: { file: MediaFile; area: number } | null = null;
   for (const element of Array.from(doc.querySelectorAll<HTMLImageElement | HTMLVideoElement>(STORIES.media))) {
-    if (element.closest('[data-instahost]')) continue;
+    if (element.closest('[data-thegram]')) continue;
     const rect = element.getBoundingClientRect();
     const area = rect.width * rect.height;
     let url: string | null = null;
@@ -141,7 +141,7 @@ function startStoryTools(ctx: FeatureContext): void {
       (event) => {
         if (!storyFromPath(nav.url.pathname)) return;
         const control = (event.target as Element | null)?.closest?.('button, [role="button"]');
-        if (!control || control.closest('[data-instahost]')) return;
+        if (!control || control.closest('[data-thegram]')) return;
         // The Like heart (not Unlike: taking a like back is not a reason to move on).
         if (control.querySelector(GHOST_PAGE.storyLikeIcon) && control.querySelectorAll('svg[aria-label]').length === 1) next();
       },
@@ -188,7 +188,7 @@ function startStoryTools(ctx: FeatureContext): void {
   const menu = new PageMenu(doc, scope, 'story-menu');
 
   const liveRegion = scope.own(doc.createElement('div'));
-  liveRegion.setAttribute('data-instahost', '');
+  liveRegion.setAttribute('data-thegram', '');
   liveRegion.className = 'ih-sr-only';
   liveRegion.setAttribute('role', 'status');
   doc.body.append(liveRegion);
@@ -200,12 +200,12 @@ function startStoryTools(ctx: FeatureContext): void {
   const button = scope.own(doc.createElement('button'));
   button.type = 'button';
   button.className = 'ih-control';
-  button.setAttribute('data-instahost', '');
-  button.setAttribute('data-instahost-control', CONTROL_NAME);
+  button.setAttribute('data-thegram', '');
+  button.setAttribute('data-thegram-control', CONTROL_NAME);
   button.setAttribute('aria-haspopup', 'menu');
   button.setAttribute('aria-expanded', 'false');
   button.setAttribute('aria-label', TEXT.label);
-  button.title = `${TEXT.label} (InstaHost)`;
+  button.title = `${TEXT.label} (TheGram)`;
   button.append(createIcon(doc, 'sliders', 22));
 
   const current = () => storyFromPath(nav.url.pathname);
@@ -266,7 +266,7 @@ function startStoryTools(ctx: FeatureContext): void {
     const many = found.files.length > 1;
     const files = found.files.map((file, index) => {
       const name = `${safePart(found.owner)}_story_${safePart(found.code)}${many ? `_${index + 1}` : ''}.${safePart(file.ext)}`;
-      return { url: file.url, filename: inFolder ? `InstaHost/${name}` : name };
+      return { url: file.url, filename: inFolder ? `TheGram/${name}` : name };
     });
     tell(TEXT.downloading);
     downloads.start('story', files, (end) => {

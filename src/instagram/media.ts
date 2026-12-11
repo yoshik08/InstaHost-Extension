@@ -171,7 +171,7 @@ export function countByPosition(container: Element, control: Element, box: DOMRe
   const others = Array.from(container.querySelectorAll('svg')).filter((svg) => !control.contains(svg) && svg.getBoundingClientRect().width > 0);
   let best: { element: Element; gap: number } | null = null;
   for (const element of Array.from(container.querySelectorAll('*'))) {
-    if (element.childElementCount > 0 || control.contains(element) || element.closest('[data-instahost]')) continue;
+    if (element.childElementCount > 0 || control.contains(element) || element.closest('[data-thegram]')) continue;
     if (!DISTRACTIONS.countPattern.test((element.textContent ?? '').trim())) continue;
     const r = element.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) continue;
@@ -214,7 +214,7 @@ export function isRailColumn(row: Element, win: Window): boolean {
   const direction = win.getComputedStyle(row).flexDirection;
   if (direction === 'column' || direction === 'column-reverse') return true;
   // A plain block column: the first two children sit one under the other.
-  const [first, second] = Array.from(row.children).filter((child) => !child.matches('[data-instahost], [data-instahost-control]'));
+  const [first, second] = Array.from(row.children).filter((child) => !child.matches('[data-thegram], [data-thegram-control]'));
   if (!first || !second) return false;
   const a = first.getBoundingClientRect();
   return a.height > 0 && second.getBoundingClientRect().top >= a.bottom - 1;
@@ -289,7 +289,7 @@ export function resolveMediaRef(unit: MediaUnit, win: Window): MediaRef | null {
   }
   let firstOther: MediaRef | null = null;
   for (const anchor of Array.from(unit.element.querySelectorAll(SELECTORS.permalinkAnchor))) {
-    if (anchor.closest(SELECTORS.instahostNode)) continue;
+    if (anchor.closest(SELECTORS.thegramNode)) continue;
     const href = anchor.getAttribute('href');
     if (!href) continue;
     const ref = parseInstagramUrl(href, base);

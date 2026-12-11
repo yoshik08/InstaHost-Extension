@@ -164,8 +164,8 @@ describe('Watchlist on Instagram', () => {
     account,
     values: resolveValues({ [WATCHLIST.enabled]: true, ...values }, ALL_SETTINGS),
   });
-  const button = () => document.querySelector<HTMLButtonElement>(`[data-instahost-control="${BUTTON_NAME}"]`);
-  const notice = () => document.documentElement.querySelector<HTMLElement>(`[data-instahost="${NOTICE_HOST}"]`);
+  const button = () => document.querySelector<HTMLButtonElement>(`[data-thegram-control="${BUTTON_NAME}"]`);
+  const notice = () => document.documentElement.querySelector<HTMLElement>(`[data-thegram="${NOTICE_HOST}"]`);
   const profileCalls = () => fetchMock.mock.calls.filter((c) => String(c[0]).includes('web_profile_info'));
 
   beforeEach(() => {

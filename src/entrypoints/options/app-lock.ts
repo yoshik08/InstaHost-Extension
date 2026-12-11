@@ -41,7 +41,7 @@ export function createAppLockSection(): HTMLElement {
     h('h2', { text: 'App lock', attrs: { id: 'app-lock-title', tabindex: '-1' } }),
     h('p', {
       class: 'ih-muted',
-      text: 'Hide Instagram in this browser behind a passcode, for when others use your computer. Instagram tabs, this dashboard, the Gallery and the toolbar popup stay locked until the passcode is entered in InstaHost, never on Instagram’s page. It locks when the browser starts. It does not protect your Instagram account: anyone with your login can still use Instagram elsewhere.',
+      text: 'Hide Instagram in this browser behind a passcode, for when others use your computer. Instagram tabs, this dashboard, the Gallery and the toolbar popup stay locked until the passcode is entered in TheGram, never on Instagram’s page. It locks when the browser starts. It does not protect your Instagram account: anyone with your login can still use Instagram elsewhere.',
     }),
     body,
     status,
@@ -59,7 +59,7 @@ export function createAppLockSection(): HTMLElement {
       pass.field,
       repeat.field,
       h('div', { class: 'ih-field' }, h('label', { text: 'Lock again', attrs: { for: autoId } }), auto),
-      h('p', { class: 'ih-small ih-muted', text: `At least ${MIN_LOCK_PASSCODE} characters. If you forget it, remove InstaHost’s data or reinstall it; nothing else is lost but your InstaHost settings.` }),
+      h('p', { class: 'ih-small ih-muted', text: `At least ${MIN_LOCK_PASSCODE} characters. If you forget it, remove TheGram’s data or reinstall it; nothing else is lost but your TheGram settings.` }),
       h('div', { class: 'ih-actions' }, turnOn),
     );
     form.addEventListener('submit', (event) => {

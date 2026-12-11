@@ -1,7 +1,7 @@
 /**
  * Watchlist (FEATURES.md: watchlist.alerts). Profiles you choose to watch are
  * checked for changes to their name, bio, links, pronouns, privacy and
- * picture, and InstaHost tells you what changed.
+ * picture, and TheGram tells you what changed.
  *
  * Requests are few, paced and only while Instagram is open with the feature
  * on (PRD: "conservative request pacing"):
@@ -42,7 +42,7 @@ import {
 
 export const BUTTON_NAME = 'watch-profile';
 export const NOTICE_HOST = 'watchlist-notice';
-const BUTTON_SELECTOR = `[data-instahost-control="${BUTTON_NAME}"]`;
+const BUTTON_SELECTOR = `[data-thegram-control="${BUTTON_NAME}"]`;
 
 export const VISIT_MAX_AGE_MS = 60 * 60_000;
 export const DAILY_MAX_AGE_MS = 24 * 60 * 60_000;
@@ -52,9 +52,9 @@ export const ROUND_GAP_MS = 20_000;
 export const ROUND_JITTER_MS = 10_000;
 
 const STYLES = `${INJECTED_CONTROL_STYLES}
-.ih-control[data-instahost-control="${BUTTON_NAME}"] { min-width: 32px; height: 32px; padding: 4px 8px; margin-left: 4px; vertical-align: middle; }
-.ih-control[data-instahost-control="${BUTTON_NAME}"] svg { display: block; width: 20px; height: 20px; }
-.ih-control[data-instahost-control="${BUTTON_NAME}"][aria-pressed="true"] svg { color: #0095f6; }
+.ih-control[data-thegram-control="${BUTTON_NAME}"] { min-width: 32px; height: 32px; padding: 4px 8px; margin-left: 4px; vertical-align: middle; }
+.ih-control[data-thegram-control="${BUTTON_NAME}"] svg { display: block; width: 20px; height: 20px; }
+.ih-control[data-thegram-control="${BUTTON_NAME}"][aria-pressed="true"] svg { color: #0095f6; }
 `;
 
 const NOTICE_STYLES = `
@@ -144,7 +144,7 @@ function startWatchlist(ctx: FeatureContext): void {
   /** `known`: the caller knows it is watched (just added), before the list in memory catches up. */
   const checkVisited = async (username: string, known = watched(username)) => {
     if (!known) return;
-    // Give Instagram time to load the profile it is opening: InstaHost reads that answer instead of asking.
+    // Give Instagram time to load the profile it is opening: TheGram reads that answer instead of asking.
     await new Promise<void>((resolve) => scope.timeout(resolve, WATCH_TIMING.visitSettleMs));
     if (scope.disposed || profileFromPath(nav.url.pathname) !== username) return;
     const claimed = await claimDue(account, Date.now(), VISIT_MAX_AGE_MS, 1, username);
@@ -197,18 +197,18 @@ function startWatchlist(ctx: FeatureContext): void {
       button = doc.createElement('button');
       button.type = 'button';
       button.className = 'ih-control';
-      button.setAttribute('data-instahost', '');
-      button.setAttribute('data-instahost-control', BUTTON_NAME);
+      button.setAttribute('data-thegram', '');
+      button.setAttribute('data-thegram-control', BUTTON_NAME);
       button.dataset.username = profile;
       button.append(createIcon(doc, 'eye', 20));
-      const after = header.querySelector('[data-instahost-control="profile-menu"]') ?? usernameElement(header, profile);
+      const after = header.querySelector('[data-thegram-control="profile-menu"]') ?? usernameElement(header, profile);
       if (after) after.after(button);
       else header.append(button);
     }
     const on = watched(profile);
     button.setAttribute('aria-pressed', String(on));
     button.setAttribute('aria-label', on ? `Stop watching @${profile}` : `Watch @${profile} for changes`);
-    button.title = on ? 'Watching for changes (InstaHost). Click to stop.' : 'Watch for changes to name, bio, links and picture (InstaHost)';
+    button.title = on ? 'Watching for changes (TheGram). Click to stop.' : 'Watch for changes to name, bio, links and picture (TheGram)';
   };
   scope.listen(
     doc,
@@ -238,7 +238,7 @@ function startWatchlist(ctx: FeatureContext): void {
   const ensureNotice = () => {
     if (notice) return notice;
     const host = doc.createElement('div');
-    host.setAttribute('data-instahost', NOTICE_HOST);
+    host.setAttribute('data-thegram', NOTICE_HOST);
     host.hidden = true;
     const root = host.attachShadow({ mode: 'open' });
     const style = doc.createElement('style');

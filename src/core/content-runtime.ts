@@ -10,7 +10,7 @@
  * - When the account changes, every feature stops at once and restarts after
  *   the new account's profile is loaded.
  * - The kill switch stops features and account detection, so nothing observes
- *   the page while InstaHost is paused.
+ *   the page while TheGram is paused.
  */
 import { AccountWatcher, detectAccount } from '../instagram/account';
 import { describeError } from './diagnostics';
@@ -89,7 +89,7 @@ export class ContentRuntime {
     this.#watch = null;
     this.#stopAccountWatch();
     this.host.stopAll();
-    // InstaHost is unloading: tell page-level helpers that nothing applies any more.
+    // TheGram is unloading: tell page-level helpers that nothing applies any more.
     this.host.idleAll();
   }
 

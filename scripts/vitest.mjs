@@ -1,6 +1,6 @@
 // Starts Vitest with every path spelled with an upper-case Windows drive
 // letter. Git Bash and VS Code can report the working directory as
-// "c:\InstaHost"; if any path Vitest receives uses that spelling while another
+// "c:\TheGram"; if any path Vitest receives uses that spelling while another
 // uses "C:", Vite loads modules twice and every suite fails with "Vitest failed
 // to find the runner". That covers the working directory, the Vitest CLI path
 // (resolved from this script's own location) and npm's path variables.

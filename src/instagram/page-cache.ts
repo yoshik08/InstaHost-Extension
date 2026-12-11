@@ -12,17 +12,17 @@
  *
  * This runs in the page's own world (src/entrypoints/ghost.content.ts),
  * watches the answers to Instagram's GraphQL requests, and keeps a compact,
- * bounded copy of each media item and each profile it sees. InstaHost's
+ * bounded copy of each media item and each profile it sees. TheGram's
  * isolated world asks for one with a synchronous DOM event, like Ghost mode's
- * ping. Nothing is requested and nothing is sent anywhere: InstaHost reads
+ * ping. Nothing is requested and nothing is sent anywhere: TheGram reads
  * only what Instagram already loaded for this page, and the copy lives as
  * long as the page.
  *
  * No extension APIs here: this file runs in the page's world.
  */
 
-export const CACHE_REQUEST = 'instahost:page-cache-request';
-export const CACHE_ANSWER = 'instahost:page-cache-answer';
+export const CACHE_REQUEST = 'thegram:page-cache-request';
+export const CACHE_ANSWER = 'thegram:page-cache-answer';
 
 /** Media items and profiles kept, at most; the oldest are dropped first. */
 export const MEDIA_LIMIT = 600;
@@ -34,7 +34,7 @@ const MAX_DEPTH = 24;
 /** A DASH manifest larger than this is not kept (the audio button reads small ones). */
 const MAX_MANIFEST = 200_000;
 
-const INSTALLED = Symbol.for('instahost.page-cache');
+const INSTALLED = Symbol.for('thegram.page-cache');
 
 export type CacheRequest = { kind: 'media'; code?: string; pk?: string } | { kind: 'user'; username: string };
 
@@ -59,7 +59,7 @@ export function parseCacheRequest(detail: unknown): CacheRequest | null {
 type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** The fields of a media item InstaHost reads, and nothing else (captions and comments are left out). */
+/** The fields of a media item TheGram reads, and nothing else (captions and comments are left out). */
 export function compactMedia(item: Json, depth = 0): Json {
   const out: Json = {};
   for (const key of ['code', 'pk', 'id', 'taken_at', 'media_type', 'product_type', 'like_count', 'comment_count', 'play_count', 'view_count', 'like_and_view_counts_disabled', 'comments_disabled']) {
@@ -87,7 +87,7 @@ export function compactMedia(item: Json, depth = 0): Json {
   return out;
 }
 
-/** The fields of a profile InstaHost reads. */
+/** The fields of a profile TheGram reads. */
 export function compactUser(user: Json): Json {
   const out: Json = {};
   for (const key of ['username', 'pk', 'id', 'full_name', 'biography', 'is_private', 'follower_count', 'following_count', 'media_count', 'external_url', 'profile_pic_url', 'profile_pic_url_hd', 'follows_viewer']) {
@@ -199,7 +199,7 @@ export function installPageCache(win: CacheWindow): PageCache {
     try {
       fn();
     } catch {
-      // Never let InstaHost's code break Instagram's.
+      // Never let TheGram's code break Instagram's.
     }
   };
 

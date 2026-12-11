@@ -5,7 +5,7 @@ import { searchNotOffered, searchSettings } from '../src/core/search';
 import { NOT_OFFERED } from '../src/features/not-offered';
 
 describe('not offered', () => {
-  it('answers searches for well-known behaviors InstaHost leaves out', () => {
+  it('answers searches for well-known behaviors TheGram leaves out', () => {
     expect(searchNotOffered('view once')[0]?.item.id).toBe('dm.view-once-limits');
     expect(searchNotOffered('unsent messages')[0]?.item.id).toBe('dm.keep-deleted');
     expect(searchNotOffered('app icon')[0]?.item.id).toBe('ui.app-icons');

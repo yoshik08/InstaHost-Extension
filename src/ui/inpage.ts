@@ -1,5 +1,5 @@
 /**
- * Shared look for the controls InstaHost places inside Instagram's own pages:
+ * Shared look for the controls TheGram places inside Instagram's own pages:
  * buttons, one-line notes and the chat bar. Drawn as Instagram draws its own
  * (DESIGN.md, "part of Instagram"): Instagram's font, its secondary-button
  * fill taken from the page's ink so it follows light and dark mode, 8px
@@ -42,9 +42,9 @@ ${selector} p, ${selector} > span { margin: 0; flex: 1 1 220px; min-width: 0; ov
 ${pillStyles(`${selector} button`)}`;
 }
 
-/** The bar at the top of a conversation that holds InstaHost's chat buttons, side by side. */
+/** The bar at the top of a conversation that holds TheGram's chat buttons, side by side. */
 export const CHAT_BAR = 'chat-bar';
-const CHAT_BAR_SELECTOR = `[data-instahost-control="${CHAT_BAR}"]`;
+const CHAT_BAR_SELECTOR = `[data-thegram-control="${CHAT_BAR}"]`;
 
 export const CHAT_BAR_STYLES = `
 ${CHAT_BAR_SELECTOR} {
@@ -57,10 +57,10 @@ export function chatBar(doc: Document, main: Element): HTMLElement {
   const existing = Array.from(main.children).find((child) => child.matches(CHAT_BAR_SELECTOR)) as HTMLElement | undefined;
   if (existing) return existing;
   const bar = doc.createElement('div');
-  bar.setAttribute('data-instahost', '');
-  bar.setAttribute('data-instahost-control', CHAT_BAR);
+  bar.setAttribute('data-thegram', '');
+  bar.setAttribute('data-thegram-control', CHAT_BAR);
   bar.setAttribute('role', 'toolbar');
-  bar.setAttribute('aria-label', 'InstaHost chat tools');
+  bar.setAttribute('aria-label', 'TheGram chat tools');
   main.prepend(bar);
   return bar;
 }

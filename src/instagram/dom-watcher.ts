@@ -2,7 +2,7 @@
  * One shared MutationObserver for all features. See ARCHITECTURE.md.
  * - Observes only while at least one subscriber exists.
  * - Batches added elements and delivers only their top-most members.
- * - Ignores nodes InstaHost injected.
+ * - Ignores nodes TheGram injected.
  * - Bounds the pending set; on overflow it delivers the body once instead.
  */
 export type DomListener = (addedRoots: readonly Element[]) => void;
@@ -13,7 +13,7 @@ export interface DomWatcherOptions {
   onError?: (error: unknown) => void;
 }
 
-const INSTAHOST_ATTR = 'data-instahost';
+const THEGRAM_ATTR = 'data-thegram';
 
 export class DomWatcher {
   readonly #doc: Document;
@@ -79,7 +79,7 @@ export class DomWatcher {
       for (const node of Array.from(record.addedNodes)) {
         if (node.nodeType !== 1) continue;
         const element = node as Element;
-        if (element.hasAttribute(INSTAHOST_ATTR)) continue;
+        if (element.hasAttribute(THEGRAM_ATTR)) continue;
         if (this.#overflow) continue;
         this.#pending.add(element);
         if (this.#pending.size > this.#maxPending) {

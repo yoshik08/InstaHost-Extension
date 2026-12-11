@@ -24,7 +24,7 @@ const flush = async () => {
   for (let i = 0; i < 6; i++) await new Promise((resolve) => setTimeout(resolve, 0));
   host.dom.flushNow();
 };
-const menuItems = () => Array.from(document.querySelector('[data-instahost="chat-background-menu"]')!.shadowRoot!.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
+const menuItems = () => Array.from(document.querySelector('[data-thegram="chat-background-menu"]')!.shadowRoot!.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
 
 beforeEach(() => {
   fakeBrowser.reset();
@@ -58,7 +58,7 @@ describe('Chat backgrounds', () => {
 
   it('keeps a per-chat choice for the account, from the button beside the message box', async () => {
     host.apply(state());
-    const button = document.querySelector<HTMLButtonElement>(`[data-instahost-control="${BUTTON_NAME}"]`)!;
+    const button = document.querySelector<HTMLButtonElement>(`[data-thegram-control="${BUTTON_NAME}"]`)!;
     expect(button.getAttribute('aria-label')).toBe('Chat background');
     button.click();
     menuItems().find((b) => b.textContent!.startsWith('Ocean'))!.click();
@@ -76,7 +76,7 @@ describe('Chat backgrounds', () => {
   it('removes everything when turned off', () => {
     host.apply(state());
     host.apply(state({ [CHAT_BACKGROUNDS.enabled]: false }));
-    expect(document.querySelector(`[${BG_ATTR}], [data-instahost-control="${BUTTON_NAME}"]`)).toBeNull();
+    expect(document.querySelector(`[${BG_ATTR}], [data-thegram-control="${BUTTON_NAME}"]`)).toBeNull();
     expect(getLiveScopeCount()).toBe(baseline);
   });
 });

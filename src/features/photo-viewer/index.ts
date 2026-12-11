@@ -1,6 +1,6 @@
 /**
  * Full-size photos (FEATURES.md: media.viewer-zoom). A button in each post's
- * action row opens the photo on screen in InstaHost's image viewer
+ * action row opens the photo on screen in TheGram's image viewer
  * (src/ui/image-viewer.ts) at the largest size in its srcset. In a carousel
  * it is the slide in view. No request is made: Instagram already sent the
  * address to the page. Videos are not opened.
@@ -15,7 +15,7 @@ import { PHOTO_VIEWER } from '../catalog';
 import { largestFromSrcset } from '../story-tools';
 
 export const CONTROL_NAME = 'photo-viewer';
-const CONTROL_SELECTOR = `[data-instahost-control="${CONTROL_NAME}"]`;
+const CONTROL_SELECTOR = `[data-thegram-control="${CONTROL_NAME}"]`;
 /** Images whose largest srcset size is below this are avatars or thumbnails (up to about 320px), not the post (up to 1080px). */
 const MIN_PHOTO_WIDTH = 480;
 
@@ -29,7 +29,7 @@ const widest = (srcset: string) =>
 /** The post's photos (not avatars), and its videos, in document order. */
 export function postMedia(post: Element): Array<HTMLImageElement | HTMLVideoElement> {
   return Array.from(post.querySelectorAll<HTMLImageElement | HTMLVideoElement>('img[srcset], video')).filter(
-    (el) => !el.closest('[data-instahost]') && (el instanceof HTMLVideoElement || widest(el.getAttribute('srcset') ?? '') >= MIN_PHOTO_WIDTH),
+    (el) => !el.closest('[data-thegram]') && (el instanceof HTMLVideoElement || widest(el.getAttribute('srcset') ?? '') >= MIN_PHOTO_WIDTH),
   );
 }
 
@@ -63,14 +63,14 @@ function startPhotoViewer(ctx: FeatureContext): void {
       const button = doc.createElement('button');
       button.type = 'button';
       button.className = 'ih-control';
-      button.setAttribute('data-instahost', '');
-      button.setAttribute('data-instahost-control', CONTROL_NAME);
+      button.setAttribute('data-thegram', '');
+      button.setAttribute('data-thegram-control', CONTROL_NAME);
       button.setAttribute('aria-label', 'View photo full size');
-      button.title = 'View photo full size (InstaHost)';
+      button.title = 'View photo full size (TheGram)';
       button.append(createIcon(doc, 'expand'));
-      // After Share and InstaHost's own buttons beside it (Copy clean link, Download).
+      // After Share and TheGram's own buttons beside it (Copy clean link, Download).
       let after = placement.after;
-      while (after?.nextElementSibling?.matches('[data-instahost-control="copy-clean-link"], [data-instahost-control="download"]')) after = after.nextElementSibling;
+      while (after?.nextElementSibling?.matches('[data-thegram-control="copy-clean-link"], [data-thegram-control="download"]')) after = after.nextElementSibling;
       if (after) after.after(button);
       else placement.row.append(button);
     }

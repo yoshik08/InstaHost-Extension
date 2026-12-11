@@ -26,7 +26,7 @@ const state = (overrides: Record<string, boolean> = {}, killSwitch = false): Ext
   account: 'fixture.user',
   values: resolveValues(overrides, ALL_SETTINGS),
 });
-const hostEl = () => document.documentElement.querySelector<HTMLElement>(`[data-instahost="${HOST_NAME}"]`);
+const hostEl = () => document.documentElement.querySelector<HTMLElement>(`[data-thegram="${HOST_NAME}"]`);
 const shadow = () => hostEl()!.shadowRoot!;
 const q = <T extends Element = HTMLElement>(selector: string) => shadow().querySelector<T>(selector)!;
 const ghostButton = () => q<HTMLButtonElement>('.ghost');
@@ -148,7 +148,7 @@ describe('the ghost button', () => {
     document.removeEventListener('keydown', instagramKeys);
   });
 
-  it('turning it off, or pausing InstaHost, removes it and everything it watched', () => {
+  it('turning it off, or pausing TheGram, removes it and everything it watched', () => {
     host.apply(state());
     host.apply(state({ [GHOST_BUTTON.enabled]: false }));
     expect(hostEl()).toBeNull();

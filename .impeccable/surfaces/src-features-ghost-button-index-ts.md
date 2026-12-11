@@ -7,7 +7,7 @@ related_targets: ["src/entrypoints/popup/main.ts","src/entrypoints/options/main.
 
 ## Scope
 
-InstaHost's own interface: the ghost button and its panel inside Instagram (primary), the toolbar popup and the settings dashboard. Mode: Operate.
+TheGram's own interface: the ghost button and its panel inside Instagram (primary), the toolbar popup and the settings dashboard. Mode: Operate.
 
 ## Audience and task
 
@@ -22,7 +22,7 @@ Privacy-minded Instagram users on desktop. The task: turn ghost mode on or off w
 
 ## Direction contract
 
-THESIS: Proof beside every switch. InstaHost sits inside Instagram as one calm neutral scale on true black, and each privacy switch is paired with the number it actually held back. It refuses the dark-settings-panel default of filled grey cards and a neon accent, and refuses decorative glass.
+THESIS: Proof beside every switch. TheGram sits inside Instagram as one calm neutral scale on true black, and each privacy switch is paired with the number it actually held back. It refuses the dark-settings-panel default of filled grey cards and a neon accent, and refuses decorative glass.
 
 OWN-WORLD: Pure black ground on every surface, menus included. One neutral scale: hairlines #2a2a2e, raised hairlines #3a3a40, secondary ink #8d8d96, primary ink #f4f4f6. One violet accent #8f89ff, used only for "on", the active ghost state and focus. Groups are hairline-bordered lists, never filled cards. System sans at two weights; tabular numerals for every count.
 

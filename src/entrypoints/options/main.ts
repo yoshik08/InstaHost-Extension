@@ -354,10 +354,10 @@ const profilesSection = createProfilesSection({
 const banner = h(
   'div',
   { class: 'ih-banner', attrs: { hidden: '' } },
-  h('p', { text: 'InstaHost is paused. Instagram tabs show no InstaHost controls until you resume.' }),
+  h('p', { text: 'TheGram is paused. Instagram tabs show no TheGram controls until you resume.' }),
   h('button', {
     class: 'ih-btn ih-btn-primary',
-    text: 'Resume InstaHost',
+    text: 'Resume TheGram',
     attrs: { type: 'button' },
     on: {
       click: () => {
@@ -376,7 +376,7 @@ handles.push({
 const killSwitch = createKillSwitch({ compact: true, onError: showError });
 handles.push(killSwitch);
 
-/** A behavior InstaHost does not offer, with its reason. */
+/** A behavior TheGram does not offer, with its reason. */
 function notOfferedRow(item: NotOffered): HTMLElement {
   return h(
     'div',
@@ -399,7 +399,7 @@ function notOfferedSection(): HTMLElement {
     h(
       'details',
       { class: 'ih-card ih-options' },
-      h('summary', {}, createIcon(document, 'chevron', 16), h('span', { text: `${NOT_OFFERED.length} behaviors from Instagram mods that InstaHost leaves out, and why` })),
+      h('summary', {}, createIcon(document, 'chevron', 16), h('span', { text: `${NOT_OFFERED.length} behaviors from Instagram mods that TheGram leaves out, and why` })),
       h('div', { class: 'ih-options-body' }, ...NOT_OFFERED.map(notOfferedRow)),
     ),
   );
@@ -415,10 +415,10 @@ function aboutSection(): HTMLElement {
       'div',
       { class: 'ih-card ih-about' },
       h('p', {
-        text: 'InstaHost runs only in this browser. It has no account, backend, subscription, analytics, ads or remote code, and it never asks for your Instagram password or reads your session cookies.',
+        text: 'TheGram runs only in this browser. It has no account, backend, subscription, analytics, ads or remote code, and it never asks for your Instagram password or reads your session cookies.',
       }),
       h('p', {
-        text: 'Settings are stored in this browser profile. Each Instagram account you use here gets its own settings profile; see Profiles and accounts. This separates InstaHost settings only. It does not change what other people can see on Instagram.',
+        text: 'Settings are stored in this browser profile. Each Instagram account you use here gets its own settings profile; see Profiles and accounts. This separates TheGram settings only. It does not change what other people can see on Instagram.',
       }),
       h(
         'ul',
@@ -427,10 +427,10 @@ function aboutSection(): HTMLElement {
           text: 'Storage permission: keeps your settings, your settings profiles, the pause switch, and the usernames of the Instagram accounts you used here.',
         }),
         h('li', {
-          text: 'Downloads permission: saves the posts, reels and profile pictures you choose to download into your downloads folder, and shows their progress. InstaHost downloads only files from Instagram’s own media servers, and only when you click.',
+          text: 'Downloads permission: saves the posts, reels and profile pictures you choose to download into your downloads folder, and shows their progress. TheGram downloads only files from Instagram’s own media servers, and only when you click.',
         }),
         h('li', {
-          text: 'Access to www.instagram.com: adds InstaHost controls there, runs ghost mode’s script in Instagram pages (it only holds back the signals you choose and never sends anything), and lets the popup read the address of an Instagram tab for quick actions.',
+          text: 'Access to www.instagram.com: adds TheGram controls there, runs ghost mode’s script in Instagram pages (it only holds back the signals you choose and never sends anything), and lets the popup read the address of an Instagram tab for quick actions.',
         }),
         h('li', {
           text: 'Access to Instagram’s media servers: retrieves the photo or video you choose to save to Gallery. The file is stored in this browser for your Instagram account.',
@@ -595,7 +595,7 @@ if (app) {
       'header',
       { class: 'ih-topbar' },
       h('div', { class: 'ih-topbar-inner' },
-        h('div', { class: 'ih-brand' }, h('img', { class: 'ih-brand-mark', attrs: { src: '/icon/48.png', alt: '', width: '42', height: '42' } }), h('span', { text: 'InstaHost' })),
+        h('div', { class: 'ih-brand' }, h('img', { class: 'ih-brand-mark', attrs: { src: '/icon/48.png', alt: '', width: '42', height: '42' } }), h('span', { text: 'TheGram' })),
         h('div', { class: 'ih-topbar-search' },
           createSearchField(searchInput, 'Settings search', h('kbd', { class: 'ih-kbd', text: '/', attrs: { 'aria-hidden': 'true' } })),
           h('p', { class: 'ih-sr-only', text: 'Press / to search. Press Escape to clear.', attrs: { id: 'search-hint' } }),

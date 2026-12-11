@@ -2,7 +2,7 @@
  * Messages between extension pages and the content script. Only the popup
  * sends them, to the Instagram tab it is opened over.
  */
-export const STATUS_REQUEST = 'instahost:status';
+export const STATUS_REQUEST = 'thegram:status';
 
 export interface StatusRequest {
   type: typeof STATUS_REQUEST;
@@ -35,8 +35,8 @@ export function isTabStatus(message: unknown): message is TabStatus {
   return account === null || typeof account === 'string';
 }
 
-/** Sent by the content script's "InstaHost settings" menu entry; the background opens the dashboard. */
-export const OPEN_DASHBOARD = 'instahost:open-dashboard';
+/** Sent by the content script's "TheGram settings" menu entry; the background opens the dashboard. */
+export const OPEN_DASHBOARD = 'thegram:open-dashboard';
 
 export function isOpenDashboard(message: unknown): boolean {
   return typeof message === 'object' && message !== null && (message as { type?: unknown }).type === OPEN_DASHBOARD;
@@ -61,7 +61,7 @@ export function dashboardHash(message: unknown): string | null {
 }
 
 /** Sent by the dashboard to Instagram tabs: a content-free diagnostic report (adv.logs). */
-export const DIAGNOSTICS_REQUEST = 'instahost:diagnostics';
+export const DIAGNOSTICS_REQUEST = 'thegram:diagnostics';
 
 export interface TabDiagnostics {
   /** Feature statuses, with reasons for failed or unsupported ones. */
@@ -72,7 +72,7 @@ export interface TabDiagnostics {
   accountKnown: boolean;
   /** The kind of page, not its address: "home", "reels", "profile", … */
   page: string;
-  /** How many elements match each selector and label InstaHost relies on (counts only; src/instagram/selector-health.ts). */
+  /** How many elements match each selector and label TheGram relies on (counts only; src/instagram/selector-health.ts). */
   selectors?: Array<{ name: string; count: number }>;
 }
 

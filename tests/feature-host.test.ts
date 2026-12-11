@@ -72,7 +72,7 @@ beforeEach(() => {
       start(ctx) {
         alphaStarts.push(ctx);
         const node = ctx.doc.createElement('div');
-        node.setAttribute('data-instahost', 'alpha');
+        node.setAttribute('data-thegram', 'alpha');
         ctx.doc.body.append(node);
         ctx.scope.own(node);
         ctx.scope.listen(ctx.doc, 'click', () => alphaClicks++);
@@ -86,7 +86,7 @@ beforeEach(() => {
       start(ctx) {
         brokenStarts++;
         const node = ctx.doc.createElement('div');
-        node.setAttribute('data-instahost', 'broken');
+        node.setAttribute('data-thegram', 'broken');
         ctx.doc.body.append(node);
         ctx.scope.own(node);
         throw new Error('selector drift');
@@ -112,8 +112,8 @@ describe('FeatureHost', () => {
   it('starts enabled features and injects their styles', () => {
     host.apply(state());
     expect(host.status('alpha')).toBe('running');
-    expect(document.querySelector('[data-instahost="alpha"]')).not.toBeNull();
-    expect(document.head.querySelector('style[data-instahost="alpha"]')?.textContent).toBe('.alpha{}');
+    expect(document.querySelector('[data-thegram="alpha"]')).not.toBeNull();
+    expect(document.head.querySelector('style[data-thegram="alpha"]')?.textContent).toBe('.alpha{}');
     expect(host.dom.observing).toBe(true);
     expect(host.nav.active).toBe(true);
   });
@@ -121,7 +121,7 @@ describe('FeatureHost', () => {
   it('isolates a failing feature: cleans up after it and keeps others running', () => {
     host.apply(state());
     expect(host.status('broken')).toBe('failed');
-    expect(document.querySelector('[data-instahost="broken"]')).toBeNull();
+    expect(document.querySelector('[data-thegram="broken"]')).toBeNull();
     expect(host.status('alpha')).toBe('running');
     expect(host.diagnostics.entries().some((e) => e.source === 'broken' && e.event === 'failed')).toBe(true);
     // The failure detail is the error message only.
@@ -151,7 +151,7 @@ describe('FeatureHost', () => {
 
     expect(host.status('alpha')).toBe('stopped');
     expect(host.runningCount).toBe(0);
-    expect(document.querySelectorAll('[data-instahost]').length).toBe(0);
+    expect(document.querySelectorAll('[data-thegram]').length).toBe(0);
     expect(host.dom.observing).toBe(false);
     expect(host.dom.subscriberCount).toBe(0);
     expect(host.nav.active).toBe(false);
@@ -166,7 +166,7 @@ describe('FeatureHost', () => {
     host.apply(state({}, true));
     host.apply(state());
     expect(host.status('alpha')).toBe('running');
-    expect(document.querySelectorAll('div[data-instahost="alpha"]').length).toBe(1);
+    expect(document.querySelectorAll('div[data-thegram="alpha"]').length).toBe(1);
   });
 
   it('restarts a feature when one of its settings changes, with dependencies applied', () => {
@@ -177,14 +177,14 @@ describe('FeatureHost', () => {
     host.apply(state({ 'alpha.extra': false }));
     expect(alphaStarts).toHaveLength(2);
     expect(alphaStarts[1]?.values['alpha.extra']).toBe(false);
-    expect(document.querySelectorAll('div[data-instahost="alpha"]').length).toBe(1);
+    expect(document.querySelectorAll('div[data-thegram="alpha"]').length).toBe(1);
   });
 
   it('stops a feature when its master setting turns off', () => {
     host.apply(state());
     host.apply(state({ 'alpha.enabled': false }));
     expect(host.status('alpha')).toBe('stopped');
-    expect(document.querySelector('[data-instahost="alpha"]')).toBeNull();
+    expect(document.querySelector('[data-thegram="alpha"]')).toBeNull();
   });
 
   it('calls a feature’s idle hook whenever it does not run, but not when features stop for an account change', () => {
@@ -229,6 +229,6 @@ describe('FeatureHost', () => {
     host.stopAll();
     expect(host.runningCount).toBe(0);
     expect(getLiveScopeCount()).toBe(baselineScopes);
-    expect(document.querySelectorAll('[data-instahost]').length).toBe(0);
+    expect(document.querySelectorAll('[data-thegram]').length).toBe(0);
   });
 });

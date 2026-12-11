@@ -18,7 +18,7 @@ export interface NotesCard {
 const RESULT_TEXT = {
   saved: (name: string) => `Note about ${handle(name)} saved.`,
   deleted: (name: string) => `Note about ${handle(name)} deleted.`,
-  full: () => `You have ${NOTE_LIMIT} notes, the most InstaHost keeps. Delete one first.`,
+  full: () => `You have ${NOTE_LIMIT} notes, the most TheGram keeps. Delete one first.`,
   invalid: () => 'Enter an Instagram username, such as @someone. Notes about your own account are not kept.',
 };
 

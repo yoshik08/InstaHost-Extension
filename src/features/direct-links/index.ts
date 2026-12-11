@@ -18,7 +18,7 @@ import { queryWithin } from '../../instagram/query';
 import { DIRECT_LINKS } from '../catalog';
 
 const SHIM_HOSTS = new Set(['l.instagram.com', 'l.facebook.com']);
-export const REWRITTEN_ATTR = 'data-instahost-direct';
+export const REWRITTEN_ATTR = 'data-thegram-direct';
 
 /** Query parameters that only identify a click or a campaign. */
 export const TRACKING_PARAMS: readonly string[] = [
@@ -76,7 +76,7 @@ function startDirectLinks(ctx: FeatureContext): void {
   const SHIM_LINKS = 'a[href*="l.instagram.com"], a[href*="/linkshim/"], a[href*="l.facebook.com"]';
   const rewrite = (root: ParentNode) => {
     for (const link of queryWithin<HTMLAnchorElement>(root, SHIM_LINKS)) {
-      if (link.closest('[data-instahost]')) continue;
+      if (link.closest('[data-thegram]')) continue;
       const target = direct(link.href);
       if (!target) continue;
       originals.set(link, link.getAttribute('href') ?? link.href);
@@ -93,7 +93,7 @@ function startDirectLinks(ctx: FeatureContext): void {
     (event) => {
       if (event.defaultPrevented || event.button !== 0) return;
       const link = (event.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
-      if (!link || link.closest('[data-instahost]')) return;
+      if (!link || link.closest('[data-thegram]')) return;
       const target = direct(link.href);
       if (!target) return;
       event.preventDefault();

@@ -21,8 +21,8 @@ import { COPY_CLEAN_LINK } from '../catalog';
 import { writeClipboardText } from '../../ui/clipboard';
 
 export const CONTROL_NAME = 'copy-clean-link';
-const CONTROL_SELECTOR = `[data-instahost-control="${CONTROL_NAME}"]`;
-const FEATURE_SELECTOR = `[data-instahost-feature="${COPY_CLEAN_LINK.id}"]`;
+const CONTROL_SELECTOR = `[data-thegram-control="${CONTROL_NAME}"]`;
+const FEATURE_SELECTOR = `[data-thegram-feature="${COPY_CLEAN_LINK.id}"]`;
 const RESET_AFTER_MS = 1600;
 
 export const MESSAGES = {
@@ -41,8 +41,8 @@ const TITLES: Record<ControlState, string> = {
 };
 
 function markOwned(element: Element): void {
-  element.setAttribute('data-instahost', '');
-  element.setAttribute('data-instahost-feature', COPY_CLEAN_LINK.id);
+  element.setAttribute('data-thegram', '');
+  element.setAttribute('data-thegram-feature', COPY_CLEAN_LINK.id);
 }
 
 export function createControl(doc: Document, labelled = false): HTMLButtonElement {
@@ -50,7 +50,7 @@ export function createControl(doc: Document, labelled = false): HTMLButtonElemen
   button.type = 'button';
   button.className = 'ih-control';
   markOwned(button);
-  button.setAttribute('data-instahost-control', CONTROL_NAME);
+  button.setAttribute('data-thegram-control', CONTROL_NAME);
   button.setAttribute('data-state', 'idle');
   button.setAttribute('aria-label', MESSAGES.label);
   button.title = MESSAGES.label;

@@ -16,7 +16,7 @@ import type { FeatureContext, FeatureModule } from '../../core/feature';
 import { DISTRACTIONS as SELECT, SELECTORS } from '../../instagram/selectors';
 import { DISTRACTIONS } from '../catalog';
 
-export const QUIET_ATTR = 'data-instahost-quiet';
+export const QUIET_ATTR = 'data-thegram-quiet';
 export const EXPLORE_NOTE = 'explore-note';
 
 export type QuietReason = 'count' | 'stories-tray' | 'explore' | 'highlights' | 'social';
@@ -29,7 +29,7 @@ export function isCountText(text: string): boolean {
 /** The element to hide for a count text: its parent, when an action icon sits within a few levels and no media does. */
 export function countElement(text: Text): Element | null {
   const element = text.parentElement;
-  if (!element || element.closest('[data-instahost]') || element.querySelector('svg')) return null;
+  if (!element || element.closest('[data-thegram]') || element.querySelector('svg')) return null;
   let node: Element | null = element.parentElement;
   for (let depth = 0; node && depth < SELECT.countMaxDepth; depth++, node = node.parentElement) {
     if (node.matches(SELECTORS.postContainer) || node.querySelector('time, video, img')) return null;
@@ -59,7 +59,7 @@ export function isSocialContextText(text: string): boolean {
  */
 export function socialContextElement(text: Text): Element | null {
   let element = text.parentElement;
-  if (!element || element.closest('[data-instahost]')) return null;
+  if (!element || element.closest('[data-thegram]')) return null;
   let found: Element | null = null;
   for (let depth = 0; element && depth < 4; depth++, element = element.parentElement) {
     if (element.matches(`${SELECTORS.postContainer}, main, body, header, [role="main"], [role="dialog"]`)) break;
@@ -126,7 +126,7 @@ export function highlightsRow(items: readonly Element[]): Element | null {
   return row;
 }
 
-const NOTE_SELECTOR = `[data-instahost-control="${EXPLORE_NOTE}"]`;
+const NOTE_SELECTOR = `[data-thegram-control="${EXPLORE_NOTE}"]`;
 
 const STYLES = `
 [${QUIET_ATTR}] { display: none !important; }
@@ -212,7 +212,7 @@ function startDistractions(ctx: FeatureContext): void {
   const isHome = () => nav.url.pathname === '/';
   const hideTray = () => {
     const items = Array.from(doc.querySelectorAll(SELECT.storyItem)).filter(
-      (item) => !item.closest(`${SELECTORS.postContainer}, [role="dialog"], [data-instahost]`),
+      (item) => !item.closest(`${SELECTORS.postContainer}, [role="dialog"], [data-thegram]`),
     );
     const tray = storiesTray(items);
     if (tray) hide(tray, 'stories-tray');
@@ -221,15 +221,15 @@ function startDistractions(ctx: FeatureContext): void {
   // Explore grid and Home feed: a note in their place until the user asks to see the page, for this visit only.
   let revealed = false;
   const COVERS = {
-    explore: { title: 'Explore is hidden', body: 'Fewer distractions in InstaHost is hiding the Explore grid. Search still works.', show: 'Show Explore this time' },
-    feed: { title: 'Your feed is hidden', body: 'Fewer distractions in InstaHost is hiding the Home feed. Messages, search and profiles still work.', show: 'Show the feed this time' },
+    explore: { title: 'Explore is hidden', body: 'Fewer distractions in TheGram is hiding the Explore grid. Search still works.', show: 'Show Explore this time' },
+    feed: { title: 'Your feed is hidden', body: 'Fewer distractions in TheGram is hiding the Home feed. Messages, search and profiles still work.', show: 'Show the feed this time' },
   } as const;
   const note = doc.createElement('section');
-  note.setAttribute('data-instahost', '');
-  note.setAttribute('data-instahost-control', EXPLORE_NOTE);
-  note.setAttribute('aria-labelledby', 'instahost-explore-note-title');
+  note.setAttribute('data-thegram', '');
+  note.setAttribute('data-thegram-control', EXPLORE_NOTE);
+  note.setAttribute('aria-labelledby', 'thegram-explore-note-title');
   const title = doc.createElement('h2');
-  title.id = 'instahost-explore-note-title';
+  title.id = 'thegram-explore-note-title';
   const body = doc.createElement('p');
   const show = doc.createElement('button');
   show.type = 'button';
@@ -265,7 +265,7 @@ function startDistractions(ctx: FeatureContext): void {
 
   // Profile highlights: the row holding the highlight links, on any page.
   const hideHighlights = () => {
-    const items = Array.from(doc.querySelectorAll(SELECT.highlightItem)).filter((item) => !item.closest('[role="dialog"], [data-instahost]'));
+    const items = Array.from(doc.querySelectorAll(SELECT.highlightItem)).filter((item) => !item.closest('[role="dialog"], [data-thegram]'));
     const row = highlightsRow(items);
     if (row) hide(row, 'highlights');
   };
