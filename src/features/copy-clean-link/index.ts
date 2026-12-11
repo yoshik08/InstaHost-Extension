@@ -123,7 +123,7 @@ function startCopyCleanLink(ctx: FeatureContext): void {
 
   const process = (roots: readonly Element[]) => {
     const includeReels = showInReels && isReelsRoute(win.location.pathname);
-    const wanted = findUnits(roots, { includeReels }).filter((unit) => allowed(unit) && !unit.element.querySelector(CONTROL_SELECTOR));
+    const wanted = findUnits(roots, { includeReels, includePostPages: true }).filter((unit) => allowed(unit) && !unit.element.querySelector(CONTROL_SELECTOR));
     const plans = wanted.map(plan);
     for (const planned of plans) ensureControl(planned);
   };

@@ -144,7 +144,15 @@ function best(list: unknown): Candidate | null {
 
 export function extensionFor(url: string, kind: MediaFileKind): string {
   try {
-    const match = /\.([a-z0-9]{2,5})$/i.exec(new URL(url).pathname);
+    const parsed = new URL(url);
+    // The CDN converts on the way out: `…/photo.heic?stp=dst-jpg_e35` sends a
+    // JPEG (seen live, 2026-12-11), so the requested format wins over the path.
+    const converted = /(?:^|[_,])dst-([a-z0-9]{2,5})(?:_|$)/i.exec(parsed.searchParams.get('stp') ?? '');
+    if (converted) {
+      const format = converted[1]!.toLowerCase();
+      return format === 'jpeg' ? 'jpg' : format;
+    }
+    const match = /\.([a-z0-9]{2,5})$/i.exec(parsed.pathname);
     if (match) return match[1]!.toLowerCase();
   } catch {
     // fall through

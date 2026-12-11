@@ -7,7 +7,7 @@ Browser and Instagram Web limitations, and the supported alternatives.
 | Browser | Target | Build output | Tested version | Notes |
 | --- | --- | --- | --- | --- |
 | Chrome (desktop) | Manifest V3, service worker background | `.output/chrome-mv3/`, `.output/instahost-0.1.0-chrome.zip` | 156.0.8078.48 (smoke test, synthetic page) | Installs unpacked. |
-| Firefox (desktop) | Manifest V3, background scripts, Firefox 140 or later | `.output/firefox-mv3/`, `.output/instahost-0.1.0-firefox.zip` | 161.0.1 (smoke test, synthetic page) | Firefox release builds need a signed add-on for permanent installation. |
+| Firefox (desktop) | Manifest V3, background scripts, Firefox 140 or later | `.output/firefox-mv3/`, `.output/instahost-0.1.0-firefox.zip` | 161.0.1 (smoke test, synthetic page); 162.0 (live on instagram.com, 2026-12-11) | Firefox release builds need a signed add-on for permanent installation. |
 
 ### Firefox: minimum version and Android
 
@@ -19,6 +19,10 @@ Browser and Instagram Web limitations, and the supported alternatives.
 In Firefox MV3 the user can withhold or revoke the `https://www.instagram.com/*` host permission (about:addons → InstaHost → Permissions).
 Without it, the content script does not run and the popup cannot read any tab's address. The popup then says "Allow InstaHost to run on instagram.com to use this on the current tab." and shows an "Allow on instagram.com" button that calls `permissions.request`.
 Because the address of every tab is hidden in that state, the message appears on non-Instagram tabs too.
+
+### Firefox: add-on reloaded or updated under an open tab
+
+Firefox injects the content scripts again into tabs that are already open when the add-on is reloaded or updated, and the old copy stops without running its cleanup (seen live, Firefox 162, 2026-12-11). The new copy removes what the old one left (InstaHost's own elements, and its `data-instahost-*` marks on Instagram's elements) before it starts, so the page has one of each control without a reload. The App lock's cover and its page mark are left alone. Chrome does not inject into open tabs; there the old copy notices it is orphaned and offers "Reload".
 
 ### Firefox: settings after a restart
 
@@ -115,6 +119,8 @@ Downloads (`dl.posts`): **browser equivalent**.
 - **What is covered.** Photos, videos and every item of a carousel, from feed posts, post pages and the Reels viewer, in the largest version Instagram offers to this account. Stories and profile pictures are covered by Story tools and Profile tools. Audio extraction is an opt-in reel button. It works only when Instagram serves the reel as separate video and audio tracks (a DASH manifest), and saves that track as `.m4a` without converting it to MP3. Voice messages get a button only when Instagram plays them from a regular file; whether it does is unverified, and `blob:` voice notes cannot be saved. A quality picker is not done yet.
 - **How files are found.** One request to Instagram's media-info endpoint per click, with the browser's session (ARCHITECTURE.md, "Downloads"). If Instagram changes or removes that endpoint, downloads fail with "Couldn't read this post's files" and nothing else is affected. After a "slow down" answer every download pauses for at least 30 seconds.
 - **Permitted content.** Only media the signed-in account can already open is returned by Instagram. View-once and disappearing messages are never downloaded (see below). An owner's choice to disallow downloads of their reels is not yet detected; InstaHost does not know which field carries it on the web.
+- **Post pages (2026-12-11).** A post opened on its own page or in the post dialog has no `<article>` in Instagram's markup; InstaHost recognizes it from its own Like–Comment–Share row instead, and only for Downloads and Copy clean link (filters leave a post you opened alone).
+- **File type (2026-12-11).** Instagram stores many photos as HEIC but sends JPEG (`stp=dst-jpg…` in the address); files are named for what is actually sent.
 - **Progress** counts finished files ("2 of 5"). A single large video shows a spinner, not a percentage.
 - **Firefox and Chrome** both save to the default download folder, in an `InstaHost` subfolder unless that option is off. If the browser is set to ask where to save each file, it asks for each one.
 - **HD (2026-12-09).** InstaHost saves the largest photo and video version Instagram lists for this account. Instagram sometimes serves a higher-quality video only as separate DASH video and audio tracks. Combining them would mean re-encoding or muxing in the browser, which InstaHost does not do, so those tracks are not offered as a video download (the audio track alone is, through the audio button).

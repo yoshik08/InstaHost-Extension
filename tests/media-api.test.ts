@@ -64,6 +64,15 @@ describe('parsing', () => {
     expect(extensionFor('https://x.fbcdn.net/a/b.webp?x=1', 'image')).toBe('webp');
     expect(extensionFor('https://x.fbcdn.net/a/b', 'video')).toBe('mp4');
   });
+
+  it('names a converted image by the format the CDN sends, not the stored one', () => {
+    // Live Firefox 2026-12-11: a ".heic" path with stp=dst-jpg… downloaded as JPEG bytes named .heic.
+    expect(extensionFor('https://scontent.cdninstagram.com/v/t51/123_n.heic?stp=dst-jpg_e35_tt6&_nc_ht=x', 'image')).toBe('jpg');
+    expect(extensionFor('https://scontent.cdninstagram.com/v/t51/123_n.jpg?stp=dst-jpg_s150x150_tt6', 'image')).toBe('jpg');
+    expect(extensionFor('https://scontent.cdninstagram.com/v/t51/123_n.heic?stp=c0.0.1080.1080a_dst-webp_e15', 'image')).toBe('webp');
+    expect(extensionFor('https://scontent.cdninstagram.com/v/t51/123_n.heic?stp=dst-jpeg', 'image')).toBe('jpg');
+    expect(extensionFor('https://scontent.cdninstagram.com/v/t51/123_n.heic', 'image')).toBe('heic');
+  });
 });
 
 describe('audio tracks', () => {

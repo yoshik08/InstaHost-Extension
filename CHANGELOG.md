@@ -17,8 +17,17 @@
 - Ghost mode's WebSocket wrapper made Chrome file Instagram's late sends as InstaHost errors.
 - Short dashboard pages stretched to the sidebar's height; empty cards floated their titles.
 
+### Fixed (found on live Instagram in Firefox, 2026-12-11)
+- Photos Instagram stores as HEIC but sends as JPEG were saved with a `.heic` name; they are now named `.jpg`.
+- A post opened on its own page or in the post dialog had no Download or Copy link button.
+- After Firefox reloaded or updated InstaHost under an open tab, every stylesheet and the Ghost button were there twice.
+- After the first-run welcome, the dashboard stayed scrolled past its title and focus was left on a hidden button.
+
+### Verified live in Firefox 162
+- Install from the store zip, first-run welcome, popup and dashboard with no InstaHost console errors, a keyboard settings change (PRD 2, effect), navigation (PRD 3), downloads with cancel (PRD 5), a filter on and off (PRD 6), the kill switch (PRD 7), Ghost mode holding a story view, focus rings and the narrow dashboard. Not yet: restart persistence (needs a signed build), account switching, extended browsing.
+
 ### Verified live in Chrome
-- Kill switch (PRD 7), a filter off and on (PRD 6), download with cancel and failure recovery (PRD 5), Reels auto-scroll, Notification history, pinned people in the Share list, Ghost button. Firefox has not been checked live yet.
+- Kill switch (PRD 7), a filter off and on (PRD 6), download with cancel and failure recovery (PRD 5), Reels auto-scroll, Notification history, pinned people in the Share list, Ghost button.
 
 ## 0.1.0 (first release candidate, 2026-12-09)
 

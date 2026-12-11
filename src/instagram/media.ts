@@ -43,6 +43,36 @@ export function isReelsRoute(pathname: string): boolean {
 export interface FindUnitsOptions {
   /** Recognize Reels-viewer items. Pass isReelsRoute(location.pathname). */
   includeReels: boolean;
+  /**
+   * Recognize the post on its own page (/p/<code>/) and in the post dialog, which
+   * have no <article> (seen live, 2026-12-11). For controls placed beside the
+   * actions; filters leave the post a person opened alone.
+   */
+  includePostPages?: boolean;
+}
+
+/**
+ * A post shown without an <article>: the block around its action row that holds
+ * exactly one Like (the post's own), so comment hearts and other posts stay out.
+ * Starts from the post's Share icon or from anything inside that action row.
+ */
+export function postBlockFor(node: Element): Element | null {
+  const doc = node.ownerDocument;
+  const body = doc.body;
+  if (node.closest(SELECTORS.postContainer)) return null;
+  const path = doc.defaultView?.location.pathname ?? '';
+  if (isReelsRoute(path) || !(parseMediaPath(path) || node.closest('[role="dialog"]'))) return null;
+  // The action row: the nearest ancestor with Like, Comment and Share.
+  let row: Element | null = node;
+  while (row && row !== body && row.querySelectorAll(SELECTORS.labelledIcon).length < ACTION_ROW_MIN_ICONS) row = row.parentElement;
+  if (!row || row === body || !row.querySelector(SELECTORS.shareIcon)) return null;
+  if (row.querySelectorAll(SELECTORS.likeIcon).length !== 1) return null;
+  let block = row;
+  for (let parent = block.parentElement; parent && parent !== body && !parent.matches('main, [role="main"], [role="dialog"]'); parent = parent.parentElement) {
+    if (parent.querySelectorAll(SELECTORS.likeIcon).length > 1) break;
+    block = parent;
+  }
+  return block;
 }
 
 /** Media units inside or around the given roots, without duplicates. */
@@ -53,6 +83,14 @@ export function findUnits(roots: readonly Element[], options: FindUnitsOptions):
     if (enclosing) found.set(enclosing, 'post');
     for (const article of Array.from(root.querySelectorAll(SELECTORS.postContainer))) {
       found.set(article, 'post');
+    }
+    if (options.includePostPages && !options.includeReels) {
+      // A re-rendered action row brings its Share icon along, so looking from Share is enough.
+      const shares = root.matches(SELECTORS.shareIcon) ? [root] : Array.from(root.querySelectorAll(SELECTORS.shareIcon));
+      for (const share of shares) {
+        const block = postBlockFor(share);
+        if (block) found.set(block, 'post');
+      }
     }
     if (!options.includeReels) continue;
     const icons = root.matches(SELECTORS.likeIcon)
@@ -71,6 +109,8 @@ export function findUnits(roots: readonly Element[], options: FindUnitsOptions):
 export function unitForControl(control: Element): MediaUnit | null {
   const article = control.closest(SELECTORS.postContainer);
   if (article) return { element: article, surface: 'post' };
+  const block = postBlockFor(control);
+  if (block) return { element: block, surface: 'post' };
   const reel = reelUnitFor(control);
   return reel ? { element: reel, surface: 'reels' } : null;
 }

@@ -70,6 +70,31 @@ describe('first-run welcome', () => {
     expect(await welcomeItem.getValue()).toBe('done');
     expect((await loadState({ account: null })).values).toEqual(before);
   });
+
+  it('once closed, leaves #welcome, returns to the top and moves focus to the status line', async () => {
+    await welcomeItem.setValue('pending');
+    history.replaceState(null, '', '/options.html#welcome');
+    const status = document.createElement('p');
+    status.className = 'ih-quick-status';
+    const { el } = await mount();
+    el.after(status);
+    const host = document.createElement('div');
+    host.append(el, status);
+    document.body.append(host);
+    const scrolled: unknown[] = [];
+    const original = window.scrollTo;
+    window.scrollTo = ((...args: unknown[]) => scrolled.push(args)) as typeof window.scrollTo;
+    try {
+      el.querySelector<HTMLButtonElement>('.ih-btn-primary')!.click();
+      await flush();
+    } finally {
+      window.scrollTo = original;
+    }
+    expect(location.hash).toBe('');
+    expect(scrolled).toHaveLength(1);
+    expect(document.activeElement).toBe(status);
+    expect(status.textContent).toMatch(/standard settings/);
+  });
 });
 
 describe('keyboard shortcuts card', () => {

@@ -39,6 +39,34 @@ Commands come from `package.json` and the npm lockfile (`package-lock.json`). Al
   - Confirmed by reverting only the CLI-path correction: every suite failed again. With the fix, 6 of 6 runs from a lower-case working directory passed.
 - `npm run smoke` needs Node 22.18+ or 23.6+ (built-in TypeScript type stripping, used to import the fixture module). It drives the locally installed browsers through `puppeteer-core`. `CHROME_PATH` and `FIREFOX_PATH` override the default Windows install paths. It never contacts Instagram: requests to `https://www.instagram.com/` are answered with the markup from `tests/fixtures/instagram.ts` (a profile page at `/smoke.someone/`, `{}` for `/api/` paths), and all other requests are aborted. Downloads are therefore checked only up to the media-info request.
 
+## Live, Firefox, 2026-12-11 (owner's signed-in account, real input)
+
+Firefox 162.0 on Windows 11, InstaHost installed through `about:debugging` → *Load Temporary Add-on* from `.output/instahost-0.1.0-firefox.zip` (the store package), later from `.output/firefox-mv3/` after fixes. Driven with real mouse and keyboard (Windows `SendInput` from PowerShell, desktop screenshots); page state read in the Web Console (`copy()` to the clipboard, counts only). Settings changed for a check were put back (Fewer distractions, Clean feed, Ghost mode).
+
+| Check | Result |
+| --- | --- |
+| Install from the store zip | pass: installs as a temporary add-on; the first-run welcome opens by itself (not observable in the headless smoke); host access to www.instagram.com granted ("Can always read and change data on this site") |
+| PRD 1, popup and dashboard | pass: both render; the popup names the signed-in account. Multiprocess Browser Console filtered for `moz-extension` and `instahost`: no InstaHost errors, only Firefox's own "older version will be disabled" notices from the reloads |
+| PRD 2, keyboard change (effect) | pass: in the dashboard, Tab to Feed and Explore, Enter, Tab to Clean feed's switch, Space: "Suggested for you" returned on the feed; Space again hid it. Restart persistence still needs a signed build |
+| PRD 3, feed → Reels → Messages × 3 by Instagram's rail | pass: every round one download control per post (4 posts), 14 controls and 40 InstaHost nodes on the feed each time, 0 controls left in Messages |
+| PRD 5, download, cancel | pass: a 35.6 MB reel saved to `Downloads/InstaHost/collegelife/` (valid MP4), a 6 MB one to `claudeai/`; pressing the button during a download cancelled it (Firefox's list: "Canceled", no file left) |
+| PRD 5, file type | **failed, fixed, pass**: a photo saved as `….heic` held JPEG bytes (the CDN path ends in `.heic`, `stp=dst-jpg…` converts it). `extensionFor` now takes the format from `stp`; the same post then saved as `….jpg` (JPEG bytes) |
+| PRD 6, a filter on and off (popup search "hide like counts" → "Turn on Fewer distractions") | pass: counts and "Liked by" hidden, back when the option was turned off |
+| PRD 7, kill switch from the popup | pass: 39 InstaHost nodes → 0, suggestions back, the comments dialog still opens; resume → 39 again |
+| Add-on reloaded under an open tab | **failed, fixed, pass**: Firefox injects the content script again and leaves the old copy's DOM: every stylesheet twice, two Ghost buttons. The new copy now clears the leftovers first (`src/core/leftovers.ts`); after a reload under the tab: one of each stylesheet, one Ghost button, one control per post |
+| A post on its own page (`/p/<code>/`) | **failed, fixed, pass**: no `<article>` there, so no Download or Copy link. Now found from the post's own action row (`postBlockFor`); both buttons appear beside Share and work. Chrome has the same markup (not re-checked live in Chrome) |
+| Video controls on feed videos | pass: picture in picture, speed and seek bar shown on hover |
+| Popup Copy clean link on a post page | pass: clipboard `https://www.instagram.com/p/<code>/` |
+| Ghost mode, story view | pass in this browser: turned on from the popup, opened a story; the Ghost button showed 1 and the popup "Held back on this tab: 1 story view". What the other account sees was not checked from a second account in Firefox |
+| Focus ring | pass: visible on each Tab stop in the popup and the dashboard |
+| Dashboard below 760 px | pass: at 700 px the sidebar becomes a Section menu, no horizontal overflow |
+
+After the fixes (same day): `npm run typecheck` clean, `npm test` 812 of 812 in 76 files, `npm run package`, `npm run lint:firefox` 0 errors; smoke from the new zips unpacked into new folders: Chrome 102 of 102, Firefox 98 of 98 plus the 3 known not-verifiable steps; `npm run ui-audit` 0 errors in both.
+
+Not done in Firefox: PRD 2 restart persistence (temporary add-ons are removed on restart; needs AMO signing), PRD 4 (a second account), PRD 8 (no extended comparison was run).
+
+Small finding, fixed afterwards: after the welcome closed, the dashboard stayed scrolled to where the welcome was (the "Settings" title under the sticky bar) and focus was left on the hidden button. Closing it now drops `#welcome`, returns to the top and focuses the status line (`tests/welcome.test.ts`); not re-checked live.
+
 ## Store submission run, 2026-12-11
 
 On the tree after `35277e4` plus the store material (no extension code changed): `npm run typecheck` clean; `npm test` 802 of 802 in 74 files; `npm run package` → `instahost-0.1.0-chrome.zip` (396.1 kB), `instahost-0.1.0-firefox.zip` (396.2 kB), `instahost-0.1.0-sources.zip`; `npm run lint:firefox` 0 errors, 1 known warning (Firefox for Android). **Source reproducibility:** the sources zip unpacked into an empty folder, `npm ci && npm run build:firefox` → all 31 files of `.output/firefox-mv3` byte-identical (SHA-256) to the package. Smoke from the zips unpacked into new folders: Chrome 102 of 102; Firefox 98 of 98 plus 3 not verifiable (first-run tab, extension-page console, framed App lock form). `npm run ui-audit`: 0 errors in both; Firefox's 6 "not verifiable" notes for focus and narrow layout as before. `npm run screenshots`: 6 screenshots and 2 promo tiles. Live checks unchanged: see docs/store/SUBMIT.md "Gate".
@@ -461,13 +489,13 @@ These remain PRD check 8's live part.
 
 | # | Check | Chrome (packaged, synthetic) | Firefox (packaged, synthetic) | Live instagram.com |
 | --- | --- | --- | --- | --- |
-| 1 | Clean install; popup and dashboard open without errors | pass: installs from the zip's contents, popup and dashboard render, no console or page errors | pass with a limit: installs as a temporary add-on, popup and dashboard render; this harness cannot read Firefox's extension-page console, so the Browser Console check stays manual | pending |
-| 2 | Keyboard settings change takes effect and persists after a restart | pass: keyboard change removes post buttons live; the setting survives a browser restart | effect pass; restart persistence pending (temporary add-ons are removed on restart; needs a signed build) | pending |
-| 3 | Feed → reels → messages without duplicate controls or stale actions | pass: three rounds of client-side navigation leave one control per post, none left over, and the action looks up the post now shown | pass (same step) | Chrome pass (2026-12-11, three rounds); Firefox pending |
+| 1 | Clean install; popup and dashboard open without errors | pass: installs from the zip's contents, popup and dashboard render, no console or page errors | pass with a limit: installs as a temporary add-on, popup and dashboard render; this harness cannot read Firefox's extension-page console, so the Browser Console check stays manual | Firefox pass (2026-12-11: from the store zip, no InstaHost errors in the Browser Console); Chrome pending |
+| 2 | Keyboard settings change takes effect and persists after a restart | pass: keyboard change removes post buttons live; the setting survives a browser restart | effect pass; restart persistence pending (temporary add-ons are removed on restart; needs a signed build) | Firefox effect pass (2026-12-11, keyboard only); restart persistence pending in Firefox (signed build) and live in Chrome |
+| 3 | Feed → reels → messages without duplicate controls or stale actions | pass: three rounds of client-side navigation leave one control per post, none left over, and the action looks up the post now shown | pass (same step) | Chrome pass (2026-12-11, three rounds); Firefox pass (2026-12-11, three rounds) |
 | 4 | Account switch keeps settings and history isolated | pass: settings follow each account; per-account history is fixture-tested | pass (same) | pending |
-| 5 | Permitted download, completion, cancellation or failure recovery | partial: the button, destination menu, media lookup and Save to Gallery (a synthetic file into the real IndexedDB) pass; completion, cancel, retry and failure are fixture-tested; a real file from Instagram's CDN cannot be fetched offline | partial (same) | Chrome pass (2026-12-10/11: completion, cancel, failure message and recovery); Firefox pending |
-| 6 | Feed filter on and off restores content | pass: Clean feed's sponsored post, and "Hide posts marked as AI", hide and return live | pass (same) | Chrome pass (2026-12-11, Fewer distractions counts); Firefox pending |
-| 7 | Kill switch removes controls; native interactions still work | pass: controls, styles and OLED colors go, Instagram's Share still receives clicks, ghost mode releases | pass (same) | Chrome pass (2026-12-11, real popup); Firefox pending |
+| 5 | Permitted download, completion, cancellation or failure recovery | partial: the button, destination menu, media lookup and Save to Gallery (a synthetic file into the real IndexedDB) pass; completion, cancel, retry and failure are fixture-tested; a real file from Instagram's CDN cannot be fetched offline | partial (same) | Chrome pass (2026-12-10/11: completion, cancel, failure message and recovery); Firefox pass (2026-12-11: completion, cancel; a .heic naming bug fixed) |
+| 6 | Feed filter on and off restores content | pass: Clean feed's sponsored post, and "Hide posts marked as AI", hide and return live | pass (same) | Chrome pass (2026-12-11, Fewer distractions counts); Firefox pass (2026-12-11, same) |
+| 7 | Kill switch removes controls; native interactions still work | pass: controls, styles and OLED colors go, Instagram's Share still receives clicks, ghost mode releases | pass (same) | Chrome pass (2026-12-11, real popup); Firefox pass (2026-12-11, real popup, 39 → 0 → 39 nodes) |
 | 8 | Extended browsing with and without the extension; scrolling and observer counts | synthetic: nodes and listeners identical at 20 and 80 rounds; a forced-layout cost found and fixed (see "Performance (synthetic)"); frame rate not measured | not run: `scripts/perf.mjs` reads Chrome's DevTools metrics, which Firefox's WebDriver BiDi does not offer | pending |
 
 **Other P4 items:**
@@ -476,7 +504,7 @@ These remain PRD check 8's live part.
 - Store material: PRIVACY.md, CHANGELOG.md (with "Not verified yet"), `docs/store/listing.md` (descriptions, single purpose, permission justifications, data usage, reviewer notes), six 1280×800 screenshots from synthetic pages in `docs/store/screenshots/`, icons at 16, 32, 48, 96 and 128 px, the sources zip and README build steps for reviewers.
 - **Blocked:** a signed Firefox build. Signing on addons.mozilla.org needs the owner's AMO account and API keys, and it is an outward-facing submission. Firefox restart persistence (check 2) waits for it.
 
-**Release readiness: not ready.** Every check on synthetic pages passes or is recorded as partial with the reason. Live: checks 3, 5, 6 and 7 pass in Chrome (2026-12-11); checks 1, 2, 4 and 8 live in Chrome, and every live check in Firefox, are still to do.
+**Release readiness: not ready.** Every check on synthetic pages passes or is recorded as partial with the reason. Live (2026-12-11): checks 3, 5, 6 and 7 pass in both browsers; 1 passes in Firefox; 2's effect passes in Firefox. Still to do: 1 and 2 live in Chrome, 2's restart persistence in Firefox (signed build), 4 in both (a second account), 8 in both.
 
 ## Known issues
 

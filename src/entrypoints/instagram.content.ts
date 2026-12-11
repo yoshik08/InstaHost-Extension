@@ -8,6 +8,7 @@ import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { ContentRuntime } from '../core/content-runtime';
 import { quietDiagnosticsConsole } from '../core/diagnostics';
+import { clearLeftovers } from '../core/leftovers';
 import { isContextInvalidated, isDiagnosticsRequest, isStatusRequest, type TabStatus } from '../core/messages';
 import { FEATURES } from '../features/catalog';
 import { ghostStatus } from '../features/ghost-mode';
@@ -18,6 +19,9 @@ export default defineContentScript({
   matches: ['https://www.instagram.com/*'],
   runAt: 'document_idle',
   main(ctx) {
+    // Firefox injects this script again into open tabs after a reload or update of the add-on, and
+    // the old copy's controls and styles are still in the page with nobody to remove them.
+    clearLeftovers(document);
     const runtime = new ContentRuntime({ doc: document, win: window, modules: FEATURE_MODULES, catalog: FEATURES });
     runtime.start();
 

@@ -18,13 +18,14 @@ Everything a script can do is done (see "Ready" below). The remaining steps need
 
 ## Gate: do these before submitting (CLAUDE.md, PRD.md "Core release acceptance checks")
 
-PRD.md treats a failed or missing core check in either browser as a release blocker. As of 2026-12-11:
+PRD.md treats a failed or missing core check in either browser as a release blocker. As of 2026-12-11, after the live Firefox round (TESTING.md, "Live, Firefox, 2026-12-11"):
 
-- **Firefox, live:** not started. Firefox on this machine is not signed in to Instagram. Sign in, load `.output/firefox-mv3` through `about:debugging` → *Load Temporary Add-on*, then run PRD checks 1, 3, 5, 6 and 7 the way TESTING.md "Live, Chrome, 2026-12-11" did, plus TESTING.md "Outstanding live checks" item 4 (Browser Console, focus ring, narrow layout).
+- **Done live in both browsers:** PRD 3, 5, 6 and 7. In Firefox also PRD 1, the effect half of PRD 2, focus rings and the narrow dashboard.
 - **Firefox, restart persistence (PRD 2):** needs a signed build. Either submit an unlisted build first (`npm run sign:firefox -- --unlisted`; the public listing then starts at 0.1.1), or check it with the listed build once AMO approves it.
+- **Chrome, PRD 1 and 2 live:** install the Chrome zip in a clean profile, change a setting by keyboard, restart Chrome.
 - **PRD 4 (account switch):** needs a second Instagram account, in both browsers.
 - **PRD 8 (extended browsing):** a live comparison with and without InstaHost, in both browsers.
-- **Chat bar fix (`35277e4`):** restart Chrome straight into a chat and confirm no buttons sit above the loading skeleton.
+- **Re-check in Chrome:** the post-page buttons and the welcome scroll fix from the Firefox round, and the chat bar fix (`35277e4`: restart Chrome straight into a chat; no buttons above the loading skeleton).
 
 If you submit before these pass, keep the store description honest: TESTING.md is the record of what was verified, and listing.md's description names features that are fixture-tested but not all live-verified.
 

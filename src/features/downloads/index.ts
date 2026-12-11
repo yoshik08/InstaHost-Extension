@@ -342,7 +342,7 @@ function startDownloads(ctx: FeatureContext): void {
 
   const process = (roots: readonly Element[]) => {
     const includeReels = showInReels && isReelsRoute(win.location.pathname);
-    const plans = findUnits(roots, { includeReels }).filter(allowed).map(plan);
+    const plans = findUnits(roots, { includeReels, includePostPages: true }).filter(allowed).map(plan);
     for (const planned of plans) ensureControl(planned);
     for (const root of roots) ensureVoice(root);
   };

@@ -86,6 +86,14 @@ export function createWelcomeCard(onError: (message: string) => void): WelcomeCa
     element.hidden = true;
     const done = element.parentElement?.querySelector<HTMLElement>('.ih-quick-status');
     if (done) done.textContent = message;
+    // The page opened at #welcome, scrolled to the card: once it is gone, start from the top with the
+    // page title in view (seen live in Firefox, 2026-12-11), and keep focus off the hidden button.
+    if (location.hash === '#welcome') history.replaceState(null, '', location.pathname + location.search);
+    window.scrollTo({ top: 0 });
+    if (done) {
+      done.tabIndex = -1;
+      done.focus({ preventScroll: true });
+    }
   };
   apply.addEventListener('click', () => {
     const start = chosen();
