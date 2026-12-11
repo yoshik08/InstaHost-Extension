@@ -262,6 +262,12 @@ export const SIMPLIFY = {
 export const STORIES = {
   /** Media shown in the viewer, largest first by area when several match. */
   media: '[role="dialog"] img[srcset], [role="dialog"] video, section img[srcset], section video',
+  /**
+   * Everything that may be a story picture, for telling the open story from
+   * the neighbours' preview cards by drawn size (src/instagram/video-strip.ts).
+   * Broad on purpose: profile pictures are small and never the largest.
+   */
+  anyMedia: 'video, img',
 } as const;
 
 /**

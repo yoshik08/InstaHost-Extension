@@ -38,6 +38,25 @@ Commands come from `package.json` and the npm lockfile (`package-lock.json`). Al
   - Confirmed by reverting only the CLI-path correction: every suite failed again. With the fix, 6 of 6 runs from a lower-case working directory passed.
 - `npm run smoke` needs Node 22.18+ or 23.6+ (built-in TypeScript type stripping, used to import the fixture module). It drives the locally installed browsers through `puppeteer-core`. `CHROME_PATH` and `FIREFOX_PATH` override the default Windows install paths. It never contacts Instagram: requests to `https://www.instagram.com/` are answered with the markup from `tests/fixtures/instagram.ts` (a profile page at `/smoke.someone/`, `{}` for `/api/` paths), and all other requests are aborted. Downloads are therefore checked only up to the media-info request.
 
+## Story video strip fix, 2026-12-11
+
+Owner's screenshots: on stories the speed and picture-in-picture buttons sat in the middle of the open story and showed on the neighbours' preview cards. Run in a Linux cloud container (Node 22.23.5, Chrome for Testing 158.0.8127.88 at `/usr/bin/google-chrome`; no Firefox installed there):
+
+| Command | Result |
+| --- | --- |
+| `npm ci` | ok |
+| `npm run typecheck` | pass, 0 errors |
+| `npm test` | 815 of 815 in 75 files (new: `tests/story-video-strip.test.ts`, 13 tests; one assertion in `tests/video-speed.test.ts` updated, because the strip is now centred on the toggle, which leaves it in the same place for a 28 px toggle) |
+| `npm run build` | ok, both browsers |
+| `CHROME_PATH=/usr/bin/google-chrome node scripts/smoke-browsers.mjs chrome` | 104 of 104 pass, with two new steps "video strip on stories". The first measures a card while it is scaled to 45%, as it is while sliding in, then shows it at full size: speed button 8 px left of the header's mute toggle, centres level (0 px). The second fires `play` on the open story: the preview card's strip is `display: none` and its seek bar is marked, while the open story's strip shows. |
+| Same smoke, old `src/` (stashed) with the new steps | both new steps **fail**: button 273 px below the toggle and overlapping it (`gap -40`), preview strip shown. The steps reproduce the screenshots. |
+| `CHROME_PATH=/usr/bin/google-chrome node scripts/ui-audit.mjs chrome` | 0 issues on every surface |
+| Firefox smoke and UI audit | **not run**: Firefox is not installed in that container |
+
+Known issue seen in that container: during the Chrome smoke, its network proxy refused 20 connections from the browser to `www.instagram.com:443`. Page requests are answered by the harness's interception, so something outside it tried to connect, probably the browser's own preconnects or the extension's background. Nothing reached Instagram. Not investigated.
+
+Outstanding live checks: on instagram.com, open a video story, hover it, then move to the next person's story. The speed and picture-in-picture buttons sit in the header, left of the mute toggle, and stay there after the slide. Neither neighbour's preview card shows buttons or a seek bar. Repeat in Firefox.
+
 ## Chat bar placement fix, 2026-12-11
 
 `npm run typecheck` clean; `npm test` 802 of 802 (new: no chat bar over the loading skeleton, then one bar in the header). `npm run build`, then `npm run smoke`: no failures in Chrome or Firefox (Firefox's 3 known not-verifiable steps). `npm run ui-audit`: `instagram-chat` 0 issues in both. Synthetic chat pages (unit fixtures, smoke, UI audit) now include a message box, since InstaHost places the chat bar's fallback only once one exists. Live check outstanding: restart Chrome straight into a chat (`/direct/t/<id>/`) and confirm no buttons appear above the skeleton and that both appear beside the call buttons once the chat loads.

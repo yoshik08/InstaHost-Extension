@@ -20,12 +20,16 @@ import {
   addStripControl,
   ensureStrip,
   isolateControlEvents,
+  isStoryPreview,
   NEAR_ATTR,
+  ON_VIDEO_ATTR,
+  PREVIEW_ATTR,
   releaseStripControl,
   STRIP_SELECTOR,
   STRIP_STYLES,
   trackStripHover,
   videoAnchor,
+  watchStoryPreviews,
 } from '../../instagram/video-strip';
 import { createIcon } from '../../ui/icons';
 import { isReelsRoute, resolveMediaRef } from '../../instagram/media';
@@ -194,7 +198,7 @@ ${PIP_SELECTOR}:focus-visible { opacity: 1; outline: 2px solid #4cb5f9; outline-
 `;
 
 function startVideoControls(ctx: FeatureContext): void {
-  const { doc, win, scope, values, dom } = ctx;
+  const { doc, win, scope, values, dom, nav } = ctx;
   const seekOn = values[VIDEO_CONTROLS.seekBar] === true;
   const pipOn = values[VIDEO_CONTROLS.pip] === true && pipSupported(doc);
   const muteOn = values[VIDEO_CONTROLS.alwaysMute] === true;
@@ -237,6 +241,8 @@ function startVideoControls(ctx: FeatureContext): void {
       const wrap = doc.createElement('div');
       wrap.setAttribute('data-instahost', '');
       wrap.setAttribute('data-instahost-control', SEEK_NAME);
+      wrap.setAttribute(ON_VIDEO_ATTR, '');
+      wrap.toggleAttribute(PREVIEW_ATTR, isStoryPreview(video, doc, win));
       input = doc.createElement('input');
       input.type = 'range';
       input.min = '0';
@@ -272,8 +278,8 @@ function startVideoControls(ctx: FeatureContext): void {
     control.title = active ? 'Close picture in picture' : 'Picture in picture';
   };
 
-  const ensurePip = (video: HTMLVideoElement) => {
-    const strip = ensureStrip(video, doc, win);
+  const ensurePip = (video: HTMLVideoElement, place = false) => {
+    const strip = ensureStrip(video, doc, win, place);
     if (!strip || strip.querySelector(`:scope > ${PIP_SELECTOR}`)) return;
     const control = doc.createElement('button');
     control.type = 'button';
@@ -310,10 +316,15 @@ function startVideoControls(ctx: FeatureContext): void {
       doc,
       'play',
       (event) => {
-        if (event.target instanceof HTMLVideoElement) process([event.target]);
+        const video = event.target;
+        if (!(video instanceof HTMLVideoElement)) return;
+        if (seekOn) ensureSeek(video);
+        if (pipOn) ensurePip(video, true);
       },
       capture,
     );
+    // In the story viewer, only the open story keeps its controls, not the neighbours' preview cards.
+    watchStoryPreviews(doc, win, scope, nav);
   }
   if (seekOn) {
     for (const type of ['timeupdate', 'durationchange', 'loadedmetadata', 'emptied', 'seeked']) {
@@ -500,7 +511,7 @@ function startVideoControls(ctx: FeatureContext): void {
   if (seekOn || pipOn) {
     scope.add(dom.subscribe(process));
     if (doc.body) process([doc.body]);
-    if (pipOn) trackStripHover(doc, (type, handler) => scope.listen(doc, type, handler, { capture: true }));
+    if (pipOn) trackStripHover(doc, win, (type, handler) => scope.listen(doc, type, handler, { capture: true }));
   }
 
   // Keyboard shortcuts: one listener on the document, acting on the video being watched.

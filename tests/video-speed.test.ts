@@ -68,7 +68,9 @@ describe('Video speed', () => {
     host.apply(state());
     const control = controls()[0]!;
     expect(control.parentElement!.style.getPropertyValue('--ih-strip-right')).toBe(`${570 - 530 + 8}px`);
-    expect(control.parentElement!.style.getPropertyValue('--ih-strip-bottom')).toBe('12px');
+    // Centred on the 28px toggle (12px up, so its centre is 26px up), shifted down half its own height: level with it.
+    expect(control.parentElement!.style.getPropertyValue('--ih-strip-bottom')).toBe('26px');
+    expect(control.parentElement!.style.getPropertyValue('--ih-strip-shift')).toBe('translateY(50%)');
     const css = document.head.querySelector(`style[data-instahost="${VIDEO_SPEED.id}"]`)!.textContent!;
     expect(css).toContain('opacity: 0;');
     expect(css).toContain(`:hover > [data-instahost-strip] > ${CONTROL}`);
@@ -154,7 +156,7 @@ describe('strip visibility under Instagram overlays', () => {
     const { NEAR_ATTR, trackStripHover } = await import('../src/instagram/video-strip');
     document.body.innerHTML = `<article><div class="media"><div class="player" style="position:relative"><video></video><div data-instahost-strip data-instahost></div></div><div class="overlay" data-test="overlay"></div></div></article><div data-test="outside"></div>`;
     const listeners: Array<[string, (e: Event) => void]> = [];
-    trackStripHover(document, (type, handler) => {
+    trackStripHover(document, window, (type, handler) => {
       listeners.push([type, handler]);
       document.addEventListener(type, handler, true);
     });

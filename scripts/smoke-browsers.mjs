@@ -1063,6 +1063,63 @@ async function exercise(browserName, browser, base, { restart }) {
     JSON.stringify(storyMenu),
   );
 
+  // Owner's screenshots, 2026-12-11: on stories the speed and picture-in-picture
+  // buttons sat in the middle of the open story and showed on the neighbours'
+  // preview cards. Modeled viewer: an open card with the mute toggle in its
+  // header (top right), still scaled down when the buttons arrive, as while it
+  // slides in, and a preview card beside it drawn at 45% with a video of its own.
+  step = 'video strip on stories';
+  await instagram.evaluate(() => {
+    document.body.innerHTML = `
+      <section data-test="story-viewer" style="position:relative;height:600px;background:#1a1a1a">
+        <div data-test="preview-card" style="position:absolute;left:0;top:30px;width:300px;height:540px;transform:scale(0.45)">
+          <div style="position:relative;width:100%;height:100%"><video src="data:," style="width:100%;height:100%;display:block"></video></div>
+        </div>
+        <div data-test="open-card" style="position:absolute;left:300px;top:30px;width:300px;height:540px;transform:scale(0.45)">
+          <div style="position:relative;width:100%;height:100%"><video src="data:," data-test="open-video" style="width:100%;height:100%;display:block"></video></div>
+          <header style="position:absolute;top:16px;right:16px;display:flex;gap:16px">
+            <div role="button" aria-label="Toggle audio" data-test="story-mute" style="width:28px;height:28px"><svg aria-label="Audio is playing" width="24" height="24"></svg></div>
+            <div role="button" aria-label="Menu" style="width:28px;height:28px"></div>
+          </header>
+        </div>
+      </section>`;
+  });
+  const storyStrip = await instagram
+    .waitForFunction(() => document.querySelector('[data-test="open-card"] [data-instahost-control="video-speed"]'), { timeout: 5000, polling: 100 })
+    .then(() => true)
+    .catch(() => false);
+  // The card finishes sliding in. Nothing measures again, so the offsets taken while it was scaled must already be right.
+  const storyPlacement = await instagram.evaluate(() => {
+    document.querySelector('[data-test="open-card"]').style.transform = 'none';
+    const button = document.querySelector('[data-test="open-card"] [data-instahost-control="video-speed"]')?.getBoundingClientRect();
+    const mute = document.querySelector('[data-test="story-mute"]').getBoundingClientRect();
+    if (!button) return null;
+    return { gap: mute.left - button.right, centre: mute.top + mute.height / 2 - (button.top + button.height / 2) };
+  });
+  check(
+    browserName,
+    'video strip on stories: measured while the card was scaled, the speed button sits level with the header’s mute toggle once it is full size',
+    storyStrip && storyPlacement !== null && Math.abs(storyPlacement.gap - 8) < 1 && Math.abs(storyPlacement.centre) < 1,
+    JSON.stringify({ storyStrip, storyPlacement }),
+  );
+  // The story starts playing: the preview card's controls go, the open story's stay.
+  await instagram.evaluate(() => document.querySelector('[data-test="open-video"]').dispatchEvent(new Event('play')));
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  const storyPreview = await instagram.evaluate(() => {
+    const shown = (el) => (el ? getComputedStyle(el).display : 'missing');
+    return {
+      previewStrip: shown(document.querySelector('[data-test="preview-card"] [data-instahost-strip]')),
+      previewSeekMarked: document.querySelector('[data-test="preview-card"] [data-instahost-control="video-seek"]')?.hasAttribute('data-instahost-preview') ?? null,
+      openStrip: shown(document.querySelector('[data-test="open-card"] [data-instahost-strip]')),
+    };
+  });
+  check(
+    browserName,
+    'video strip on stories: no controls on a neighbour’s preview card, controls kept on the open story',
+    storyPreview.previewStrip === 'none' && storyPreview.previewSeekMarked !== false && storyPreview.openStrip === 'flex',
+    JSON.stringify(storyPreview),
+  );
+
   step = 'message templates';
   await instagram.goto('https://www.instagram.com/direct/t/1/');
   await instagram.evaluate(() =>

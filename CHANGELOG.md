@@ -13,6 +13,7 @@
 - Notification history stored grouped notifications as fragments.
 - The Ghost button stayed on top of Instagram's Notifications and Search panels.
 - Explore and profile-grid previews got speed and picture-in-picture buttons.
+- On stories, the speed and picture-in-picture buttons sat in the middle of the open story and showed on the neighbouring stories' preview cards (with a seek bar). They now sit beside the mute toggle in the story's header, and preview cards get none.
 - A tab left open while InstaHost was reloaded kept broken controls and logged errors; it now clears them and offers to reload.
 - Ghost mode's WebSocket wrapper made Chrome file Instagram's late sends as InstaHost errors.
 - Short dashboard pages stretched to the sidebar's height; empty cards floated their titles.

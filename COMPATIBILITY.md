@@ -97,6 +97,7 @@ Video speed (`reels.playback-speed`): **browser equivalent**.
 - One button steps through the speeds, instead of RyukGram's hold-to-open playback menu. Seek, next/previous and picture-in-picture are separate rows.
 - The speed applies to every video on the page at once.
 - The button lines up beside Instagram's mute toggle, found by its English labels ("Toggle audio", "Audio is muted", "Audio is playing"). Without that toggle it sits 48px from the bottom-right corner, where the toggle normally is. At 1× it shows only on hover or keyboard focus. A video whose wrapper is not positioned within two levels gets no button but still plays at the chosen speed.
+- **Stories.** The buttons sit left of the mute toggle in the story's header. The previous and next people's stories, shown as small cards beside the open one, get no buttons and no seek bar. InstaHost recognizes those cards by their drawn size (under half the open story's). This is modeled from the owner's screenshots, not from captured markup. If Instagram ever draws a neighbour at more than half the open story's size, its controls would show again. A photo story has no mute toggle and no video, so it gets no buttons.
 - Instagram may reset the speed when it swaps a video's source. InstaHost applies it again when the video loads or starts.
 
 ### Video controls

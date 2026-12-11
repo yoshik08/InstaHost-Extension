@@ -20,6 +20,7 @@ import {
   STRIP_SELECTOR,
   STRIP_STYLES,
   trackStripHover,
+  watchStoryPreviews,
 } from '../../instagram/video-strip';
 import { VIDEO_SPEED } from '../catalog';
 
@@ -62,7 +63,7 @@ ${CONTROL_SELECTOR}[data-changed] { background: rgba(0, 0, 0, 0.85); }
 `;
 
 function startVideoSpeed(ctx: FeatureContext): void {
-  const { doc, win, scope, values, dom, account } = ctx;
+  const { doc, win, scope, values, dom, nav, account } = ctx;
   const remember = values[VIDEO_SPEED.remember] === true && account !== null;
   const key = account ? accountDataKey(account, 'videoSpeed') : null;
   let speed = 1;
@@ -83,9 +84,9 @@ function startVideoSpeed(ctx: FeatureContext): void {
     for (const control of Array.from(doc.querySelectorAll<HTMLElement>(CONTROL_SELECTOR))) label(control);
   };
 
-  const ensureControl = (video: HTMLVideoElement) => {
+  const ensureControl = (video: HTMLVideoElement, place = false) => {
     apply(video);
-    const strip = ensureStrip(video, doc, win);
+    const strip = ensureStrip(video, doc, win, place);
     if (!strip || strip.querySelector(`:scope > ${CONTROL_SELECTOR}`)) return;
     const control = doc.createElement('button');
     control.type = 'button';
@@ -111,13 +112,15 @@ function startVideoSpeed(ctx: FeatureContext): void {
     doc,
     'play',
     (event) => {
-      if (event.target instanceof HTMLVideoElement) ensureControl(event.target);
+      if (event.target instanceof HTMLVideoElement) ensureControl(event.target, true);
     },
     { capture: true },
   );
   scope.listen(doc, 'loadedmetadata', onMedia, { capture: true });
   // Show the strip while the video is hovered, overlays included.
-  trackStripHover(doc, (type, handler) => scope.listen(doc, type, handler, { capture: true }));
+  trackStripHover(doc, win, (type, handler) => scope.listen(doc, type, handler, { capture: true }));
+  // In the story viewer, only the open story keeps its buttons, not the neighbours' preview cards.
+  watchStoryPreviews(doc, win, scope, nav);
 
   // The button's clicks never reach Instagram's own play/pause handlers.
   isolateControlEvents(
