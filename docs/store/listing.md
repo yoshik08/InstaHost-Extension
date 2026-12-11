@@ -1,4 +1,4 @@
-# Store listing material (0.1.0)
+# Store listing material (1.0.0)
 
 Text to paste into the Chrome Web Store and addons.mozilla.org forms. Keep it in step with README.md, PRIVACY.md and what TESTING.md shows as verified. Before submitting, re-read "Before you submit" at the end.
 
@@ -77,7 +77,7 @@ Chrome promo tiles, from the same script: `promo-small-440x280.png` (required) a
 
 ## Firefox reviewer notes
 
-- Source: `instahost-0.1.0-sources.zip`, built with Node.js 26.13.0 and npm 11.20.0 on Windows 11: `npm ci`, then `npm run build:firefox`. The output is `.output/firefox-mv3/`. WXT 0.21 bundles the TypeScript with Vite; there is no minification beyond Vite's defaults and no remote code.
+- Source: `instahost-1.0.0-sources.zip`, built with Node.js 26.13.0 and npm 11.20.0 on Windows 11: `npm ci`, then `npm run build:firefox`. The output is `.output/firefox-mv3/`. WXT 0.21 bundles the TypeScript with Vite; there is no minification beyond Vite's defaults and no remote code.
 - `content_scripts` with `world: "MAIN"` (ghost mode) wraps fetch, XMLHttpRequest, sendBeacon and WebSocket.send on www.instagram.com, to hold back the story-seen, read-receipt and typing signals listed in `src/instagram/signals.ts`. It forwards everything else unchanged.
 
 ## Before you submit

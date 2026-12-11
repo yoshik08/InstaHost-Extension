@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (2026-12-11)
+## 1.0.0 (2026-12-11)
 
 ### Changed
 - The dashboard is organized into pages by where things happen on Instagram: Privacy and safety, Feed and Explore, Reels and video, Stories, Messages, Profiles and activity, Downloads and links, Layout, Appearance. One page shows at a time, the sidebar counts what is on in each, and long cards group their options.
