@@ -95,6 +95,22 @@ describe('first-run welcome', () => {
     expect(document.activeElement).toBe(status);
     expect(status.textContent).toMatch(/standard settings/);
   });
+
+  it('Skip, which leaves the status line empty and hidden, moves focus to the page title', async () => {
+    await welcomeItem.setValue('pending');
+    const title = document.createElement('h1');
+    title.textContent = 'Settings';
+    document.body.append(title);
+    const { el } = await mount();
+    const status = document.createElement('p');
+    status.className = 'ih-quick-status';
+    const host = document.createElement('div');
+    host.append(el, status);
+    document.body.append(host);
+    el.querySelector<HTMLButtonElement>('.ih-actions .ih-btn:not(.ih-btn-primary)')!.click();
+    await flush();
+    expect(document.activeElement).toBe(title);
+  });
 });
 
 describe('keyboard shortcuts card', () => {

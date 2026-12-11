@@ -147,11 +147,11 @@ export function extensionFor(url: string, kind: MediaFileKind): string {
     const parsed = new URL(url);
     // The CDN converts on the way out: `…/photo.heic?stp=dst-jpg_e35` sends a
     // JPEG (seen live, 2026-12-11), so the requested format wins over the path.
-    const converted = /(?:^|[_,])dst-([a-z0-9]{2,5})(?:_|$)/i.exec(parsed.searchParams.get('stp') ?? '');
-    if (converted) {
-      const format = converted[1]!.toLowerCase();
-      return format === 'jpeg' ? 'jpg' : format;
-    }
+    const converted = /(?:^|[_,])dst-([a-z0-9]{2,6})(?:_|$)/i.exec(parsed.searchParams.get('stp') ?? '');
+    const format = converted ? converted[1]!.toLowerCase() : '';
+    // JPEG and its Ultra HDR form (`dst-jpegr`, still a JPEG file) save as .jpg; unknown tokens fall back to the path.
+    if (/^jpe?g/.test(format)) return 'jpg';
+    if (['webp', 'png', 'heic', 'avif', 'gif', 'mp4'].includes(format)) return format;
     const match = /\.([a-z0-9]{2,5})$/i.exec(parsed.pathname);
     if (match) return match[1]!.toLowerCase();
   } catch {

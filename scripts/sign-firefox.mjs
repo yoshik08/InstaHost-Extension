@@ -51,5 +51,9 @@ const args = [
 if (!unlisted) args.push('--approval-timeout', '0');
 
 console.log(`Submitting InstaHost ${version} to AMO (${unlisted ? 'unlisted' : 'listed'})…`);
-const result = spawnSync('npx', args, { cwd: ROOT, stdio: 'inherit', shell: process.platform === 'win32' });
+// Windows runs npx through the shell, which splits unquoted arguments at spaces (a checkout under
+// "C:\Users\First Last\…"): quote each one there.
+const windows = process.platform === 'win32';
+const quoted = windows ? args.map((arg) => (/[\s"]/.test(arg) ? `"${arg.replace(/"/g, '\\"')}"` : arg)) : args;
+const result = spawnSync('npx', quoted, { cwd: ROOT, stdio: 'inherit', shell: windows });
 process.exit(result.status ?? 1);

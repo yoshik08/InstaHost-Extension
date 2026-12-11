@@ -79,6 +79,49 @@ describe('a post on its own page, without <article>', () => {
     expect(postBlockFor(document.querySelector('svg[aria-label="Share"]')!)).toBeNull();
   });
 
+  it('resolves the post when its time link sits outside the block (comments in between), wherever it is scrolled', () => {
+    history.replaceState(null, '', '/p/POSTPAGE/');
+    // Classic layout: action section, comments, then the time link, as siblings.
+    document.body.innerHTML = `<div id="ig-root"><main role="main"><div class="column">
+      <section data-test="actions"><div class="row"><span><div role="button"><svg aria-label="Like"></svg></div></span>
+        <span><div role="button"><svg aria-label="Comment"></svg></div></span><div role="button"><svg aria-label="Share"></svg></div></div></section>
+      <div class="comments">${comment(1)}${comment(2)}</div>
+      <a href="/p/POSTPAGE/"><time datetime="2026-12-11T09:00:00.000Z">58 minutes ago</time></a></div></main></div>`;
+    const [unit] = findUnits([document.body], { includeReels: false, includePostPages: true });
+    expect(unit).toBeDefined();
+    expect(unit!.element.querySelector('time')).toBeNull();
+    expect(resolveMediaRef(unit!, window)?.shortcode).toBe('POSTPAGE');
+  });
+
+  it('in a dialog over another page, takes the post from the dialog’s time link', () => {
+    history.replaceState(null, '', '/someone/');
+    document.body.innerHTML = `<div id="ig-root"><main role="main"></main><div role="dialog"><div class="column">
+      <section><div class="row"><span><div role="button"><svg aria-label="Like"></svg></div></span>
+        <span><div role="button"><svg aria-label="Comment"></svg></div></span><div role="button"><svg aria-label="Share"></svg></div></div></section>
+      <div class="comments">${comment(1)}</div>
+      <a href="/p/DIALOGPOST/"><time datetime="2026-12-11T09:00:00.000Z">1h</time></a></div></div></div>`;
+    const [unit] = findUnits([document.body], { includeReels: false, includePostPages: true });
+    expect(resolveMediaRef(unit!, window)?.shortcode).toBe('DIALOGPOST');
+  });
+
+  it('leaves dialogs that show no post alone, like the story viewer', () => {
+    const footer = `<div class="row"><span><div role="button"><svg aria-label="Like"></svg></div></span>
+      <div role="button"><svg aria-label="Share"></svg></div><div role="button"><svg aria-label="Menu"></svg></div></div>`;
+    history.replaceState(null, '', '/stories/someone/123/');
+    document.body.innerHTML = `<div id="ig-root"><section role="dialog">${footer}<a href="/p/STICKER/">shared post</a></section></div>`;
+    expect(findUnits([document.body], { includeReels: false, includePostPages: true })).toHaveLength(0);
+    history.replaceState(null, '', '/someone/');
+    expect(findUnits([document.body], { includeReels: false, includePostPages: true })).toHaveLength(0);
+  });
+
+  it('counts a reel on its own /<user>/reel/<code>/ page as a reel', () => {
+    history.replaceState(null, '', '/someone/reel/REELPAGE/');
+    document.body.innerHTML = postPage();
+    const [unit] = findUnits([document.body], { includeReels: false, includePostPages: true });
+    expect(unit?.surface).toBe('reels');
+    expect(resolveMediaRef(unit!, window)?.shortcode).toBe('REELPAGE');
+  });
+
   it('gets one Download and one Copy clean link button in its action row', async () => {
     history.replaceState(null, '', '/p/POSTPAGE/');
     document.body.innerHTML = postPage();

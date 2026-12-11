@@ -72,6 +72,10 @@ describe('parsing', () => {
     expect(extensionFor('https://scontent.cdninstagram.com/v/t51/123_n.heic?stp=c0.0.1080.1080a_dst-webp_e15', 'image')).toBe('webp');
     expect(extensionFor('https://scontent.cdninstagram.com/v/t51/123_n.heic?stp=dst-jpeg', 'image')).toBe('jpg');
     expect(extensionFor('https://scontent.cdninstagram.com/v/t51/123_n.heic', 'image')).toBe('heic');
+    // Ultra HDR photos are JPEG files too.
+    expect(extensionFor('https://scontent.cdninstagram.com/v/t51/123_n.jpg?stp=dst-jpegr_e35_tt6', 'image')).toBe('jpg');
+    // An unknown conversion token falls back to the path.
+    expect(extensionFor('https://scontent.cdninstagram.com/v/t51/123_n.png?stp=dst-xyz_e35', 'image')).toBe('png');
   });
 });
 

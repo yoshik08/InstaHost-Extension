@@ -90,9 +90,11 @@ export function createWelcomeCard(onError: (message: string) => void): WelcomeCa
     // page title in view (seen live in Firefox, 2026-12-11), and keep focus off the hidden button.
     if (location.hash === '#welcome') history.replaceState(null, '', location.pathname + location.search);
     window.scrollTo({ top: 0 });
-    if (done) {
-      done.tabIndex = -1;
-      done.focus({ preventScroll: true });
+    // An empty status line is not rendered (Skip), so focus the page title then.
+    const target = message && done ? done : document.querySelector<HTMLElement>('h1');
+    if (target) {
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
     }
   };
   apply.addEventListener('click', () => {

@@ -67,6 +67,17 @@ Not done in Firefox: PRD 2 restart persistence (temporary add-ons are removed on
 
 Small finding, fixed afterwards: after the welcome closed, the dashboard stayed scrolled to where the welcome was (the "Settings" title under the sticky bar) and focus was left on the hidden button. Closing it now drops `#welcome`, returns to the top and focuses the status line (`tests/welcome.test.ts`); not re-checked live.
 
+## Cloud review of the store and Firefox work, 2026-12-11
+
+`/ultrareview` on `main` (10 findings). Two were false: `src/core/leftovers.ts` and `tests/post-page.test.ts` were said to be missing, because the review read the tree before they were committed (both are in `9602f94`). The rest were fixed, each with a test where code changed:
+- Ultra HDR photos (`stp=dst-jpegr…`) would be named `.jpegr`: only known formats are taken from `stp`, every JPEG form saves as `.jpg` (`tests/media-api.test.ts`).
+- A post block without the post's time link (comments between them) resolved only when centered in the window: a post block now takes its post from the page address, or in a dialog from the post's own time link, never a comment's (`tests/post-page.test.ts`).
+- `/<user>/reel/<code>/` pages were counted as posts, so the Reels settings and the audio button did not apply: counted as reels now.
+- Any dialog counted, so the story viewer could have got Download and Copy link buttons that copy a sticker's post: only a post's page, or a dialog showing a post's time link, and never `/stories/`.
+- Skip in the welcome left focus on a hidden button (the empty status line is not rendered): focus goes to the page title (`tests/welcome.test.ts`).
+- `npm run sign:firefox` split Windows paths with spaces: arguments are quoted for the shell (checked with a path containing a space).
+- The screenshot retry could not get past puppeteer's per-context screenshot lock, and its 30 s timer kept the script alive: `protocolTimeout: 30000` makes a stalled capture reject and release the lock, and the race and timer are gone.
+
 ## Store submission run, 2026-12-11
 
 On the tree after `35277e4` plus the store material (no extension code changed): `npm run typecheck` clean; `npm test` 802 of 802 in 74 files; `npm run package` → `instahost-0.1.0-chrome.zip` (396.1 kB), `instahost-0.1.0-firefox.zip` (396.2 kB), `instahost-0.1.0-sources.zip`; `npm run lint:firefox` 0 errors, 1 known warning (Firefox for Android). **Source reproducibility:** the sources zip unpacked into an empty folder, `npm ci && npm run build:firefox` → all 31 files of `.output/firefox-mv3` byte-identical (SHA-256) to the package. Smoke from the zips unpacked into new folders: Chrome 102 of 102; Firefox 98 of 98 plus 3 not verifiable (first-run tab, extension-page console, framed App lock form). `npm run ui-audit`: 0 errors in both; Firefox's 6 "not verifiable" notes for focus and narrow layout as before. `npm run screenshots`: 6 screenshots and 2 promo tiles. Live checks unchanged: see docs/store/SUBMIT.md "Gate".

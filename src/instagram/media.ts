@@ -51,17 +51,27 @@ export interface FindUnitsOptions {
   includePostPages?: boolean;
 }
 
+/** A post's own time permalink (`<a href="/p/…"><time>`), which a post dialog or page always shows. */
+const POST_TIME_LINK = 'a[href*="/p/"] time, a[href*="/reel/"] time, a[href*="/tv/"] time';
+
+/** Post blocks found by postBlockFor; each one's post comes from the page or its dialog. */
+const postBlocks = new WeakSet<Element>();
+
 /**
  * A post shown without an <article>: the block around its action row that holds
  * exactly one Like (the post's own), so comment hearts and other posts stay out.
  * Starts from the post's Share icon or from anything inside that action row.
+ * Only on a post's own page, or in a dialog that shows a post's time permalink:
+ * other dialogs (the story viewer, share sheets) are not posts.
  */
 export function postBlockFor(node: Element): Element | null {
   const doc = node.ownerDocument;
   const body = doc.body;
   if (node.closest(SELECTORS.postContainer)) return null;
   const path = doc.defaultView?.location.pathname ?? '';
-  if (isReelsRoute(path) || !(parseMediaPath(path) || node.closest('[role="dialog"]'))) return null;
+  if (isReelsRoute(path) || /^\/stories(\/|$)/.test(path)) return null;
+  const dialog = node.closest('[role="dialog"]');
+  if (!parseMediaPath(path) && !dialog?.querySelector(POST_TIME_LINK)) return null;
   // The action row: the nearest ancestor with Like, Comment and Share.
   let row: Element | null = node;
   while (row && row !== body && row.querySelectorAll(SELECTORS.labelledIcon).length < ACTION_ROW_MIN_ICONS) row = row.parentElement;
@@ -72,7 +82,13 @@ export function postBlockFor(node: Element): Element | null {
     if (parent.querySelectorAll(SELECTORS.likeIcon).length > 1) break;
     block = parent;
   }
+  postBlocks.add(block);
   return block;
+}
+
+/** A post block on a reel's own page (`/<user>/reel/<code>/` is not a Reels-viewer route) is a reel. */
+function postBlockSurface(block: Element): UnitSurface {
+  return parseMediaPath(block.ownerDocument.defaultView?.location.pathname ?? '')?.kind === 'reel' ? 'reels' : 'post';
 }
 
 /** Media units inside or around the given roots, without duplicates. */
@@ -89,7 +105,7 @@ export function findUnits(roots: readonly Element[], options: FindUnitsOptions):
       const shares = root.matches(SELECTORS.shareIcon) ? [root] : Array.from(root.querySelectorAll(SELECTORS.shareIcon));
       for (const share of shares) {
         const block = postBlockFor(share);
-        if (block) found.set(block, 'post');
+        if (block) found.set(block, postBlockSurface(block));
       }
     }
     if (!options.includeReels) continue;
@@ -110,7 +126,7 @@ export function unitForControl(control: Element): MediaUnit | null {
   const article = control.closest(SELECTORS.postContainer);
   if (article) return { element: article, surface: 'post' };
   const block = postBlockFor(control);
-  if (block) return { element: block, surface: 'post' };
+  if (block) return { element: block, surface: postBlockSurface(block) };
   const reel = reelUnitFor(control);
   return reel ? { element: reel, surface: 'reels' } : null;
 }
@@ -258,6 +274,19 @@ export function isCenteredInViewport(element: Element, win: Window): boolean {
  */
 export function resolveMediaRef(unit: MediaUnit, win: Window): MediaRef | null {
   const base = win.location.href;
+  if (postBlocks.has(unit.element)) {
+    // A post without <article>: on its own page the address is the post; in a dialog, the post's own
+    // time link (not a comment's /p/<code>/c/<id>/). The block itself may not hold that link.
+    const fromPage = parseMediaPath(win.location.pathname);
+    if (fromPage) return fromPage;
+    for (const time of Array.from(unit.element.closest('[role="dialog"]')?.querySelectorAll(POST_TIME_LINK) ?? [])) {
+      const href = time.closest('a')?.getAttribute('href') ?? '';
+      if (!/^\/(?:[\w.]+\/)?(?:p|reel|tv)\/[\w-]+\/?$/.test(new URL(href, base).pathname)) continue;
+      const ref = parseInstagramUrl(href, base);
+      if (ref) return ref;
+    }
+    return null;
+  }
   let firstOther: MediaRef | null = null;
   for (const anchor of Array.from(unit.element.querySelectorAll(SELECTORS.permalinkAnchor))) {
     if (anchor.closest(SELECTORS.instahostNode)) continue;

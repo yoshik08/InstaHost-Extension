@@ -67,15 +67,14 @@ async function serve(tab) {
 
 // Headless Chrome sometimes stalls a capture of a tab that is not in front
 // (Page.captureScreenshot timed out, 2 of 4 runs on 2026-12-11): bring the tab
-// forward first and try once more on a timeout.
+// forward first and try once more. The launch sets protocolTimeout, so a
+// stalled capture rejects and releases puppeteer's per-context screenshot lock
+// before the retry starts.
 async function capture(tab, options) {
   for (let attempt = 1; ; attempt++) {
     await tab.bringToFront();
     try {
-      return await Promise.race([
-        tab.screenshot(options),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('capture timed out')), 30000)),
-      ]);
+      return await tab.screenshot(options);
     } catch (error) {
       if (attempt >= 2) throw error;
       console.warn(`Retrying a screenshot: ${error.message}`);
@@ -91,6 +90,7 @@ async function main() {
     browser: 'chrome',
     headless: true,
     pipe: true,
+    protocolTimeout: 30000,
     enableExtensions: [join(ROOT, '.output', 'chrome-mv3')],
     userDataDir: profile,
     args: ['--no-first-run', '--no-default-browser-check'],
