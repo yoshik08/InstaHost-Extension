@@ -14,6 +14,11 @@
 export const PBKDF2_ITERATIONS = 310_000;
 const IV_BYTES = 12;
 const CHECK_TEXT = 'thegram-gallery-check-v1';
+/**
+ * Checks sealed before the rename to TheGram hold this text. Every app lock and
+ * protected collection made by InstaHost 1.0.0 needs it to open: never remove it.
+ */
+const LEGACY_CHECK_TEXTS: readonly string[] = ['instahost-gallery-check-v1'];
 const subtle = () => globalThis.crypto.subtle;
 
 export function randomBytes(length: number): Uint8Array {
@@ -73,7 +78,8 @@ export function makeCheck(key: CryptoKey): Promise<string> {
 
 export async function verifyCheck(key: CryptoKey, check: string): Promise<boolean> {
   try {
-    return (await openText(key, check)) === CHECK_TEXT;
+    const text = await openText(key, check);
+    return text === CHECK_TEXT || LEGACY_CHECK_TEXTS.includes(text);
   } catch {
     return false;
   }

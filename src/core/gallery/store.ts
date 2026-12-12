@@ -296,8 +296,57 @@ export class MemoryBackend implements GalleryBackend {
   }
 }
 
-const DB_NAME = 'thegram-gallery';
+/**
+ * Internal and never shown. It keeps the pre-rename name because every
+ * InstaHost 1.0.0 install already stores its gallery under it: never rename it.
+ */
+const DB_NAME = 'instahost-gallery';
 const DB_VERSION = 1;
+/** Briefly used by development builds after the rename; merged into DB_NAME once, then deleted. */
+const STRAY_DB_NAME = 'thegram-gallery';
+const STORES = ['items', 'collections', 'files'] as const;
+
+function createStores(db: IDBDatabase): void {
+  db.createObjectStore('items', { keyPath: 'id' }).createIndex('account', 'account');
+  db.createObjectStore('collections', { keyPath: 'id' }).createIndex('account', 'account');
+  db.createObjectStore('files');
+}
+
+/** Copy anything saved under STRAY_DB_NAME into db, then delete it. Skipped where it cannot be detected. */
+async function mergeStrayDatabase(db: IDBDatabase): Promise<void> {
+  if (typeof indexedDB.databases !== 'function') return;
+  const names = (await indexedDB.databases()).map((info) => info.name);
+  if (!names.includes(STRAY_DB_NAME)) return;
+  const stray = await new Promise<IDBDatabase>((resolve, reject) => {
+    const req = indexedDB.open(STRAY_DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => createStores(req.result);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  try {
+    const read = stray.transaction([...STORES]);
+    const copied = await Promise.all(
+      STORES.map(async (name) => {
+        const store = read.objectStore(name);
+        const [keys, values] = await Promise.all([request(store.getAllKeys()), request(store.getAll())]);
+        return { name, keys, values, inline: store.keyPath !== null };
+      }),
+    );
+    const write = db.transaction([...STORES], 'readwrite');
+    for (const { name, keys, values, inline } of copied) {
+      const store = write.objectStore(name);
+      // Ids are random, so nothing here overwrites an item kept under DB_NAME.
+      values.forEach((value, i) => (inline ? store.put(value) : store.put(value, keys[i])));
+    }
+    await done(write);
+  } finally {
+    stray.close();
+  }
+  await new Promise<void>((resolve) => {
+    const req = indexedDB.deleteDatabase(STRAY_DB_NAME);
+    req.onsuccess = req.onerror = req.onblocked = () => resolve();
+  });
+}
 
 function request<T>(req: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -319,16 +368,15 @@ export class IndexedDbBackend implements GalleryBackend {
   #db: Promise<IDBDatabase> | null = null;
 
   #open(): Promise<IDBDatabase> {
-    this.#db ??= new Promise((resolve, reject) => {
+    this.#db ??= new Promise<IDBDatabase>((resolve, reject) => {
       const req = indexedDB.open(DB_NAME, DB_VERSION);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        db.createObjectStore('items', { keyPath: 'id' }).createIndex('account', 'account');
-        db.createObjectStore('collections', { keyPath: 'id' }).createIndex('account', 'account');
-        db.createObjectStore('files');
-      };
+      req.onupgradeneeded = () => createStores(req.result);
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
+    }).then(async (db) => {
+      // A failed merge leaves the stray database in place for the next try; the gallery still opens.
+      await mergeStrayDatabase(db).catch(() => undefined);
+      return db;
     });
     return this.#db;
   }

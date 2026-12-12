@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deriveKey, fromBase64, makeCheck, open, randomBytes, seal, toBase64, verifyCheck } from '../src/core/gallery/crypto';
+import { deriveKey, fromBase64, makeCheck, open, randomBytes, seal, sealText, toBase64, verifyCheck } from '../src/core/gallery/crypto';
 import { Gallery, GalleryError, MAX_ITEMS_PER_ACCOUNT, MemoryBackend, searchEntries, type ImportFile } from '../src/core/gallery/store';
 import { crc32, createZip, uniqueNames } from '../src/core/gallery/zip';
 
@@ -35,6 +35,12 @@ describe('gallery crypto', () => {
     expect(await verifyCheck(key, check)).toBe(true);
     expect(await verifyCheck(await deriveKey('other', randomBytes(16), ITER), check)).toBe(false);
     expect(Array.from(fromBase64(toBase64(new Uint8Array([0, 255, 7]))))).toEqual([0, 255, 7]);
+  });
+
+  it('opens checks sealed before the rename to TheGram, so old passcodes keep working', async () => {
+    const key = await deriveKey('pass', randomBytes(16), ITER);
+    expect(await verifyCheck(key, await sealText(key, 'instahost-gallery-check-v1'))).toBe(true);
+    expect(await verifyCheck(key, await sealText(key, 'something-else'))).toBe(false);
   });
 });
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 (2026-12-12)
+
+### Fixed
+- After the rename to TheGram, an app lock or protected Gallery collection set up earlier refused the right passcode. Old passcodes work again.
+- The Gallery opened empty after the rename. It shows the media saved before it again.
+- Settings backups saved before the rename were rejected on import. They import again.
+
 ## 1.0.0 (2026-12-11)
 
 ### Changed

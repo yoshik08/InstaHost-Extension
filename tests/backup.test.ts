@@ -37,6 +37,16 @@ describe('backup files', () => {
     expect(await readBackupFile(text, '', ALL_SETTINGS)).toEqual(sample());
   });
 
+  it('still imports backups saved before the rename to TheGram', async () => {
+    const plain = JSON.parse(await createBackupFile(sample()));
+    plain.format = 'instahost-settings';
+    expect(await readBackupFile(JSON.stringify(plain), '', ALL_SETTINGS)).toEqual(sample());
+    const locked = JSON.parse(await createBackupFile(sample(), 'pw', new Date(), FAST));
+    locked.format = 'instahost-settings';
+    expect(isEncryptedBackup(JSON.stringify(locked))).toBe(true);
+    expect(await readBackupFile(JSON.stringify(locked), 'pw', ALL_SETTINGS)).toEqual(sample());
+  });
+
   it('encrypts with a password: no setting or username readable, AES-GCM with PBKDF2', async () => {
     const text = await createBackupFile(sample(), 'correct horse', new Date(), FAST);
     expect(isEncryptedBackup(text)).toBe(true);

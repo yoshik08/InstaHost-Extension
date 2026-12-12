@@ -6,9 +6,9 @@ Everything a script can do is done (see "Ready" below). The remaining steps need
 
 | Item | Where | State |
 | --- | --- | --- |
-| Chrome package | `.output/thegram-1.0.0-chrome.zip` | built by `npm run package`; installs and passes the smoke test from the unpacked zip |
-| Firefox package | `.output/thegram-1.0.0-firefox.zip` | built; `npm run lint:firefox` 0 errors, 1 known warning (Firefox for Android, not a target) |
-| Firefox source archive | `.output/thegram-1.0.0-sources.zip` | rebuilt in an empty folder with `npm ci && npm run build:firefox`: all 31 files byte-identical to the package |
+| Chrome package | `.output/thegram-1.0.1-chrome.zip` | built by `npm run package`; installs and passes the smoke test from the unpacked zip |
+| Firefox package | `.output/thegram-1.0.1-firefox.zip` | built; `npm run lint:firefox` 0 errors, 1 known warning (Firefox for Android, not a target) |
+| Firefox source archive | `.output/thegram-1.0.1-sources.zip` | rebuilt in an empty folder with `npm ci && npm run build:firefox`: all 31 files byte-identical to the package |
 | Screenshots, 1280×800 | `docs/store/screenshots/1-…6-*.png` | regenerated from the current build with `npm run screenshots` (synthetic pages, no real account) |
 | Chrome promo tiles | `docs/store/screenshots/promo-small-440x280.png` (required), `promo-marquee-1400x560.png` (optional) | made by the same script |
 | Icon | `public/icon/128.png` (store icon), 16–96 in the package | |
@@ -36,7 +36,7 @@ Meta's brand guidelines ask third parties not to use "Insta" or "Gram" in produc
 ## Chrome Web Store
 
 1. Register at https://chrome.google.com/webstore/devconsole (one-time US$5 fee, account verification, and a verified contact email).
-2. **New item** → upload `.output/thegram-1.0.0-chrome.zip`.
+2. **New item** → upload `.output/thegram-1.0.1-chrome.zip`.
 3. **Store listing:** description, category, language (English), icon (`public/icon/128.png`), screenshots 1–6, small promo tile; homepage and support URLs from listing.md.
 4. **Privacy practices:** single purpose, one justification per permission and host, "No" to remote code, data usage "none collected", the three certifications, the privacy policy URL. All in listing.md.
 5. **Distribution:** public, all regions (or limit them).
@@ -54,7 +54,7 @@ Meta's brand guidelines ask third parties not to use "Insta" or "Gram" in produc
      npm run sign:firefox
      ```
      This uploads the package, the source archive and `amo-metadata.json` (summary, category, license, reviewer notes) to the listed channel. Then finish the listing in the Developer Hub: description from listing.md, screenshots, privacy policy.
-   - **By hand:** *Submit a New Add-on* → *On this site* → upload `.output/thegram-1.0.0-firefox.zip` → "Yes" to source code, upload `.output/thegram-1.0.0-sources.zip` → paste the reviewer notes from `amo-metadata.json` → fill the listing from listing.md.
+   - **By hand:** *Submit a New Add-on* → *On this site* → upload `.output/thegram-1.0.1-firefox.zip` → "Yes" to source code, upload `.output/thegram-1.0.1-sources.zip` → paste the reviewer notes from `amo-metadata.json` → fill the listing from listing.md.
 3. Compatibility: Firefox (desktop) only. Leave Firefox for Android unchecked: it is not a target, and the lint warning is about Android.
 4. Data collection: the manifest declares `none`; AMO shows it on the listing.
 

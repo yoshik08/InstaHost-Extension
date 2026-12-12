@@ -16,6 +16,12 @@ import { normalizeList, type ListName } from './lists';
 import type { SettingDefinition, SettingValue } from './types';
 
 export const BACKUP_FORMAT = 'thegram-settings';
+/** Backups saved before the rename to TheGram carry this format name; they still import. */
+const LEGACY_BACKUP_FORMATS: readonly string[] = ['instahost-settings'];
+
+function isBackupFormat(format: unknown): boolean {
+  return format === BACKUP_FORMAT || LEGACY_BACKUP_FORMATS.includes(format as string);
+}
 export const BACKUP_VERSION = 1;
 export const PBKDF2_ITERATIONS = 600_000;
 
@@ -96,7 +102,7 @@ export async function createBackupFile(data: BackupData, password = '', now = ne
 export function isEncryptedBackup(text: string): boolean {
   try {
     const file = JSON.parse(text) as Partial<EncryptedFile>;
-    return file.format === BACKUP_FORMAT && file.encrypted === true;
+    return isBackupFormat(file.format) && file.encrypted === true;
   } catch {
     return false;
   }
@@ -110,7 +116,7 @@ export async function readBackupFile(text: string, password: string, definitions
   } catch {
     throw new BackupError('not-a-backup');
   }
-  if (!file || typeof file !== 'object' || file.format !== BACKUP_FORMAT) throw new BackupError('not-a-backup');
+  if (!file || typeof file !== 'object' || !isBackupFormat(file.format)) throw new BackupError('not-a-backup');
   if (typeof file.version !== 'number' || file.version > BACKUP_VERSION) throw new BackupError('newer-version');
   let raw: unknown = file.data;
   if (file.encrypted === true) {
